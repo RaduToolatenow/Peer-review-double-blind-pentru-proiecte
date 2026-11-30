@@ -19,7 +19,7 @@ designs:
     source: web/src/Layout.tsx, web/src/Brand.tsx
     screenshots: [screens/DS-pr-admin-professors.light.png, screens/DS-pr-admin-professors.dark.png, screens/DS-pr-menu.student.light.png, screens/DS-pr-menu.student.dark.png]
     design_ref: mocks/DS-pr-menu.html
-    status: implemented   # D-026: the student menu gains Rezultate
+    status: implemented   # D-026: the student menu gains Rezultate; D-035: the admin menu gains Administratori
   - id: DS-pr-active-rubrics
     kind: screen
     source: web/src/pages/ActiveRubricsPage.tsx
@@ -77,9 +77,9 @@ designs:
   - id: DS-pr-admin-admins
     kind: screen
     source: web/src/pages/AdminsPage.tsx
-    screenshots: []
+    screenshots: [screens/DS-pr-admin-admins.light.png, screens/DS-pr-admin-admins.dark.png, screens/DS-pr-admin-admins.narrow.light.png, screens/DS-pr-admin-admins.narrow.dark.png, screens/DS-pr-admin-admins.added.light.png, screens/DS-pr-admin-admins.added.dark.png, screens/DS-pr-admin-admins.added.narrow.light.png, screens/DS-pr-admin-admins.added.narrow.dark.png, screens/DS-pr-admin-admins.refused.light.png, screens/DS-pr-admin-admins.refused.dark.png, screens/DS-pr-admin-admins.refused.narrow.light.png, screens/DS-pr-admin-admins.refused.narrow.dark.png]
     design_ref: mocks/DS-pr-admin-admins.html
-    status: approved   # D-035: the admin invites an admin; mock confirmed 2026-11-30
+    status: implemented   # D-035: the admin invites an admin
   - id: DS-pr-my-assignments
     kind: screen
     source: web/src/pages/MyAssignmentsPage.tsx

@@ -19,9 +19,12 @@ import { Role } from '../generated/prisma/enums';
 import { isForeignKeyViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { RUBRIC_WITH_CRITERIA, rubricStatus, rubricSummary, rubricView } from '../rubrics/rubric-view';
-import { ProfessorDto } from './professor.dto';
+import { StaffDto } from './staff.dto';
 
-/** The admin opens each professor's rubrics, read only (D-015), and adds and deletes professors (D-034). */
+/**
+ * The admin opens each professor's rubrics, read only (D-015), adds and deletes professors (D-034)
+ * and invites admins (D-035).
+ */
 @Controller('admin')
 @UseGuards(SessionGuard)
 export class AdminController {
@@ -47,8 +50,15 @@ export class AdminController {
 
   @Post('professors')
   @Roles(Role.ADMIN)
-  addProfessor(@Body() body: ProfessorDto, @Req() request: Request) {
-    return this.accounts.inviteProfessor(body.email, body.fullName, request.ip ?? '');
+  addProfessor(@Body() body: StaffDto, @Req() request: Request) {
+    return this.accounts.inviteStaff(body.email, body.fullName, Role.PROFESSOR, request.ip ?? '');
+  }
+
+  /** D-035: admins are only added, never deleted or demoted from the app. */
+  @Post('admins')
+  @Roles(Role.ADMIN)
+  addAdmin(@Body() body: StaffDto, @Req() request: Request) {
+    return this.accounts.inviteStaff(body.email, body.fullName, Role.ADMIN, request.ip ?? '');
   }
 
   /**

@@ -21,6 +21,7 @@ import { ClassesPage } from './pages/ClassesPage';
 import { JoinTeamPage } from './pages/JoinTeamPage';
 import { MyAssignmentsPage } from './pages/MyAssignmentsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { AdminsPage } from './pages/AdminsPage';
 import { ProfessorRubricsPage, ProfessorsPage } from './pages/ProfessorsPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { RubricDraftsPage } from './pages/RubricDraftsPage';
@@ -88,6 +89,7 @@ export function App() {
                   <Route path="profesori" element={<ProfessorsPage />} />
                   <Route path="profesori/:id" element={<ProfessorRubricsPage />} />
                   <Route path="admin/grile/:id" element={<RubricViewPage admin />} />
+                  <Route path="administratori" element={<AdminsPage />} />
                 </>
               )}
             </>

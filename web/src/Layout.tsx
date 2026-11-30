@@ -35,6 +35,7 @@ export function Layout({ user, onLogout }: { user: User; onLogout: () => void })
             <NavLink to="/schite">Schițe de grile</NavLink>
             <NavLink to="/clase">Clase profesor</NavLink>
             {user.role === 'ADMIN' && <NavLink to="/profesori">Profesori</NavLink>}
+            {user.role === 'ADMIN' && <NavLink to="/administratori">Administratori</NavLink>}
           </nav>
         )}
         {!staff && (

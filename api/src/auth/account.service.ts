@@ -14,7 +14,7 @@ import { AllocationService } from '../allocation/allocation.service';
 import { Email } from '../mail/mailer';
 import { EmailTokenPurpose, Role } from '../generated/prisma/enums';
 import { appUrl, Mailer, MAILER } from '../mail/mailer';
-import { accountExistsEmail, confirmEmail, professorInviteEmail, resetPasswordEmail } from '../mail/messages';
+import { accountExistsEmail, confirmEmail, inviteEmail, resetPasswordEmail } from '../mail/messages';
 import { isUniqueViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { PUBLIC_USER_SELECT, PublicUser } from '../users/public-user';
@@ -136,15 +136,15 @@ export class AccountService {
   }
 
   /**
-   * D-034: the admin adds a professor. The account stays unconfirmed, with a password nobody
-   * knows, until the professor sets one from the emailed link (the new-password page).
+   * D-034, D-035: the admin adds a professor or an admin. The account stays unconfirmed, with a
+   * password nobody knows, until the person sets one from the emailed link (the new-password page).
    */
-  async inviteProfessor(email: string, fullName: string, ip: string): Promise<PublicUser> {
+  async inviteStaff(email: string, fullName: string, role: 'PROFESSOR' | 'ADMIN', ip: string): Promise<PublicUser> {
     await this.limitEmails(email, ip);
-    let professor: PublicUser;
+    let invited: PublicUser;
     try {
-      professor = await this.prisma.user.create({
-        data: { email, fullName, role: Role.PROFESSOR, passwordHash: await hashPassword(randomBytes(32).toString('base64url')) },
+      invited = await this.prisma.user.create({
+        data: { email, fullName, role, passwordHash: await hashPassword(randomBytes(32).toString('base64url')) },
         select: PUBLIC_USER_SELECT,
       });
     } catch (error) {
@@ -153,9 +153,10 @@ export class AccountService {
       }
       throw error;
     }
-    const token = await this.newToken(professor.id, EmailTokenPurpose.RESET, INVITE_VALID_MS);
-    await this.send(professorInviteEmail(email, `${appUrl()}/parola-noua/${token}`));
-    return professor;
+    const token = await this.newToken(invited.id, EmailTokenPurpose.RESET, INVITE_VALID_MS);
+    const label = role === Role.ADMIN ? 'administrator' : 'profesor';
+    await this.send(inviteEmail(email, `${appUrl()}/parola-noua/${token}`, label));
+    return invited;
   }
 
   /** Sets the new password, confirms the address the link was sent to, and closes every session. */
