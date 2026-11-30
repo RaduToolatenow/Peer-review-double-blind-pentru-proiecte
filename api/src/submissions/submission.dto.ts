@@ -1,16 +1,18 @@
 import { Transform } from 'class-transformer';
-import { IsNotEmpty, IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
+import { IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
+/** D-032: an empty link field means no link. */
+const trimOrNone = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() || undefined : value);
 
 /** The text fields of the multipart upload; the file comes separately. */
 export class SubmissionDto {
-  @Transform(trim)
-  @IsString({ message: 'Introdu linkul proiectului.' })
-  @IsNotEmpty({ message: 'Introdu linkul proiectului.' })
+  @IsOptional()
+  @Transform(trimOrNone)
+  @IsString({ message: 'Linkul începe cu http:// sau https://.' })
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Linkul începe cu http:// sau https://.' })
   @MaxLength(2000, { message: 'Linkul are cel mult 2000 de caractere.' })
-  link!: string;
+  link?: string;
 
   @IsOptional()
   @Transform(trim)

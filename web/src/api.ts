@@ -89,12 +89,13 @@ export interface AssignmentDetail extends AssignmentSummary {
   }[];
 }
 
+/** D-032: a link, a file or both; the missing one is null. */
 export interface Submission {
   id: string;
-  link: string;
+  link: string | null;
   description: string | null;
-  fileType: 'pdf' | 'docx';
-  fileUrl: string;
+  fileType: 'pdf' | 'docx' | 'pptx' | 'odt' | 'odp' | 'zip' | null;
+  fileUrl: string | null;
   submittedAt: string;
   updatedAt: string;
 }
@@ -366,11 +367,14 @@ export async function logout(): Promise<void> {
 }
 
 /** Uploads a team's link, description and file (D-016); multipart, so not through request(). */
-export async function submitProject(assignmentId: string, link: string, description: string, file: File): Promise<MyAssignment> {
+/** D-032: without a file, a replacement keeps the file already submitted. */
+export async function submitProject(assignmentId: string, link: string, description: string, file: File | null): Promise<MyAssignment> {
   const form = new FormData();
   form.append('link', link);
   form.append('description', description);
-  form.append('file', file);
+  if (file) {
+    form.append('file', file);
+  }
   const response = await call(`/my/assignments/${assignmentId}/submission`, { method: 'PUT', body: form });
   if (!response.ok) {
     throw await failure(response);

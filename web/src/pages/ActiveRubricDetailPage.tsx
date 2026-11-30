@@ -203,12 +203,16 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
                     <td>
                       {!team.evaluated ? (
                         'nu e evaluată'
-                      ) : team.link && team.fileUrl ? (
+                      ) : team.submissionId ? (
+                        // D-032: a link, a file or both.
                         <>
-                          <a href={team.link} target="_blank" rel="noreferrer noopener">
-                            Link
-                          </a>{' '}
-                          · <a href={team.fileUrl}>Descarcă fișierul</a>
+                          {team.link && (
+                            <a href={team.link} target="_blank" rel="noreferrer noopener">
+                              Link
+                            </a>
+                          )}
+                          {team.link && team.fileUrl && ' · '}
+                          {team.fileUrl && <a href={team.fileUrl}>Descarcă fișierul</a>}
                         </>
                       ) : (
                         'nepredat'

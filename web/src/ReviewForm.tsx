@@ -10,16 +10,25 @@ export function Project({ submission, note }: { submission: Submission; note?: s
     <section className="item" aria-label="Proiectul">
       <h2>Proiectul</h2>
       <dl className="facts">
-        <dt>Link</dt>
-        <dd>
-          <a href={submission.link} target="_blank" rel="noreferrer noopener">
-            {submission.link}
-          </a>
-        </dd>
-        <dt>Fișier</dt>
-        <dd>
-          <a href={submission.fileUrl}>Descarcă fișierul predat ({submission.fileType.toUpperCase()})</a>
-        </dd>
+        {/* D-032: only what the team submitted. */}
+        {submission.link && (
+          <>
+            <dt>Link</dt>
+            <dd>
+              <a href={submission.link} target="_blank" rel="noreferrer noopener">
+                {submission.link}
+              </a>
+            </dd>
+          </>
+        )}
+        {submission.fileUrl && submission.fileType && (
+          <>
+            <dt>Fișier</dt>
+            <dd>
+              <a href={submission.fileUrl}>Descarcă fișierul predat ({submission.fileType.toUpperCase()})</a>
+            </dd>
+          </>
+        )}
         {submission.description && (
           <>
             <dt>Descriere</dt>

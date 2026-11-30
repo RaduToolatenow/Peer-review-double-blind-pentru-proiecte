@@ -90,7 +90,7 @@ reliability (D-025), the results page that explains each grade (D-026), disputes
 decided by the professor (D-027), the reviewer grade from accuracy and the professor's
 feedback rating (D-028), and the CSV export of an assignment's grades and reviewers (D-029).
 New passwords are checked against common ones (D-030), and the API limits each account
-or IP to 120 requests a minute (D-031). Submissions accept cleaned PDF, DOCX, PPTX, ODT, ODP and ZIP (D-032).
+or IP to 120 requests a minute (D-031). Submissions have a link, a cleaned PDF, DOCX, PPTX, ODT, ODP or ZIP file, or both (D-032).
 The email limit counts the last 15 minutes (D-033). The admin adds professors, who set
 their password from an emailed link, and deletes those without classes or sent rubrics (D-034).
 The admin also invites admins the same way, from the Administratori page (D-035).
@@ -104,7 +104,7 @@ npm ci                        # install
 npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts
 npm run typecheck             # type-check api and web
-npm test                      # 247 tests; needs PostgreSQL running
+npm test                      # 257 tests; needs PostgreSQL running
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
 npm run dev:api               # API in watch mode

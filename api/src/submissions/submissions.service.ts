@@ -13,6 +13,7 @@ import { teamIsEvaluated } from '../assignments/assignment-scope';
 import { phaseAt } from '../assignments/assignments.service';
 import { DisputeStatus } from '../generated/prisma/enums';
 import { loadGrading, loadReviewerGrades } from '../grades/grading';
+import { isMissingLinkAndFile } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { cleanOffice } from './clean-office';
 import { cleanOpenDocument } from './clean-opendocument';
@@ -26,9 +27,9 @@ const NOT_FOUND = 'Nu am găsit tema.';
 
 interface StoredSubmission {
   id: string;
-  link: string;
+  link: string | null;
   description: string | null;
-  fileType: string;
+  fileType: string | null;
   submittedAt: Date;
   updatedAt: Date;
 }
@@ -40,7 +41,8 @@ export function submissionView(submission: StoredSubmission) {
     link: submission.link,
     description: submission.description,
     fileType: submission.fileType,
-    fileUrl: `/api/submissions/${submission.id}/file`,
+    // D-032: null when only a link was submitted.
+    fileUrl: submission.fileType ? `/api/submissions/${submission.id}/file` : null,
     submittedAt: submission.submittedAt,
     updatedAt: submission.updatedAt,
   };
@@ -165,38 +167,35 @@ export class SubmissionsService {
     if (new Date() >= assignment.submissionDeadline) {
       throw new ConflictException('Termenul de predare a trecut.');
     }
-    if (!file || file.size === 0) {
-      throw new BadRequestException('Încarcă fișierul proiectului (PDF, DOCX, PPTX, ODT, ODP sau ZIP).');
-    }
-    const fileType = detectFileType(file.buffer);
-    // D-032: up to 20 MB arrives (the ZIP limit); anything else stops at 10 MB.
-    if (fileType !== 'zip' && file.size > MAX_BYTES) {
-      throw new HttpException({ statusCode: 413, message: 'Fișierul are cel mult 10 MB.', error: 'Payload Too Large' }, 413);
-    }
-    if (!fileType) {
-      throw new BadRequestException('Fișierul trebuie să fie PDF, DOCX, PPTX, ODT, ODP sau ZIP.');
-    }
-
-    const cleaned = await this.clean(fileType, file.buffer);
-    const fileKey = `${randomUUID()}.${fileType}`;
-    await this.files.put(fileKey, cleaned, CONTENT_TYPES[fileType]);
+    // D-032: the file is optional; without a new one, a replacement keeps the file already stored.
+    const stored = file && file.size > 0 ? await this.store(file) : null;
 
     const where = { assignmentId_teamId: { assignmentId, teamId: membership.teamId } };
-    const data = { link: dto.link, description: dto.description || null, fileKey, fileType };
-    let previous: { fileKey: string } | null;
+    const data = { link: dto.link ?? null, description: dto.description || null, ...stored };
+    let previous: { fileKey: string | null } | null;
     try {
       // PATTERN-004: two members replacing at once take turns, so each deletes the file it replaced.
       previous = await this.prisma.$transaction(async (tx) => {
         await lock(tx, assignmentId);
         const replaced = await tx.submission.findUnique({ where, select: { fileKey: true } });
-        await tx.submission.upsert({ where, create: { assignmentId, teamId: membership.teamId, ...data }, update: data });
+        // Not an upsert: its INSERT would be checked against submissions_link_or_file without the stored file.
+        if (replaced) {
+          await tx.submission.update({ where, data });
+        } else {
+          await tx.submission.create({ data: { assignmentId, teamId: membership.teamId, ...data } });
+        }
         return replaced;
       });
     } catch (error) {
-      await this.files.delete(fileKey);
+      if (stored) {
+        await this.files.delete(stored.fileKey);
+      }
+      if (isMissingLinkAndFile(error)) {
+        throw new ConflictException('Pune linkul proiectului, fișierul sau amândouă.');
+      }
       throw error;
     }
-    if (previous) {
+    if (stored && previous?.fileKey) {
       await this.files.delete(previous.fileKey);
     }
     return (await this.myAssignments(userId)).find((a) => a.id === assignmentId)!;
@@ -215,7 +214,8 @@ export class SubmissionsService {
     const allowed =
       submission &&
       (submission.assignment.createdById === userId || submission.team.members.length > 0 || submission.reviews.length > 0);
-    const data = allowed ? await this.files.get(submission.fileKey) : null;
+    // D-032: a submission with only a link has no file.
+    const data = allowed && submission.fileKey ? await this.files.get(submission.fileKey) : null;
     if (!submission || !data) {
       throw new NotFoundException('Nu am găsit fișierul.');
     }
@@ -225,6 +225,22 @@ export class SubmissionsService {
       contentType: CONTENT_TYPES[fileType],
       fileName: `predare-${submission.id.slice(0, 8)}.${fileType}`,
     };
+  }
+
+  /** Checks, cleans and stores an uploaded file (D-032); returns its key and type. */
+  private async store(file: UploadedFileData): Promise<{ fileKey: string; fileType: FileType }> {
+    const fileType = detectFileType(file.buffer);
+    // D-032: up to 20 MB arrives (the ZIP limit); anything else stops at 10 MB.
+    if (fileType !== 'zip' && file.size > MAX_BYTES) {
+      throw new HttpException({ statusCode: 413, message: 'Fișierul are cel mult 10 MB.', error: 'Payload Too Large' }, 413);
+    }
+    if (!fileType) {
+      throw new BadRequestException('Fișierul trebuie să fie PDF, DOCX, PPTX, ODT, ODP sau ZIP.');
+    }
+    const cleaned = await this.clean(fileType, file.buffer);
+    const fileKey = `${randomUUID()}.${fileType}`;
+    await this.files.put(fileKey, cleaned, CONTENT_TYPES[fileType]);
+    return { fileKey, fileType };
   }
 
   private async clean(fileType: FileType, file: Buffer): Promise<Buffer> {

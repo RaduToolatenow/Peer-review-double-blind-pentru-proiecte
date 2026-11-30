@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { readdirSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { strToU8, zipSync } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
 import request from 'supertest';
@@ -139,7 +139,7 @@ describe('submissions API (D-016)', () => {
 
       const res = await put(student, assignment.id, LINK).expect(200);
       expect(res.body.submission).toMatchObject({ link: LINK, fileType: null, fileUrl: null });
-      expect(readdirSync(TEST_FILE_DIR, { withFileTypes: true }).filter((f) => f.isFile())).toHaveLength(0);
+      expect(existsSync(TEST_FILE_DIR) ? readdirSync(TEST_FILE_DIR) : []).toHaveLength(0);
     });
 
     it('accepts only a file, with no link', async () => {

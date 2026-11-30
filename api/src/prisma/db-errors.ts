@@ -20,6 +20,11 @@ export function isForeignKeyViolation(error: unknown): boolean {
   return codeOf(error) === 'P2003' || messageOf(error).includes('violates foreign key constraint');
 }
 
+/** D-032: a submission with neither a link nor a file. */
+export function isMissingLinkAndFile(error: unknown): boolean {
+  return messageOf(error).includes('submissions_link_or_file');
+}
+
 export function isLockedRubric(error: unknown): boolean {
   return messageOf(error).includes('rubric is locked');
 }

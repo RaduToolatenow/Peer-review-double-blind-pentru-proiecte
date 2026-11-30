@@ -23,7 +23,7 @@
 - [x] Clase și echipe cu cod, schițe de grile (1–100 criterii), trimiterea către o clasă, grile active cu termene (D-011–D-015)
 - [x] Termenele aplicate la predare, evaluare și contestații (cu jobul programat) (D-027)
 - [x] Job programat cu pg-boss pentru închiderea fazelor și notificări (D-021, D-024)
-- [x] Predări cu link și fișier, în Supabase Storage (D-016, D-032)
+- [x] Predări cu link, fișier sau amândouă, în Supabase Storage (D-016, D-032)
 - [x] Curățarea metadatelor din PDF, DOCX, PPTX, ODT, ODP și ZIP (D-032); servire prin proxy, fără numele original
 - [x] Alocarea evaluatorilor cu toate constrângerile (D-021, D-022)
 - [x] Sosiri târzii și retrageri, cu realocare minimală (D-022)

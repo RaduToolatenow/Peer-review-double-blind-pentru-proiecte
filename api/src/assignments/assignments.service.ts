@@ -8,13 +8,14 @@ import { checkDeadlinesStillOpen, checkNewDeadlines, DEADLINE_KEYS, Deadlines } 
 import { UpdateAssignmentDto } from './update-assignment.dto';
 
 /** The id, link, description and file URL of a team's submission; never who submitted it (D-014). */
-function submissionFields(submission?: { id: string; link: string; description: string | null }) {
+function submissionFields(submission?: { id: string; link: string | null; description: string | null; fileType: string | null }) {
   return submission
     ? {
         submissionId: submission.id,
         link: submission.link,
         description: submission.description,
-        fileUrl: `/api/submissions/${submission.id}/file`,
+        // D-032: null when only a link was submitted.
+        fileUrl: submission.fileType ? `/api/submissions/${submission.id}/file` : null,
       }
     : { submissionId: null, link: null, description: null, fileUrl: null };
 }

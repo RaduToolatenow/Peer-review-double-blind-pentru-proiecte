@@ -174,6 +174,8 @@ Tabela `login_failures` ține autentificările eșuate din ultimele 15 minute, p
 | Codul unei echipe este unic | `teams.join_code` unic |
 | O echipă are o singură predare per temă | `submissions (assignment_id, team_id)` unic |
 | Fișierul unei predări este PDF, DOCX, PPTX, ODT, ODP sau ZIP (D-032) | `CHECK file_type IN ('pdf', 'docx', 'pptx', 'odt', 'odp', 'zip')` |
+| O predare are link, fișier sau amândouă, niciodată nimic (D-032) | `CHECK link IS NOT NULL OR file_key IS NOT NULL` |
+| Fișierul are și cheia, și tipul, sau niciuna | `CHECK (file_key IS NULL) = (file_type IS NULL)` |
 | Un token din email este salvat doar ca hash și este unic | `email_tokens.token_hash` unic (SHA-256) |
 | Fiecare temă are un cod de înscriere unic, generat de baza de date | `assignments.join_code` unic, implicit `gen_random_uuid()` |
 | Un evaluator intră o singură dată într-o temă | cheie primară `assignment_reviewers (assignment_id, user_id)` |

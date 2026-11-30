@@ -86,16 +86,24 @@ function AssignmentCard({
       </p>
       {a.submission && (
         <dl className="facts">
-          <dt>Link</dt>
-          <dd>
-            <a href={a.submission.link} target="_blank" rel="noreferrer noopener">
-              {a.submission.link}
-            </a>
-          </dd>
-          <dt>Fișier</dt>
-          <dd>
-            <a href={a.submission.fileUrl}>Descarcă fișierul predat ({a.submission.fileType.toUpperCase()})</a>
-          </dd>
+          {a.submission.link && (
+            <>
+              <dt>Link</dt>
+              <dd>
+                <a href={a.submission.link} target="_blank" rel="noreferrer noopener">
+                  {a.submission.link}
+                </a>
+              </dd>
+            </>
+          )}
+          {a.submission.fileUrl && a.submission.fileType && (
+            <>
+              <dt>Fișier</dt>
+              <dd>
+                <a href={a.submission.fileUrl}>Descarcă fișierul predat ({a.submission.fileType.toUpperCase()})</a>
+              </dd>
+            </>
+          )}
         </dl>
       )}
       {a.teamName !== null &&
@@ -262,11 +270,12 @@ function SubmissionForm({
     const form = event.currentTarget;
     setError(null);
     setNotice(null);
-    if (!file) {
-      setError('Încarcă fișierul proiectului (PDF, DOCX, PPTX, ODT, ODP sau ZIP).');
+    // D-032: a link, a file or both; a replacement without a new file keeps the one submitted.
+    if (!link.trim() && !file && !a.submission?.fileUrl) {
+      setError('Pune linkul proiectului, fișierul sau amândouă.');
       return;
     }
-    if (file.size > (file.name.toLowerCase().endsWith('.zip') ? MAX_ZIP_BYTES : MAX_FILE_BYTES)) {
+    if (file && file.size > (file.name.toLowerCase().endsWith('.zip') ? MAX_ZIP_BYTES : MAX_FILE_BYTES)) {
       setError('Fișierul are cel mult 10 MB; o arhivă ZIP, cel mult 20 MB.');
       return;
     }
@@ -286,6 +295,10 @@ function SubmissionForm({
   return (
     <form className="section" aria-label="Predarea echipei" onSubmit={send} noValidate>
       <h2>{a.submission ? 'Înlocuiește predarea' : 'Predarea echipei'}</h2>
+      <p className="muted">
+        Pune linkul proiectului, fișierul sau amândouă.
+        {a.submission?.fileUrl && ' Dacă nu alegi alt fișier, rămâne cel predat.'}
+      </p>
       <div className="field">
         <label htmlFor={id('link')}>Linkul proiectului</label>
         <input
