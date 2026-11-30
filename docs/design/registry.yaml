@@ -74,6 +74,12 @@ designs:
     screenshots: [screens/DS-pr-admin-professors.light.png, screens/DS-pr-admin-professors.dark.png, screens/DS-pr-admin-professors.narrow.light.png, screens/DS-pr-admin-professors.narrow.dark.png, screens/DS-pr-admin-professors.added.light.png, screens/DS-pr-admin-professors.added.dark.png, screens/DS-pr-admin-professors.refused.light.png, screens/DS-pr-admin-professors.refused.dark.png]
     design_ref: mocks/DS-pr-admin-professors.html
     status: implemented   # D-034: add and delete professors
+  - id: DS-pr-admin-admins
+    kind: screen
+    source: web/src/pages/AdminsPage.tsx
+    screenshots: []
+    design_ref: mocks/DS-pr-admin-admins.html
+    status: approved   # D-035: the admin invites an admin; mock confirmed 2026-11-30
   - id: DS-pr-my-assignments
     kind: screen
     source: web/src/pages/MyAssignmentsPage.tsx

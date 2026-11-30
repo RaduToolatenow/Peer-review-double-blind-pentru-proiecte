@@ -202,3 +202,88 @@ describe('admin adds and deletes professors (D-034)', () => {
     expect(await ctx.prisma.user.count()).toBe(2);
   });
 });
+
+describe('admin invites an admin (D-035)', () => {
+  let ctx: Awaited<ReturnType<typeof createTestApp>>;
+  let mailer: MemoryMailer;
+  const http = () => request(ctx.app.getHttpServer());
+  const ADMIN = 'ion.ionescu@ulbsibiu.ro';
+  const NEW_PASSWORD = 'parola-noua-sigura';
+
+  beforeAll(async () => {
+    ctx = await createTestApp();
+    mailer = ctx.app.get(MAILER);
+  });
+
+  beforeEach(async () => {
+    await clearDatabase(ctx.prisma);
+    mailer.sent.length = 0;
+  });
+
+  afterAll(async () => {
+    await ctx.close();
+  });
+
+  const linkToken = () => /http:\/\/app\.test\/parola-noua\/([A-Za-z0-9_-]+)/.exec(mailer.sent.at(-1)?.text ?? '')?.[1];
+
+  it('adds an unconfirmed admin and emails a link valid 24 hours', async () => {
+    const { agent } = await signedIn(ctx, 'admin@test.example', Role.ADMIN);
+    const res = await agent.post('/api/admin/admins').send({ email: ' Ion.Ionescu@ulbsibiu.ro ', fullName: 'Ion Ionescu' }).expect(201);
+
+    expect(res.body).toEqual({ id: expect.any(String), email: ADMIN, fullName: 'Ion Ionescu', role: 'ADMIN' });
+    expect(mailer.sent.map((m) => m.to)).toEqual([ADMIN]);
+    expect(mailer.sent[0].subject).toContain('administrator');
+    expect(linkToken()).toBeDefined();
+    const token = await ctx.prisma.emailToken.findFirstOrThrow({ where: { userId: res.body.id } });
+    expect(token.purpose).toBe('RESET');
+    expect(Math.abs(token.expiresAt.getTime() - Date.now() - DAY_MS)).toBeLessThan(60_000);
+    const user = await ctx.prisma.user.findUniqueOrThrow({ where: { id: res.body.id } });
+    expect(user.emailVerifiedAt).toBeNull();
+  });
+
+  it('lets the new admin set a password from the link, log in and open the admin routes', async () => {
+    const { agent } = await signedIn(ctx, 'admin@test.example', Role.ADMIN);
+    await agent.post('/api/admin/admins').send({ email: ADMIN, fullName: 'Ion Ionescu' }).expect(201);
+    await http().post('/api/auth/login').send({ email: ADMIN, password: NEW_PASSWORD }).expect(401);
+
+    await http().post('/api/auth/reset-password').send({ token: linkToken(), password: NEW_PASSWORD }).expect(200);
+    const admin = request.agent(ctx.app.getHttpServer());
+    await admin.post('/api/auth/login').send({ email: ADMIN, password: NEW_PASSWORD }).expect(200);
+    const me = await admin.get('/api/auth/me').expect(200);
+    expect(me.body).toMatchObject({ email: ADMIN, fullName: 'Ion Ionescu', role: 'ADMIN' });
+    await admin.get('/api/admin/professors').expect(200);
+  });
+
+  it('refuses an email that already has an account, of any role, and leaves it unchanged', async () => {
+    const { agent } = await signedIn(ctx, 'admin@test.example', Role.ADMIN);
+    for (const role of [Role.STUDENT, Role.PROFESSOR, Role.ADMIN]) {
+      const existing = await createUser(ctx.prisma, `${role.toLowerCase()}-existent@test.example`, TEST_PASSWORD, role);
+      const res = await agent.post('/api/admin/admins').send({ email: existing.email, fullName: 'Altcineva' }).expect(409);
+      expect(res.body.message).toBe('Există deja un cont cu acest email.');
+      const after = await ctx.prisma.user.findUniqueOrThrow({ where: { id: existing.id } });
+      expect(after.role).toBe(role);
+      expect(after.fullName).toBe(existing.fullName);
+    }
+    expect(mailer.sent).toHaveLength(0);
+  });
+
+  it('accepts any email domain and refuses an invalid email or name', async () => {
+    const { agent } = await signedIn(ctx, 'admin@test.example', Role.ADMIN);
+    await agent.post('/api/admin/admins').send({ email: 'invitat@exemplu.com', fullName: 'Admin Invitat' }).expect(201);
+
+    await agent.post('/api/admin/admins').send({ email: 'nu-e-email', fullName: 'X' }).expect(400);
+    const blank = await agent.post('/api/admin/admins').send({ email: 'altul@exemplu.com', fullName: '   ' }).expect(400);
+    expect(JSON.stringify(blank.body)).toContain('Introdu numele complet.');
+    await agent.post('/api/admin/admins').send({ email: 'altul@exemplu.com', fullName: 'x'.repeat(101) }).expect(400);
+    await agent.post('/api/admin/admins').send({ fullName: 'Fără email' }).expect(400);
+  });
+
+  it('is only for admins', async () => {
+    for (const role of [Role.PROFESSOR, Role.STUDENT]) {
+      const { agent } = await signedIn(ctx, `${role.toLowerCase()}@test.example`, role);
+      await agent.post('/api/admin/admins').send({ email: 'nou@exemplu.com', fullName: 'Nou' }).expect(403);
+    }
+    expect(await ctx.prisma.user.count({ where: { email: 'nou@exemplu.com' } })).toBe(0);
+    expect(mailer.sent).toHaveLength(0);
+  });
+});

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DS-pr-admin-admins</title>
+    <link rel="stylesheet" href="../../../web/src/tokens.css" />
+    <link rel="stylesheet" href="../../../web/src/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="header">
+        <p class="brand">Peer review</p>
+        <button class="secondary" type="button">Deconectare</button>
+      </header>
+      <nav class="nav" aria-label="Meniu">
+        <a href="#">Grile active</a>
+        <a href="#">Schițe de grile</a>
+        <a href="#">Clase profesor</a>
+        <a href="#">Profesori</a>
+        <a href="#" aria-current="page">Administratori</a>
+      </nav>
+      <main>
+        <h1>Administratori</h1>
+        <p class="muted">Un administrator are acces la tot ce vede și adminul care îl adaugă. Conturile de administrator nu se pot șterge din aplicație.</p>
+
+        <!-- D-035: the admin adds an admin; the person sets a password from the emailed link. -->
+        <form novalidate>
+          <fieldset>
+            <legend>Administrator nou</legend>
+            <div class="row">
+              <div class="field">
+                <label for="admin-email">Email</label>
+                <input id="admin-email" type="email" placeholder="ex. nume.prenume@ulbsibiu.ro" />
+              </div>
+              <div class="field">
+                <label for="admin-name">Nume complet</label>
+                <input id="admin-name" placeholder="ex. Ion Ionescu" />
+              </div>
+            </div>
+            <!-- window.confirm first: "Adaugi pe … ca administrator? Contul nu se poate șterge din aplicație." -->
+            <button class="primary inline" type="submit">Adaugă administratorul</button>
+          </fieldset>
+        </form>
+        <!-- After a successful add: -->
+        <p class="notice" role="status">
+          Am trimis un email la ion.ionescu@ulbsibiu.ro. Administratorul își alege parola din linkul primit, valabil 24 de ore.
+        </p>
+        <!-- Or, on an email that already has an account: -->
+        <p class="error" role="alert">! Există deja un cont cu acest email.</p>
+
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Administrator</th><th>Email</th></tr></thead>
+            <tbody>
+              <tr><td>Cont test admin</td><td>admin@peer-review.test</td></tr>
+              <tr><td>Ion Ionescu</td><td>ion.ionescu@ulbsibiu.ro</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
