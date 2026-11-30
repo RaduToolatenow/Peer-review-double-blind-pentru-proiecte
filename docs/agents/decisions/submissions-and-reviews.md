@@ -20,6 +20,7 @@
 - **Rejected:** Real Google Forms, which would take answers out of the app's control (D-014). Refusing links that contain a member's name.
 - **Evidence:** api/src/submissions/ (`clean-pdf.ts`, `clean-docx.ts`, `file-store.ts`), api/prisma/migrations/20261117220000_submission_files/, api/test/clean-files.spec.ts, api/test/submissions-api.spec.ts.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-11-30
 
 ## D-022 · Reviewer allocation, withdrawals and late arrivals
 - **Status:** approved
@@ -29,7 +30,7 @@
 - **Rejected:** A professor's allocation button. The professor removing a team as the withdrawal. Late arrivals getting nothing. Allocating nothing when reviewers are short.
 - **Evidence:** api/src/allocation/allocate.ts, api/src/allocation/allocation.service.ts, api/prisma/migrations/20261124082026_allocation/, api/test/allocate.spec.ts, api/test/allocation-api.spec.ts.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-24
+- **Confirmed:** 2026-11-30
 
 ## D-023 · A review is sent once, complete and final
 - **Status:** approved
@@ -39,15 +40,15 @@
 - **Rejected:** Drafts saved on the server. Changing a sent review until the deadline. Authors seeing reviews as they arrive.
 - **Evidence:** api/src/reviews/, api/prisma/migrations/20261124140000_reviews/, web/src/pages/ReviewPage.tsx, api/test/reviews-api.spec.ts.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-25
+- **Confirmed:** 2026-11-30
 
-## D-032 · Submissions: link and a cleaned PDF, DOCX, PPTX, ODT, ODP or ZIP file
+## D-032 · Submissions: a link, a cleaned PDF, DOCX, PPTX, ODT, ODP or ZIP file, or both
 - **Status:** approved
 - **Date:** 2026-11-26
-- **Rule:** A submission has a link and a file, both required, plus an optional description. Any member who joined a team that the assignment evaluates may submit, once per team, and may replace it until the submission deadline; after it the server refuses. The file is PDF, DOCX, PPTX, ODT, ODP or a ZIP, judged by its bytes, never its name; at most 10 MB, a ZIP at most 20 MB. It is cleaned before it is stored in a private Supabase Storage bucket and is only served through the server under a generic name. PDF, DOCX and PPTX lose their document properties and the authors of comments, annotations and tracked changes; the DOCX and PPTX parts that held names (`word/people.xml`, custom properties) are removed together with the relationships and content-type entries that point to them, so Office opens the file without a repair prompt. ODT and ODP lose `meta.xml`'s authors and user-defined properties, and the authors and initials of comments. A ZIP is refused over 200 MB unpacked or 20,000 entries, the documents inside it counted within the same 200 MB; a DOCX, PPTX, ODT or ODP on its own is refused over 200 MB unpacked too. Entry names written with `\` are read as `/`. Otherwise a ZIP loses, at any depth, `.git/`, `.svn/`, `__MACOSX/`, `.idea/`, `.vscode/`, `node_modules/`, `vendor/`, `dist/`, `build/`, `.DS_Store` and `Thumbs.db`, the `author`, `contributors`, `maintainers`, `authors`, `repository`, `homepage`, `bugs`, `funding` and `support` of `package.json` and `composer.json`, and the authors of every PDF, DOCX, PPTX, ODT or ODP inside it; every entry gets the date 1 January 1980 and a single top folder is renamed `proiect/`. A ZIP inside the ZIP is left as it is. Names written in code, comments or README text stay: the student is warned to remove them. The student is also warned not to put their name in the link.
+- **Rule:** A submission has a link, a file, or both, plus an optional description; the database refuses one with neither. Replacing a submission without a new file keeps the file already submitted; the link is always the one sent, so an empty link removes it. Any member who joined a team that the assignment evaluates may submit, once per team, and may replace it until the submission deadline; after it the server refuses. The file is PDF, DOCX, PPTX, ODT, ODP or a ZIP, judged by its bytes, never its name; at most 10 MB, a ZIP at most 20 MB. It is cleaned before it is stored in a private Supabase Storage bucket and is only served through the server under a generic name. PDF, DOCX and PPTX lose their document properties and the authors of comments, annotations and tracked changes; the DOCX and PPTX parts that held names (`word/people.xml`, custom properties) are removed together with the relationships and content-type entries that point to them, so Office opens the file without a repair prompt. ODT and ODP lose `meta.xml`'s authors and user-defined properties, and the authors and initials of comments. A ZIP is refused over 200 MB unpacked or 20,000 entries, the documents inside it counted within the same 200 MB; a DOCX, PPTX, ODT or ODP on its own is refused over 200 MB unpacked too. Entry names written with `\` are read as `/`. Otherwise a ZIP loses, at any depth, `.git/`, `.svn/`, `__MACOSX/`, `.idea/`, `.vscode/`, `node_modules/`, `vendor/`, `dist/`, `build/`, `.DS_Store` and `Thumbs.db`, the `author`, `contributors`, `maintainers`, `authors`, `repository`, `homepage`, `bugs`, `funding` and `support` of `package.json` and `composer.json`, and the authors of every PDF, DOCX, PPTX, ODT or ODP inside it; every entry gets the date 1 January 1980 and a single top folder is renamed `proiect/`. A ZIP inside the ZIP is left as it is. Names written in code, comments or README text stay: the student is warned to remove them. The student is also warned not to put their name in the link.
 - **Why:** The user wants presentations, LibreOffice documents and source code accepted, each cleaned as far as it can be reliably.
-- **Rejected:** Removing names from code text automatically (not reliable); cleaning a ZIP inside a ZIP; RAR and 7z; images; a new ZIP library (fflate already does it); refusing a ZIP that holds `.git/` or `node_modules/` instead of removing them.
+- **Rejected:** Requiring both the link and the file; a button to delete the submitted file; removing names from code text automatically (not reliable); cleaning a ZIP inside a ZIP; RAR and 7z; images; a new ZIP library (fflate already does it); refusing a ZIP that holds `.git/` or `node_modules/` instead of removing them.
 - **Evidence:** api/src/submissions/file-type.ts, api/src/submissions/clean-office.ts, api/src/submissions/clean-opendocument.ts, api/src/submissions/clean-zip.ts, api/src/submissions/submissions.service.ts, api/prisma/migrations/20261126120000_more_file_types/, web/src/pages/MyAssignmentsPage.tsx, api/test/clean-files.spec.ts, api/test/submissions-api.spec.ts. api/src/submissions/unzip-limited.ts holds the shared unpack limit.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 

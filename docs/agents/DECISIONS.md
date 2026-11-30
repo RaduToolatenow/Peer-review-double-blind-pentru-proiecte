@@ -52,5 +52,5 @@
 - D-014 · Nobody can see who reviewed
 - D-022 · Reviewer allocation, withdrawals and late arrivals
 - D-023 · A review is sent once, complete and final
-- D-032 · Submissions: link and a cleaned PDF, DOCX, PPTX, ODT, ODP or ZIP file
+- D-032 · Submissions: a link, a cleaned PDF, DOCX, PPTX, ODT, ODP or ZIP file, or both
 

@@ -49,7 +49,7 @@
 - **Example:** api/src/allocation/allocation.service.ts (`lock`, `loadState`, `apply`), api/src/allocation/allocate.ts
 - **Why:** Two changes to one assignment at the same time would read the same loads and break the k and k+1 rules; the lock makes them run one after the other.
 - **Source:** code · confidence medium
-- **Confirmed:** 2026-11-25
+- **Confirmed:** 2026-11-30
 
 ## PATTERN-005 · Show reviewers only as numbers in the order of their ids
 - **Status:** approved

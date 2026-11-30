@@ -10,7 +10,7 @@
 - **Rejected:** Separate individual and team submission paths.
 - **Evidence:** api/prisma/schema.prisma
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-17
+- **Confirmed:** 2026-11-30
 
 ## D-011 · Rubrics are reusable and apply to all or chosen teams
 - **Status:** approved
