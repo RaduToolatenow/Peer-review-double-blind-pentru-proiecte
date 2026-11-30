@@ -28,6 +28,8 @@
             <p><span class="badge info">Predare deschisă</span> <span class="badge warning">Nu ați predat încă</span></p>
             <form class="section" aria-label="Predarea echipei">
               <h2>Predarea echipei</h2>
+              <!-- D-032: a link, a file or both. When replacing, the hint adds: "Dacă nu alegi alt fișier, rămâne cel predat." -->
+              <p class="muted">Pune linkul proiectului, fișierul sau amândouă.</p>
               <div class="field"><label for="link">Linkul proiectului</label><input id="link" type="url" placeholder="https://..." /></div>
               <p class="muted">Linkul și fișierul ajung la colegi fără numele tău. Nu pune în link numele tău sau al colegilor de echipă.</p>
               <div class="field"><label for="desc">Descriere (opțional)</label><textarea id="desc">Aplicație de rezervări pentru sala de sport.</textarea></div>
@@ -42,9 +44,9 @@
             <h2>Proiect P0 — încălzire</h2>
             <p class="muted">Web Avansat, grupa 231 · Echipa ta: Echipa 1</p>
             <p><span class="badge accent">Evaluare în curs</span> <span class="badge success">Predat pe 18 nov., 14:02</span></p>
+            <!-- D-032: only what was submitted is shown; this team submitted only a link, so there is no Fișier row. -->
             <dl class="facts">
               <dt>Link</dt><dd><a href="#">https://proiect-anonim.onrender.com</a></dd>
-              <dt>Fișier</dt><dd><a href="#">Descarcă fișierul predat (PDF)</a></dd>
             </dl>
             <p class="muted">Termenul de predare a trecut; predarea nu se mai poate schimba.</p>
             <!-- D-023: listed once reviewers are allocated, numbered, never naming a team. -->

@@ -4,6 +4,7 @@ import { strToU8, zipSync } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
 import request from 'supertest';
 import { Role } from '../src/generated/prisma/enums';
+import { submissionView } from '../src/submissions/submissions.service';
 import {
   clearDatabase,
   createAssignment,
@@ -112,15 +113,9 @@ describe('submissions API (D-016)', () => {
     expect(readdirSync(TEST_FILE_DIR)).toHaveLength(1);
   });
 
-  it('refuses a missing file, a missing or bad link, a wrong type and a file over 10 MB', async () => {
+  it('refuses a bad link, a wrong type and a file over 10 MB', async () => {
     const { student, assignment } = await setup();
     const url = `/api/my/assignments/${assignment.id}/submission`;
-
-    const noFile = await submit(student, assignment.id).expect(400);
-    expect(noFile.body.message).toBe('Încarcă fișierul proiectului (PDF, DOCX, PPTX, ODT, ODP sau ZIP).');
-
-    const noLink = await student.put(url).attach('file', await pdf(), 'p.pdf').expect(400);
-    expect(noLink.body.message).toContain('Introdu linkul proiectului.');
 
     const badLink = await student.put(url).field('link', 'proiect.ro').attach('file', await pdf(), 'p.pdf').expect(400);
     expect(badLink.body.message).toContain('Linkul începe cu http:// sau https://.');
@@ -130,6 +125,108 @@ describe('submissions API (D-016)', () => {
 
     const big = await submit(student, assignment.id, Buffer.alloc(10 * 1024 * 1024 + 1), 'mare.pdf').expect(413);
     expect(big.body.message).toBe('Fișierul are cel mult 10 MB.');
+  });
+
+  describe('a link, a file or both (D-032)', () => {
+    const NEITHER = 'Pune linkul proiectului, fișierul sau amândouă.';
+    const put = (agent: ReturnType<typeof request.agent>, assignmentId: string, link: string, file?: Buffer) => {
+      const req = agent.put(`/api/my/assignments/${assignmentId}/submission`).field('link', link);
+      return file ? req.attach('file', file, 'proiect.pdf') : req;
+    };
+
+    it('accepts only a link, with no file stored', async () => {
+      const { student, assignment } = await setup();
+
+      const res = await put(student, assignment.id, LINK).expect(200);
+      expect(res.body.submission).toMatchObject({ link: LINK, fileType: null, fileUrl: null });
+      expect(readdirSync(TEST_FILE_DIR, { withFileTypes: true }).filter((f) => f.isFile())).toHaveLength(0);
+    });
+
+    it('accepts only a file, with no link', async () => {
+      const { student, assignment } = await setup();
+
+      const res = await put(student, assignment.id, '   ', await pdf()).expect(200);
+      expect(res.body.submission).toMatchObject({ link: null, fileType: 'pdf' });
+      await student.get(res.body.submission.fileUrl).expect(200);
+    });
+
+    it('refuses a first submission with neither, and creates nothing', async () => {
+      const { student, assignment } = await setup();
+
+      const res = await put(student, assignment.id, '').expect(409);
+      expect(res.body.message).toBe(NEITHER);
+      expect(await ctx.prisma.submission.count()).toBe(0);
+    });
+
+    it('keeps the submitted file when a replacement sends only a new link', async () => {
+      const { student, assignment } = await setup();
+      const first = await put(student, assignment.id, LINK, await pdf()).expect(200);
+
+      const second = await put(student, assignment.id, 'https://alt-proiect.onrender.com').expect(200);
+      expect(second.body.submission).toMatchObject({ link: 'https://alt-proiect.onrender.com', fileType: 'pdf' });
+      expect(second.body.submission.fileUrl).toBe(first.body.submission.fileUrl);
+      await student.get(second.body.submission.fileUrl).expect(200);
+      expect(readdirSync(TEST_FILE_DIR)).toHaveLength(1);
+    });
+
+    it('removes the link and keeps the file when a replacement sends an empty link and no file', async () => {
+      const { student, assignment } = await setup();
+      await put(student, assignment.id, LINK, await pdf()).expect(200);
+
+      const res = await put(student, assignment.id, '').expect(200);
+      expect(res.body.submission).toMatchObject({ link: null, fileType: 'pdf' });
+      await student.get(res.body.submission.fileUrl).expect(200);
+    });
+
+    it('refuses to remove the link of a submission that has no file', async () => {
+      const { student, assignment } = await setup();
+      await put(student, assignment.id, LINK).expect(200);
+
+      const res = await put(student, assignment.id, '').expect(409);
+      expect(res.body.message).toBe(NEITHER);
+      const stored = await ctx.prisma.submission.findFirstOrThrow();
+      expect(stored.link).toBe(LINK);
+    });
+
+    it('replaces the file and deletes the old one when a replacement sends a new file and no link', async () => {
+      const { student, assignment } = await setup();
+      await put(student, assignment.id, LINK, await pdf()).expect(200);
+      const before = readdirSync(TEST_FILE_DIR);
+
+      const res = await put(student, assignment.id, '', docx()).expect(200);
+      expect(res.body.submission).toMatchObject({ link: null, fileType: 'docx' });
+      const after = readdirSync(TEST_FILE_DIR);
+      expect(after).toHaveLength(1);
+      expect(after).not.toEqual(before);
+    });
+
+    it('answers 404 for the file of a submission with only a link', async () => {
+      const { student, professor, assignment } = await setup();
+      const res = await put(student, assignment.id, LINK).expect(200);
+
+      await student.get(`/api/submissions/${res.body.submission.id}/file`).expect(404);
+      await professor.get(`/api/submissions/${res.body.submission.id}/file`).expect(404);
+    });
+
+    it('shows the professor a submission with only a link, and no file URL', async () => {
+      const { student, professor, assignment } = await setup();
+      await put(student, assignment.id, LINK).expect(200);
+
+      const detail = await professor.get(`/api/assignments/${assignment.id}`).expect(200);
+      expect(detail.body.teams[0]).toMatchObject({ submitted: true, link: LINK, fileUrl: null });
+    });
+
+    it('gives reviewers and the calibration no file URL when there is no file', () => {
+      const view = submissionView({
+        id: '00000000-0000-4000-8000-000000000000',
+        link: LINK,
+        description: null,
+        fileType: null,
+        submittedAt: new Date(),
+        updatedAt: new Date(),
+      });
+      expect(view).toMatchObject({ link: LINK, fileType: null, fileUrl: null });
+    });
   });
 
   it('refuses a submission after the submission deadline', async () => {
