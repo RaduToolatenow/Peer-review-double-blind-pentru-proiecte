@@ -12,6 +12,7 @@
 - PATTERN-004 · Lock the assignment row before changing its allocation · approved
 - PATTERN-005 · Show reviewers only as numbers in the order of their ids · approved
 - PATTERN-006 · Address a review by its number on the results page, never by id · candidate
+- PATTERN-007 · Read, then update or create, when a CHECK spans columns the update keeps · candidate
 
 ---
 
@@ -68,3 +69,10 @@
 - **Why:** The client never learns a review id that could link reviews across pages, and the number matches what the page shows.
 - **Source:** code · confidence medium
 
+## PATTERN-007 · Read, then update or create, when a CHECK spans columns the update keeps
+- **Status:** candidate
+- **Use when:** A row is written as "create or replace" and a CHECK constraint (PATTERN-002) involves columns that a replacement leaves unchanged, such as a submission's link and kept file.
+- **How:** Inside the transaction, read the existing row, then call `update` if it exists and `create` otherwise. Do not use Prisma `upsert`.
+- **Example:** api/src/submissions/submissions.service.ts (`submit`)
+- **Why:** `upsert` becomes `INSERT ... ON CONFLICT DO UPDATE`, and PostgreSQL checks the CHECK on the row it would insert before it sees the conflict, so a valid replacement is refused.
+- **Source:** code · confidence medium
