@@ -20,7 +20,7 @@
 - **Rejected:** Fastify directly, which has less built-in structure.
 - **Evidence:** api/package.json, api/src/app.module.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-17
+- **Confirmed:** 2026-11-30
 
 ## D-004 · Prisma for schema and migrations
 - **Status:** approved
@@ -30,7 +30,7 @@
 - **Rejected:** Prisma 8 release candidates.
 - **Evidence:** api/prisma/schema.prisma, api/prisma/migrations/
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-17
+- **Confirmed:** 2026-11-30
 
 ## D-006 · NestJS serves the React build from one origin
 - **Status:** approved

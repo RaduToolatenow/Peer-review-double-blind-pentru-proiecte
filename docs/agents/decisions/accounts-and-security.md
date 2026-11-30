@@ -10,7 +10,7 @@
 - **Rejected:** A hand-written session store.
 - **Evidence:** api/src/configure-app.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-17
+- **Confirmed:** 2026-11-30
 
 ## D-010 · Self sign-up through the assignment link with a verified university email
 - **Status:** approved
@@ -50,7 +50,7 @@
 - **Rejected:** Resend (free plan sends only to the account owner without a verified domain); Gmail SMTP (sends from a personal account, which Google may throttle); a 6-digit code instead of a link; asking for a name.
 - **Evidence:** api/src/auth/account.service.ts, api/src/mail/, api/prisma/migrations/20261122120000_sign_up_and_email/, web/src/pages/AccountPages.tsx, api/test/register.spec.ts, api/test/password-reset.spec.ts.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## D-030 · New passwords checked against common ones
 - **Status:** approved
@@ -60,7 +60,7 @@
 - **Rejected:** Have I Been Pwned (an outside service on every sign-up); composition rules (NIST advises against them); a zxcvbn strength score (a new dependency); checking passwords at login.
 - **Evidence:** api/src/auth/password-policy.ts, api/src/auth/common-passwords.ts, api/src/auth/account.service.ts, web/src/pages/AccountPages.tsx, api/test/password-policy.spec.ts, api/test/register.spec.ts, api/test/password-reset.spec.ts.
 - **Source:** user · colleagues' feedback · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## D-031 · Request limit against refresh spam
 - **Status:** approved
@@ -80,5 +80,5 @@
 - **Rejected:** 20 minutes; lowering the counts; counting only failed requests (it would reveal which addresses have accounts).
 - **Evidence:** api/src/auth/account.service.ts (`limitEmails`, `EMAIL_WINDOW_MS`), api/test/register.spec.ts.
 - **Source:** user · colleagues' feedback · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 

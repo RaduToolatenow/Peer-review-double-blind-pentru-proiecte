@@ -22,7 +22,7 @@
 - **Example:** api/src/users/users.controller.ts
 - **Why:** The check runs on the server and reads the current role from the database.
 - **Source:** code · confidence high
-- **Confirmed:** 2026-11-17
+- **Confirmed:** 2026-11-30
 
 ## PATTERN-002 · Rules in the database, 409 from the API
 - **Status:** approved
@@ -31,7 +31,7 @@
 - **Example:** api/prisma/migrations/20261117120000_reusable_rubrics/migration.sql, api/src/rubrics/rubrics.service.ts
 - **Why:** One copy of the rule, which no future route can bypass.
 - **Source:** code · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## PATTERN-003 · Page data with useLoad and Loaded
 - **Status:** approved
@@ -40,7 +40,7 @@
 - **Example:** web/src/pages/ClassesPage.tsx
 - **Why:** Every page covers the loading and error states the same way.
 - **Source:** code · confidence high
-- **Confirmed:** 2026-11-17
+- **Confirmed:** 2026-11-30
 
 ## PATTERN-004 · Lock the assignment row before changing its allocation
 - **Status:** approved

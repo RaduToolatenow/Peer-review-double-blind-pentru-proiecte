@@ -50,7 +50,7 @@
 - **Rejected:** Shared rubrics between professors, and copying another professor's rubric.
 - **Evidence:** web/src/App.tsx (menu), api/src/admin/admin.controller.ts, web/src/pages/ProfessorsPage.tsx, api/test/admin-api.spec.ts.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## D-034 · The admin adds and deletes professors
 - **Status:** approved
@@ -60,4 +60,14 @@
 - **Rejected:** The admin setting the first password; deleting a professor's classes, assignments and grades with the account; deactivating instead of deleting; making an existing student account a professor; only `@ulbsibiu.ro` addresses for professors.
 - **Evidence:** api/src/admin/admin.controller.ts (`addProfessor`, `deleteProfessor`), api/src/admin/professor.dto.ts, api/src/auth/account.service.ts (`inviteProfessor`), api/src/mail/messages.ts (`professorInviteEmail`), web/src/pages/ProfessorsPage.tsx, api/test/admin-api.spec.ts.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
+
+## D-035 · The admin invites an admin
+- **Status:** approved
+- **Date:** 2026-11-30
+- **Rule:** The admin adds an admin with an email of any domain and a full name, on an Administratori page in the admin menu that lists the admins. The account stays unconfirmed until the person sets a password through an emailed link (a RESET token valid 24 hours, opening the existing new-password page); an email that already has an account gets 409. Admins are not deleted or demoted from the app.
+- **Why:** The user wants to add admin accounts on the live app without SQL in Supabase; until now the only admin came from the seed.
+- **Rejected:** Promoting an existing account to admin; deleting or demoting admins from the app.
+- **Evidence:** to be added by the build.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-30

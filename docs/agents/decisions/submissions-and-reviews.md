@@ -10,7 +10,7 @@
 - **Rejected:** Double-blind only between students, with the professor seeing reviewers.
 - **Evidence:** api/src/users/users.controller.ts (staff only, students as a count), api/src/users/public-user.ts, api/src/grades/ (reviewers only as numbers), api/test/results-api.spec.ts, api/test/admin-api.spec.ts.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## D-016 · Submissions: link and cleaned PDF or DOCX file
 - **Status:** superseded-by D-032

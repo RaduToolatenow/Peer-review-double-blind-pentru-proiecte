@@ -24,6 +24,7 @@
 - D-013 · A rubric sent to a class is the assignment
 - D-015 · Professor and admin menu
 - D-034 · The admin adds and deletes professors
+- D-035 · The admin invites an admin
 
 ### [Design](decisions/design.md)
 - D-019 · Visual design inspired by smartportal, without university branding
