@@ -46,7 +46,8 @@
 - [x] Proiectele unde evaluatorii nu se înțeleg (cel puțin jumătate de scală) apar primele, marcate (D-039)
 - [x] Pagina „De evaluat” pentru student; „Temele mele” doar cu predarea echipei (D-040)
 - [x] Consemnat în `INTERVIEW.md` cum ar folosi profesorul rezultatele (Q-003)
-- [ ] De hotărât pentru o evaluare exclusă: dacă mai intră în „Evaluări primite”, dacă mai poate fi contestată și notată (D-039 nu spune)
+- [x] Evaluarea exclusă: numărată separat la „Evaluări primite”, fără contestații noi și fără notă pentru feedback (D-039)
+- [x] Nota finală a studentului cu procentul notei de evaluator ales de profesor (D-041)
 
 ## Opțional
 
@@ -60,6 +61,6 @@
   - [x] Verificarea securității parolelor: parole des folosite, repetate sau cu numele din adresă refuzate (D-030, Q-012)
   - [x] Protecție anti-spam la refresh repetat: 120 de cereri pe minut per cont sau IP, apoi 429 (D-031, Q-013)
   - [x] Limita de emailuri pe 15 minute în loc de o oră (D-033)
-- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (40 de decizii; `AI_LOG.md` are o ciornă de 12 intrări de verificat; `SUBMISSION.md` nu există încă)
+- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (41 de decizii; `AI_LOG.md` are o ciornă de 12 intrări de verificat; `SUBMISSION.md` nu există încă)
 - [x] Minim 25 de commit-uri pe minim 8 zile diferite (pe 2 dec., pe `origin/main`: 193 de commit-uri, pe 10 zile)
 - [ ] Video demo de 3–5 minute

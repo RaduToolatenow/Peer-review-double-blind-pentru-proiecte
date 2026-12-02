@@ -206,6 +206,8 @@ Tabela `login_failures` ține autentificările eșuate din ultimele 15 minute, p
 | Data API din Supabase nu citește nimic din `public` (D-036) | RLS activ pe fiecare tabel, fără politici; aplicația se conectează ca proprietarul tabelelor |
 | Funcțiile noastre caută tabelele doar în `public` (D-036) | `SET search_path = public` pe fiecare funcție |
 | O căutare după o cheie străină citește doar rândurile potrivite | un index care începe cu coloanele fiecărei chei străine (`@@index` în schema Prisma); `review_scores (criterion_id, level_id)` și `disputes (criterion_id, new_level_id)` acoperă câte două chei |
+| Procentul notei de evaluator în nota finală e între 0 și 50 (D-041) | `CHECK assignments_reviewer_weight_range` |
+| O evaluare exclusă nu mai primește contestații noi sau notă pentru feedback (D-039) | triggerele `disputes_guard_excluded` și `review_ratings_guard_excluded` |
 | `k` este cel puțin 1 | `CHECK` în migrare |
 | Termenele sunt în ordine: predare, evaluare, contestații | `CHECK` în migrare |
 | Ponderea unui criteriu este pozitivă | `CHECK` în migrare |

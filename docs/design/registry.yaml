@@ -31,7 +31,7 @@ designs:
     source: web/src/pages/ActiveRubricDetailPage.tsx
     screenshots: [screens/DS-pr-active-rubric-detail.light.png, screens/DS-pr-active-rubric-detail.dark.png, screens/DS-pr-active-rubric-detail.reviewer-grade.light.png, screens/DS-pr-active-rubric-detail.reviewer-grade.dark.png, screens/DS-pr-active-rubric-detail.reviewer-grade.narrow.light.png, screens/DS-pr-active-rubric-detail.reviewer-grade.narrow.dark.png, screens/DS-pr-active-rubric-detail.csv.light.png, screens/DS-pr-active-rubric-detail.csv.dark.png, screens/DS-pr-active-rubric-detail.csv.narrow.light.png, screens/DS-pr-active-rubric-detail.csv.narrow.dark.png, screens/DS-pr-active-rubric-detail.link-only.light.png, screens/DS-pr-active-rubric-detail.link-only.dark.png, screens/DS-pr-active-rubric-detail.link-only.narrow.light.png, screens/DS-pr-active-rubric-detail.link-only.narrow.dark.png, screens/DS-pr-active-rubric-detail.en.dark.png, screens/DS-pr-active-rubric-detail.en.light.png]
     design_ref: mocks/DS-pr-active-rubric-detail.html
-    status: approved   # D-041: reviewer weight; D-039: excluded count, confirmed 2026-12-02
+    status: implemented   # D-041: reviewer weight; D-039: excluded count, built 2026-12-02
   - id: DS-pr-rubric-drafts
     kind: screen
     source: web/src/pages/RubricDraftsPage.tsx
@@ -149,9 +149,9 @@ designs:
   - id: DS-pr-results
     kind: screen
     source: web/src/pages/ResultsPage.tsx
-    screenshots: [screens/DS-pr-results.light.png, screens/DS-pr-results.dark.png, screens/DS-pr-results.form.light.png, screens/DS-pr-results.form.dark.png, screens/DS-pr-results.professor.light.png, screens/DS-pr-results.professor.dark.png, screens/DS-pr-results.rating.light.png, screens/DS-pr-results.rating.dark.png, screens/DS-pr-results.rating.narrow.light.png, screens/DS-pr-results.rating.narrow.dark.png, screens/DS-pr-results.rating-closed.light.png, screens/DS-pr-results.rating-closed.dark.png, screens/DS-pr-results.rating-closed.narrow.light.png, screens/DS-pr-results.rating-closed.narrow.dark.png, screens/DS-pr-results.rating-saved.light.png, screens/DS-pr-results.en.dark.png, screens/DS-pr-results.en.light.png, screens/DS-pr-results.student.en.dark.png, screens/DS-pr-results.student.en.light.png, screens/DS-pr-results.student.dark.png, screens/DS-pr-results.student.light.png]
+    screenshots: [screens/DS-pr-results.light.png, screens/DS-pr-results.dark.png, screens/DS-pr-results.form.light.png, screens/DS-pr-results.form.dark.png, screens/DS-pr-results.professor.light.png, screens/DS-pr-results.professor.dark.png, screens/DS-pr-results.rating.light.png, screens/DS-pr-results.rating.dark.png, screens/DS-pr-results.rating.narrow.light.png, screens/DS-pr-results.rating.narrow.dark.png, screens/DS-pr-results.rating-closed.light.png, screens/DS-pr-results.rating-closed.dark.png, screens/DS-pr-results.rating-closed.narrow.light.png, screens/DS-pr-results.rating-closed.narrow.dark.png, screens/DS-pr-results.rating-saved.light.png, screens/DS-pr-results.en.dark.png, screens/DS-pr-results.en.light.png, screens/DS-pr-results.student.en.dark.png, screens/DS-pr-results.student.en.light.png, screens/DS-pr-results.student.dark.png, screens/DS-pr-results.student.light.png, screens/DS-pr-results.student.en.narrow.dark.png, screens/DS-pr-results.student.en.narrow.light.png, screens/DS-pr-results.student.narrow.dark.png, screens/DS-pr-results.student.narrow.light.png]
     design_ref: mocks/DS-pr-results.html
-    status: approved   # D-041: the student's final grade; D-039: excluded rows marked, confirmed 2026-12-02
+    status: implemented   # D-041: the student's final grade; D-039: excluded rows marked, built 2026-12-02
   - id: DS-pr-disputes
     kind: screen
     source: web/src/pages/DisputesPage.tsx
