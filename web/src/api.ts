@@ -102,15 +102,35 @@ export interface Submission {
   updatedAt: string;
 }
 
+/** D-038: a team member's surname found in the submitted file; `page` in a PDF, `file` in a ZIP, neither for a whole document. */
+export interface NameMatch {
+  surname: string;
+  page?: number;
+  file?: string;
+}
+
+/** D-040: an assignment where the student's team is evaluated, with the team's submission. */
 export interface MyAssignment extends Deadlines {
   id: string;
   title: string;
   description: string | null;
   className: string;
+  teamName: string;
+  phase: Phase;
+  /** D-038: the name warning reaches only the team. */
+  submission: (Submission & { nameWarning: NameMatch[] | null }) | null;
+  /** D-040: the student has reviews in this assignment, on "De evaluat". */
+  hasReviews: boolean;
+}
+
+/** D-040: an assignment the student reviews in, on "De evaluat". */
+export interface MyReviewAssignment extends Deadlines {
+  id: string;
+  title: string;
+  className: string;
   /** null for a reviewer only: joined through the assignment link, or in a team not evaluated (D-022, Q-011). */
   teamName: string | null;
   phase: Phase;
-  submission: Submission | null;
   withdrawn: boolean;
   canWithdraw: boolean;
   /** My reviews for this assignment, numbered; never the team (D-023). */
@@ -410,6 +430,7 @@ export const account = {
 
 export const api = {
   myAssignments: () => request<MyAssignment[]>('GET', '/my/assignments'),
+  myReviews: () => request<MyReviewAssignment[]>('GET', '/my/reviews'),
   withdraw: (assignmentId: string) => request<{ withdrawn: true }>('POST', `/my/assignments/${assignmentId}/withdraw`),
   review: (id: string) => request<MyReview>('GET', `/my/reviews/${id}`),
   sendReview: (id: string, scores: ScoreInput[]) => request<MyReview>('POST', `/my/reviews/${id}`, { scores }),

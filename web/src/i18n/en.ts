@@ -69,7 +69,7 @@ export const en: Messages = {
     lead: 'The professor defines the rubric, the app hands out the projects, and every grade comes with feedback per criterion.',
     points: [
       "You don't see whose project it is, and the author doesn't see who reviewed it.",
-      "The author's name is removed automatically from uploaded files.",
+      'The author is removed automatically from the properties of uploaded files.',
       'Submission and review deadlines are checked by the server.',
     ],
   },
@@ -81,6 +81,7 @@ export const en: Messages = {
     professors: 'Professors',
     admins: 'Administrators',
     myAssignments: 'My assignments',
+    toReview: 'To review',
     results: 'Results',
     notifications: (unread) => (unread > 0 ? `Notifications (${unread})` : 'Notifications'),
     logOut: 'Log out',
@@ -395,11 +396,21 @@ export const en: Messages = {
     keepFile: " If you don't choose another file, the submitted one stays.",
     projectLink: 'Project link',
     anonymity:
-      "The link and the file reach your classmates without your name. Don't put your name or your teammates' names in the link (for example, a repository on your personal account).",
+      "Your classmates don't see who submitted. Don't put your name or your teammates' names in the link (for example, a repository on your personal account).",
     descriptionOptional: 'Description (optional)',
     fileLabel: 'Project file (PDF, DOCX, PPTX, ODT, ODP or ZIP; at most 10 MB, ZIP 20 MB)',
-    authorRemoved: 'The author in the file is removed automatically before it is saved.',
-    zipNote: 'For a ZIP, remove your name from the code, comments and README: it cannot be removed from text automatically.',
+    authorRemoved:
+      "The author in the file's properties and the authors of comments are removed automatically. The text does not change: remove your name from the cover, the header, the code and the README before you submit.",
+    nameFound: 'We found a name from your team in the file:',
+    namePlaces: (names, places) =>
+      `${names.map((name) => `“${name}”`).join(', ')}, ${places.length > 1 ? `${places.slice(0, -1).join(', ')} and ${places.at(-1)}` : places[0]}.`,
+    onPage: (n) => `on page ${n}`,
+    inFile: (path) => `in the file ${path}`,
+    inDocument: 'in the document',
+    nameFoundText:
+      'Classmates who review it can see it. Replace the file with one without names before the submission deadline. Text in images and scanned pages is not checked.',
+    toReviewBefore: 'The projects you have to review are in ',
+    toReviewAfter: '.',
     uploading: 'Uploading…',
     submit: 'Submit the project',
   },
@@ -521,5 +532,13 @@ export const en: Messages = {
     reasonLabel: 'Reason (at least 20 characters; the team sees it)',
     excludeConsequences:
       "The review no longer counts in the grade or in reliability, and it gets 1 in the student's reviewer grade. The team sees only the reviewer's number. An exclusion cannot be undone.",
+  },
+  toReview: {
+    title: 'To review',
+    empty: "You have no projects to review yet. You get them at each assignment's submission deadline.",
+    classLine: (className, reviewerOnly, reviewDeadline) =>
+      `Class: ${className}${reviewerOnly ? ' · Only a reviewer for this assignment' : ''}${reviewDeadline ? ` · Review due ${reviewDeadline}` : ''}`,
+    unsent: (unsent, total) => `${unsent} of ${total} not sent`,
+    comingAt: (date) => `You get the projects to review at the submission deadline, on ${date}.`,
   },
 };

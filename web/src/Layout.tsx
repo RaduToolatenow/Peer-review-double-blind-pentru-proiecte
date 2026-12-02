@@ -45,6 +45,7 @@ export function Layout({ user, onLogout }: { user: User; onLogout: () => void })
             <NavLink to="/" end>
               {t.layout.myAssignments}
             </NavLink>
+            <NavLink to="/de-evaluat">{t.layout.toReview}</NavLink>
             <NavLink to="/rezultate">{t.layout.results}</NavLink>
             <NavLink to="/notificari">{t.layout.notifications(unread)}</NavLink>
           </nav>

@@ -73,7 +73,7 @@ export const ro = {
     lead: 'Profesorul definește grila, aplicația împarte proiectele, iar fiecare notă vine cu feedback pe criterii.',
     points: [
       'Nu vezi al cui e proiectul, iar autorul nu vede cine l-a evaluat.',
-      'Numele autorului dispare automat din fișierele încărcate.',
+      'Autorul se șterge automat din proprietățile fișierelor încărcate.',
       'Termenele de predare și de evaluare sunt verificate de server.',
     ],
   },
@@ -85,6 +85,7 @@ export const ro = {
     professors: 'Profesori',
     admins: 'Administratori',
     myAssignments: 'Temele mele',
+    toReview: 'De evaluat',
     results: 'Rezultate',
     notifications: (unread: number) => (unread > 0 ? `Notificări (${unread})` : 'Notificări'),
     logOut: 'Deconectare',
@@ -404,11 +405,23 @@ export const ro = {
     keepFile: ' Dacă nu alegi alt fișier, rămâne cel predat.',
     projectLink: 'Linkul proiectului',
     anonymity:
-      'Linkul și fișierul ajung la colegi fără numele tău. Nu pune în link numele tău sau al colegilor de echipă (de exemplu, un repo pe contul tău personal).',
+      'Colegii nu văd cine a predat. Nu pune în link numele tău sau al colegilor de echipă (de exemplu, un repo pe contul tău personal).',
     descriptionOptional: 'Descriere (opțional)',
     fileLabel: 'Fișierul proiectului (PDF, DOCX, PPTX, ODT, ODP sau ZIP; cel mult 10 MB, ZIP 20 MB)',
-    authorRemoved: 'Autorul din fișier se șterge automat înainte să fie salvat.',
-    zipNote: 'La ZIP, șterge numele tău din cod, comentarii și README: din text nu se poate șterge automat.',
+    authorRemoved:
+      'Se șterg automat autorul din proprietățile fișierului și autorii comentariilor. Textul nu se schimbă: scoate-ți numele de pe copertă, din antet, din cod și din README înainte să predai.',
+    // D-038: a team member's surname found in the submitted file.
+    nameFound: 'Am găsit un nume din echipa ta în fișier:',
+    namePlaces: (names: string[], places: string[]) =>
+      `${names.map((name) => `„${name}”`).join(', ')}, ${places.length > 1 ? `${places.slice(0, -1).join(', ')} și ${places.at(-1)}` : places[0]}.`,
+    onPage: (n: number) => `pe pagina ${n}`,
+    inFile: (path: string) => `în fișierul ${path}`,
+    inDocument: 'în document',
+    nameFoundText:
+      'Colegii care evaluează îl pot vedea. Înlocuiește fișierul cu unul fără nume până la termenul de predare. Textul din imagini și din paginile scanate nu se verifică.',
+    // D-040: the reviews are on "De evaluat".
+    toReviewBefore: 'Proiectele pe care le ai de evaluat sunt în ',
+    toReviewAfter: '.',
     uploading: 'Se încarcă…',
     submit: 'Predă proiectul',
   },
@@ -532,6 +545,15 @@ export const ro = {
     reasonLabel: 'Motivul (cel puțin 20 de caractere; echipa îl vede)',
     excludeConsequences:
       'Evaluarea nu mai intră în notă și în fiabilitate, iar în nota de evaluator a studentului primește 1. Echipa vede doar numărul evaluatorului. Excluderea nu se poate anula.',
+  },
+  // D-040: "De evaluat"; the reviews, the reviewer grade and the withdrawal use the myAssignments keys.
+  toReview: {
+    title: 'De evaluat',
+    empty: 'Nu ai încă proiecte de evaluat. Le primești la termenul de predare al fiecărei teme.',
+    classLine: (className: string, reviewerOnly: boolean, reviewDeadline: string | null) =>
+      `Clasa: ${className}${reviewerOnly ? ' · Doar evaluator la această temă' : ''}${reviewDeadline ? ` · Evaluare până pe ${reviewDeadline}` : ''}`,
+    unsent: (unsent: number, total: number) => `${unsent} din ${total} netrimise`,
+    comingAt: (date: string) => `Primești proiectele de evaluat la termenul de predare, pe ${date}.`,
   },
 };
 

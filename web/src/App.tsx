@@ -28,6 +28,7 @@ import { ReviewPage } from './pages/ReviewPage';
 import { RubricDraftsPage } from './pages/RubricDraftsPage';
 import { RubricEditorPage } from './pages/RubricEditorPage';
 import { RubricViewPage } from './pages/RubricViewPage';
+import { ToReviewPage } from './pages/ToReviewPage';
 import { SendRubricPage } from './pages/SendRubricPage';
 
 export function App() {
@@ -99,6 +100,7 @@ export function App() {
             <>
               <Route index element={<MyAssignmentsPage />} />
               <Route path="echipa" element={<JoinTeamPage />} />
+              <Route path="de-evaluat" element={<ToReviewPage />} />
               <Route path="evaluari/:id" element={<ReviewPage />} />
               <Route path="rezultate" element={<ResultsListPage />} />
               <Route path="rezultate/:id" element={<MyResultPage />} />
