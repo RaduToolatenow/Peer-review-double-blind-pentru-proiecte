@@ -41,23 +41,12 @@
 
 ## Din interviul cu profesorul (2 dec.)
 
-Deciziile (D-038, D-039, D-040, cu D-025, D-028, D-032 și C-001 extinse), mock-urile confirmate și `INTERVIEW.md` sunt pe branch-ul `feat/interview-changes`. Construcția a fost oprită la cererea utilizatorului; munca neterminată e în două worktree-uri locale, necomisă pe acest branch:
-
-- **Nume în fișiere și „De evaluat” (D-038, D-040)**, worktree `.claude/worktrees/agent-a52e45a9135024a23`, nimic comis:
-  - făcut: testele noi pentru căutarea numelor (`api/test/find-names.spec.ts`) și pentru avertisment (`submissions-api.spec.ts`); testele existente care citeau evaluările din `GET /api/my/assignments` mutate pe `GET /api/my/reviews` (`allocation-api`, `reviews-api`, `reviewer-grades-api`); dependența `pdfjs-dist` 6.5.438;
-  - de verificat: scriptul de test din `api/package.json` rulează acum jest cu `--experimental-vm-modules` (pentru `pdfjs-dist`), iar o aserție mutată nu mai verifică `submission: null`;
-  - de făcut: testele trebuie rulate să pice corect și comise; `find-names.ts` și extragerea textului; migrația `submissions.name_warning`; avertismentul în API și pe card; textele corecte; ruta `GET /api/my/reviews`; pagina „De evaluat” și meniul; „Temele mele” doar cu predarea; documentația.
-- **Excludere și dezacord (D-039)**, worktree `.claude/worktrees/agent-a88a1b66ce42478ef`, branch `worker/exclusion`:
-  - făcut și comis: testele (`exclusion-api.spec.ts`, `grade.spec.ts`, `schema.spec.ts`);
-  - început, necomis: migrația `20261202210000_review_exclusion`, schema Prisma, `grade.ts` (nota și fiabilitatea fără evaluările excluse, nota 1 la evaluator) și `grading.ts`;
-  - de făcut: funcția de dezacord, ruta de excludere și mesajele, câmpurile `excluded` și `disagreement` în răspunsuri, paginile de rezultate și a temei, documentația.
-- **După ambele:** eticheta „exclusă” pe pagina „De evaluat”, toate verificările, capturi RO și EN, light și dark, merge în `main` cu acordul utilizatorului.
-
-- [ ] Texte corecte despre ce se șterge din fișiere și avertisment când în textul fișierului apare numele de familie al unui membru al echipei (D-038)
-- [ ] Profesorul exclude o evaluare din notă, cu motiv; evaluarea exclusă are nota 1 la evaluator (D-039, D-025, D-028)
-- [ ] Proiectele unde evaluatorii nu se înțeleg (cel puțin jumătate de scală) apar primele, marcate (D-039)
-- [ ] Pagina „De evaluat” pentru student; „Temele mele” doar cu predarea echipei (D-040)
+- [x] Texte corecte despre ce se șterge din fișiere și avertisment când în textul fișierului apare numele de familie al unui membru al echipei (D-038)
+- [x] Profesorul exclude o evaluare din notă, cu motiv; evaluarea exclusă are nota 1 la evaluator (D-039, D-025, D-028)
+- [x] Proiectele unde evaluatorii nu se înțeleg (cel puțin jumătate de scală) apar primele, marcate (D-039)
+- [x] Pagina „De evaluat” pentru student; „Temele mele” doar cu predarea echipei (D-040)
 - [ ] Consemnat în `INTERVIEW.md` cum ar folosi profesorul rezultatele (Q-003)
+- [ ] De hotărât pentru o evaluare exclusă: dacă mai intră în „Evaluări primite”, dacă mai poate fi contestată și notată (D-039 nu spune)
 
 ## Opțional
 

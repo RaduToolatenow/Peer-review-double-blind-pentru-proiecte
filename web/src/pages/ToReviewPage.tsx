@@ -121,7 +121,7 @@ function ReviewerGradeView({ grade: g }: { grade: ReviewerGrade }) {
         </p>
       )}
       <div className="table-wrap">
-        <table className="data">
+        <table className="data stack">
           <thead>
             <tr>
               <th>{t.myAssignments.review}</th>
@@ -133,10 +133,10 @@ function ReviewerGradeView({ grade: g }: { grade: ReviewerGrade }) {
           <tbody>
             {g.reviews.map((r) => (
               <tr key={r.number}>
-                <td>{t.common.projectN(r.number)}</td>
-                <td>{r.excluded ? t.myAssignments.excludedRow : !r.sent ? t.myAssignments.unsent : r.accuracy === null ? t.myAssignments.noComparison : percent(r.accuracy)}</td>
-                <td>{!r.sent || r.excluded ? '—' : r.rating === null ? t.common.notRated : t.common.outOf5(r.rating)}</td>
-                <td>{r.grade === null ? t.myAssignments.notCounted : decimal(r.grade)}</td>
+                <td data-label={t.myAssignments.review}>{t.common.projectN(r.number)}</td>
+                <td data-label={t.myAssignments.accuracy}>{r.excluded ? t.myAssignments.excludedRow : !r.sent ? t.myAssignments.unsent : r.accuracy === null ? t.myAssignments.noComparison : percent(r.accuracy)}</td>
+                <td data-label={t.myAssignments.feedbackQuality}>{!r.sent || r.excluded ? '—' : r.rating === null ? t.common.notRated : t.common.outOf5(r.rating)}</td>
+                <td data-label={t.myAssignments.grade}>{r.grade === null ? t.myAssignments.notCounted : decimal(r.grade)}</td>
               </tr>
             ))}
           </tbody>
