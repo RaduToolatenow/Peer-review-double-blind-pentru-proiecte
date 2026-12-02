@@ -70,14 +70,38 @@ describe('double-blind reviews (D-023)', () => {
     return { scores: criteria.map((c) => ({ criterionId: c.id, levelId: c.levels[0].id, feedback: GOOD })) };
   }
 
-  it("lists my reviews in my assignments, numbered, without teams or other reviewers", async () => {
+  it("lists my reviews per assignment in De evaluat (D-040), numbered, without teams or other reviewers", async () => {
     const { me, mine, students } = await setup();
 
-    const list = (await me.agent.get('/api/my/assignments').expect(200)).body;
+    const list = (await me.agent.get('/api/my/reviews').expect(200)).body;
     expect(list[0].reviews).toEqual(mine.map((r, i) => ({ id: r.id, number: i + 1, status: 'ALLOCATED' })));
     const text = JSON.stringify(list);
     for (const other of students.slice(1)) {
       expect(text).not.toContain(other.id);
+    }
+  });
+
+  it('lists a reviewer-only assignment with its reviews in De evaluat only, and keeps reviews out of Temele mele (D-040)', async () => {
+    const { me, assignment } = await setup();
+    const { agent: linkAgent, user: linkUser } = await signedIn(ctx, 'link@test.example', Role.STUDENT);
+    await linkAgent.post(`/api/join/${assignment.joinCode}`).expect(200);
+    const linkReviews = await ctx.prisma.review.findMany({ where: { reviewerId: linkUser.id }, orderBy: { id: 'asc' } });
+    expect(linkReviews.length).toBeGreaterThan(0);
+
+    const reviews = (await linkAgent.get('/api/my/reviews').expect(200)).body;
+    expect(reviews).toEqual([
+      expect.objectContaining({
+        id: assignment.id,
+        teamName: null,
+        reviews: linkReviews.map((r, i) => ({ id: r.id, number: i + 1, status: 'ALLOCATED' })),
+      }),
+    ]);
+    expect((await linkAgent.get('/api/my/assignments').expect(200)).body).toEqual([]);
+
+    const [mine] = (await me.agent.get('/api/my/assignments').expect(200)).body;
+    expect(mine).toMatchObject({ id: assignment.id, teamName: 'Echipa 1', hasReviews: true });
+    for (const moved of ['reviews', 'reviewerGrade', 'withdrawn', 'canWithdraw']) {
+      expect(mine).not.toHaveProperty(moved);
     }
   });
 

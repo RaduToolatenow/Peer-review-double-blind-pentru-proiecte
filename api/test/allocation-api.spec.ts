@@ -230,17 +230,20 @@ describe('allocation, withdrawal and late arrival (D-022)', () => {
     await agent.post(`/api/join/${assignment.joinCode}`).expect(200);
     await allocation.allocateDue();
 
-    const before = await agent.get('/api/my/assignments').expect(200);
+    // D-040: a reviewer only, so the assignment is listed in "De evaluat" and not in "Temele mele".
+    const before = await agent.get('/api/my/reviews').expect(200);
     expect(before.body).toEqual([
-      expect.objectContaining({ id: assignment.id, teamName: null, submission: null, withdrawn: false, canWithdraw: true }),
+      expect.objectContaining({ id: assignment.id, teamName: null, withdrawn: false, canWithdraw: true }),
     ]);
+    expect((await agent.get('/api/my/assignments').expect(200)).body).toEqual([]);
 
     const withdrawal = await agent.post(`/api/my/assignments/${assignment.id}/withdraw`).expect(200);
-    const after = await agent.get('/api/my/assignments').expect(200);
+    const after = await agent.get('/api/my/reviews').expect(200);
     expect(after.body[0]).toMatchObject({ withdrawn: true, canWithdraw: false });
 
-    const member = await students[0].agent.get('/api/my/assignments').expect(200);
-    const everything = JSON.stringify([before.body, withdrawal.body, after.body, member.body]);
+    const member = await students[0].agent.get('/api/my/reviews').expect(200);
+    const memberAssignments = await students[0].agent.get('/api/my/assignments').expect(200);
+    const everything = JSON.stringify([before.body, withdrawal.body, after.body, member.body, memberAssignments.body]);
     const users = await ctx.prisma.user.findMany();
     for (const user of users) {
       expect(everything).not.toContain(user.id);

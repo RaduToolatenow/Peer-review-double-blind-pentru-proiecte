@@ -116,7 +116,7 @@ describe('reviewer grades (D-028)', () => {
   }
 
   async function mine(agent: Agent, assignmentId: string) {
-    const res = await agent.get('/api/my/assignments').expect(200);
+    const res = await agent.get('/api/my/reviews').expect(200);
     return res.body.find((a: { id: string }) => a.id === assignmentId);
   }
 
@@ -203,7 +203,7 @@ describe('reviewer grades (D-028)', () => {
       expect.arrayContaining([{ number: expect.any(Number), sent: false, accuracy: null, rating: null, grade: 1, counted: true }]),
     );
 
-    const body = JSON.stringify(await s.students[1].agent.get('/api/my/assignments').expect(200).then((r) => r.body));
+    const body = JSON.stringify(await s.students[1].agent.get('/api/my/reviews').expect(200).then((r) => r.body));
     for (const student of s.students) {
       expect(body).not.toContain(student.email);
       if (student.id !== s.students[1].id) expect(body).not.toContain(student.id);

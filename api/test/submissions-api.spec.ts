@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { strToU8, zipSync } from 'fflate';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import request from 'supertest';
 import { Role } from '../src/generated/prisma/enums';
 import { submissionView } from '../src/submissions/submissions.service';
@@ -11,8 +11,10 @@ import {
   createClass,
   createRubric,
   createTestApp,
+  createUser,
   DAY_MS,
   signedIn,
+  TEST_PASSWORD,
   TEST_FILE_DIR,
 } from './helpers';
 
@@ -22,6 +24,14 @@ async function pdf(author = 'Popescu Andrei'): Promise<Buffer> {
   const doc = await PDFDocument.create();
   doc.setAuthor(author);
   doc.addPage();
+  return Buffer.from(await doc.save({ useObjectStreams: false }));
+}
+
+/** A PDF whose single page says `text`. */
+async function pdfWithText(text: string): Promise<Buffer> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  doc.addPage().drawText(text, { x: 50, y: 700, font, size: 12 });
   return Buffer.from(await doc.save({ useObjectStreams: false }));
 }
 
@@ -247,10 +257,12 @@ describe('submissions API (D-016)', () => {
     });
     const left = await submit(student, assignment.id, await pdf()).expect(403);
     expect(left.body.message).toBe('Echipa ta nu este evaluată la această temă.');
-    // Q-011: a member of a team left out still reviews, so they see the assignment as a reviewer only.
-    const list = (await student.get('/api/my/assignments').expect(200)).body;
+    // Q-011: a member of a team left out still reviews, so they see the assignment as a reviewer only,
+    // and only in "De evaluat" (D-040).
+    const list = (await student.get('/api/my/reviews').expect(200)).body;
     expect(list).toHaveLength(1);
-    expect(list[0]).toMatchObject({ id: assignment.id, teamName: null, submission: null, canWithdraw: true });
+    expect(list[0]).toMatchObject({ id: assignment.id, teamName: null, canWithdraw: true });
+    expect((await student.get('/api/my/assignments').expect(200)).body).toEqual([]);
   });
 
   it('lets the professor and the team download, and nobody else', async () => {
@@ -353,8 +365,68 @@ describe('submissions API (D-016)', () => {
     expect(readdirSync(TEST_FILE_DIR)).toEqual([row.fileKey]);
   });
 
+  describe('names written in the file (D-038)', () => {
+    /** A teammate whose email gives the surname Popescu. */
+    async function withPopescu() {
+      const s = await setup();
+      const mate = await createUser(ctx.prisma, 'ion.popescu@test.example', TEST_PASSWORD, Role.STUDENT);
+      await ctx.prisma.teamMember.create({ data: { teamId: s.klass.teams[0].id, classId: s.klass.id, userId: mate.id } });
+      return s;
+    }
+
+    it("saves and returns a warning when a member's surname is in the file, and a new clean file clears it", async () => {
+      const { student, assignment } = await withPopescu();
+
+      const res = await submit(student, assignment.id, await pdfWithText('Realizat de Ion Popescu')).expect(200);
+      expect(res.body.submission.nameWarning).toEqual([{ surname: 'Popescu', page: 1 }]);
+      const list = (await student.get('/api/my/assignments').expect(200)).body;
+      expect(list[0].submission.nameWarning).toEqual([{ surname: 'Popescu', page: 1 }]);
+      expect((await ctx.prisma.submission.findFirstOrThrow()).nameWarning).toEqual([{ surname: 'Popescu', page: 1 }]);
+
+      const clean = await submit(student, assignment.id, await pdfWithText('Proiect anonim')).expect(200);
+      expect(clean.body.submission.nameWarning).toBeNull();
+      expect((await ctx.prisma.submission.findFirstOrThrow()).nameWarning).toBeNull();
+    });
+
+    it('keeps the warning when a replacement sends no new file', async () => {
+      const { student, assignment } = await withPopescu();
+      await submit(student, assignment.id, await pdfWithText('Realizat de Ion Popescu')).expect(200);
+
+      const kept = await student.put(`/api/my/assignments/${assignment.id}/submission`).field('link', LINK).expect(200);
+      expect(kept.body.submission.nameWarning).toEqual([{ surname: 'Popescu', page: 1 }]);
+    });
+
+    it('says which file of a ZIP holds the surname', async () => {
+      const { student, assignment } = await withPopescu();
+      const zip = Buffer.from(zipSync({ 'proiect-x/README.md': strToU8('Echipa: Ion Popescu') }));
+
+      const res = await submit(student, assignment.id, zip, 'proiect.zip').expect(200);
+      expect(res.body.submission.nameWarning).toEqual([{ surname: 'Popescu', file: 'proiect/README.md' }]);
+    });
+
+    it('never shows the warning to the professor or a reviewer', async () => {
+      const { professor, student, klass, assignment } = await withPopescu();
+      const res = await submit(student, assignment.id, await pdfWithText('Realizat de Ion Popescu')).expect(200);
+      const { agent: reviewer, user } = await signedIn(ctx, 'evaluator@test.example', Role.STUDENT);
+      await ctx.prisma.teamMember.create({ data: { teamId: klass.teams[1].id, classId: klass.id, userId: user.id } });
+      const review = await ctx.prisma.review.create({ data: { submissionId: res.body.submission.id, reviewerId: user.id } });
+
+      const seen = [
+        (await professor.get(`/api/assignments/${assignment.id}`).expect(200)).body,
+        (await reviewer.get(`/api/my/reviews/${review.id}`).expect(200)).body,
+        (await reviewer.get('/api/my/assignments').expect(200)).body,
+        (await reviewer.get('/api/my/reviews').expect(200)).body,
+      ];
+      for (const body of seen) {
+        expect(JSON.stringify(body)).not.toContain('nameWarning');
+        expect(JSON.stringify(body)).not.toContain('Popescu');
+      }
+    });
+  });
+
   it('is only for students', async () => {
     const { professor } = await setup();
     await professor.get('/api/my/assignments').expect(403);
+    await professor.get('/api/my/reviews').expect(403);
   });
 });
