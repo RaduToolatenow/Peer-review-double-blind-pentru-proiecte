@@ -127,6 +127,38 @@ describe('database constraints', () => {
     await expect(rate({ reviewId: calibration.id })).rejects.toThrow(/review rating needs a sent peer review/);
   });
 
+  it("excludes only a sent peer review, once, by the assignment's professor, with a reason of 20 characters (D-039)", async () => {
+    const { review, score } = await reviewSetup();
+    const submission = await ctx.prisma.submission.findUniqueOrThrow({ where: { id: review.submissionId }, include: { assignment: true } });
+    const professorId = submission.assignment.createdById;
+    const reason = 'Feedback copiat la toate criteriile.';
+    const exclude = (reviewId: string, by: string | null, why: string | null, at: Date | null = new Date()) =>
+      ctx.prisma.$executeRaw`UPDATE "reviews" SET "excluded_at" = ${at}, "excluded_by_id" = ${by}::uuid, "exclusion_reason" = ${why} WHERE "id" = ${reviewId}::uuid`;
+
+    await expect(exclude(review.id, professorId, reason)).rejects.toThrow(/review exclusion needs a sent peer review/);
+    await ctx.prisma.reviewScore.create({ data: score });
+    await ctx.prisma.review.update({ where: { id: review.id }, data: { status: ReviewStatus.SUBMITTED, submittedAt: new Date() } });
+
+    await expect(exclude(review.id, professorId, `  ${'x'.repeat(19)}  `)).rejects.toThrow(/reviews_exclusion_reason_length/);
+    await expect(exclude(review.id, null, reason)).rejects.toThrow(/reviews_exclusion_reason_length/);
+    await expect(exclude(review.id, professorId, reason, null)).rejects.toThrow(/reviews_exclusion_reason_length/);
+    await expect(exclude(review.id, review.reviewerId, reason)).rejects.toThrow(/review is excluded only by the assignment's professor/);
+    await exclude(review.id, professorId, reason);
+
+    await expect(exclude(review.id, professorId, `${reason} Altul.`)).rejects.toThrow(/review is already excluded/);
+    await expect(exclude(review.id, null, null, null)).rejects.toThrow(/review is already excluded/);
+    // The rest of a sent review still never changes.
+    await expect(ctx.prisma.review.update({ where: { id: review.id }, data: { status: ReviewStatus.ALLOCATED } })).rejects.toThrow(
+      /review is already sent/,
+    );
+
+    // The professor's own calibration review is never excluded.
+    const calibration = await ctx.prisma.review.create({ data: { submissionId: review.submissionId, reviewerId: professorId, isCalibration: true } });
+    await ctx.prisma.reviewScore.create({ data: { ...score, reviewId: calibration.id } });
+    await ctx.prisma.review.update({ where: { id: calibration.id }, data: { status: ReviewStatus.SUBMITTED, submittedAt: new Date() } });
+    await expect(exclude(calibration.id, professorId, reason)).rejects.toThrow(/review exclusion needs a sent peer review/);
+  });
+
   it('has row level security on every table in public, so the Supabase Data API reads nothing (D-036)', async () => {
     const tables = await ctx.prisma.$queryRaw<{ name: string }[]>`
       SELECT "relname" AS name FROM pg_class

@@ -1,5 +1,6 @@
 import {
   aggregate,
+  disagreement,
   explain,
   GradeCriterion,
   OwnReview,
@@ -219,5 +220,88 @@ describe('reviewerGrades (D-028)', () => {
     // A rating alone still grades the review: 1 + 9 × 0.75.
     const rated = reviewerGrades(ONE, sent, [own('r2', 's2', 'd', { c: 1 }, { rating: 4 })]);
     expect(rated.get('d')!.grade).toBe(7.75);
+  });
+});
+
+describe('excluded reviews (D-039)', () => {
+  function excluded(submissionId: string, reviewerId: string, levels: Record<string, number>): SentReview {
+    return { ...review(submissionId, reviewerId, levels), excluded: true };
+  }
+
+  function own(id: string, submissionId: string, reviewerId: string, levels: Record<string, number>, extra: Partial<OwnReview> = {}): OwnReview {
+    return { id, submissionId, reviewerId, sent: true, levels, upheld: {}, rating: null, ...extra };
+  }
+
+  const both = new Map([
+    ['a', { reviewerId: 'a', reliability: 1, flagged: false, measured: true }],
+    ['b', { reviewerId: 'b', reliability: 1, flagged: false, measured: true }],
+  ]);
+
+  it('leaves an excluded review out of the grade', () => {
+    const grades = aggregate(ONE, [review('s', 'a', { c: 5 }), excluded('s', 'b', { c: 1 }), excluded('t', 'b', { c: 1 })], both, ['s', 't']);
+    expect(grades.get('s')).toBe(10);
+    // Every review of t is excluded: no grade.
+    expect(grades.get('t')).toBeNull();
+
+    const explained = explain(ONE, [review('s', 'a', { c: 5 }), excluded('s', 'b', { c: 1 })], both);
+    expect(explained.weights).toEqual([1, 0]);
+    expect(explained.criteria[0].mean).toBe(5);
+  });
+
+  it('leaves an excluded review out of reliability, as the measured review and as a reference', () => {
+    const result = reliabilities(ONE, [review('s', 'a', { c: 5 }), review('s', 'b', { c: 5 }), excluded('s', 'c', { c: 1 })]);
+    // a is compared with b's 5 only, never with c's 1.
+    expect(rel(result, 'a')).toEqual({ reviewerId: 'a', reliability: 1, flagged: false, measured: true });
+    expect(result.has('c')).toBe(false);
+
+    const alone = reliabilities(ONE, [review('s', 'a', { c: 5 }), excluded('s', 'c', { c: 1 })]);
+    expect(rel(alone, 'a')).toEqual({ reviewerId: 'a', reliability: 1, flagged: false, measured: false });
+  });
+
+  it("gives an excluded review grade 1 in its reviewer's grade, marked excluded", () => {
+    const sent = [review('s1', 'prof', { c: 2 }, true), review('s1', 'a', { c: 2 }), excluded('s2', 'a', { c: 2 })];
+    const result = reviewerGrades(ONE, sent, [own('r1', 's1', 'a', { c: 2 }), own('r2', 's2', 'a', { c: 2 }, { rating: 5, excluded: true })]);
+    // (10 + 1) / 2
+    expect(result.get('a')!.grade).toBe(5.5);
+    expect(result.get('a')!.reviews[1]).toMatchObject({ id: 'r2', sent: true, grade: 1, counted: true, excluded: true });
+    expect(result.get('a')!.reviews[0]).not.toHaveProperty('excluded');
+  });
+
+  it("does not use an excluded review as another reviewer's reference", () => {
+    const sent = [review('s1', 'a', { c: 5 }), excluded('s1', 'b', { c: 1 })];
+    const result = reviewerGrades(ONE, sent, [own('r1', 's1', 'a', { c: 5 })]);
+    // No reference left and no rating: the review is left out.
+    expect(result.get('a')!.grade).toBeNull();
+  });
+});
+
+describe('disagreement (D-039)', () => {
+  const two: GradeCriterion[] = [
+    { id: 'x', weight: 1, lowest: 1, highest: 5 },
+    { id: 'y', weight: 1, lowest: 0, highest: 10 },
+  ];
+
+  it('is true at exactly half the scale on one criterion', () => {
+    // x: 5 − 3 = 2 of a range of 4.
+    expect(disagreement(two, [review('s', 'a', { x: 5, y: 5 }), review('s', 'b', { x: 3, y: 5 })])).toBe(true);
+    // y: 7 − 2 = 5 of a range of 10, among three reviews.
+    expect(
+      disagreement(two, [review('s', 'a', { x: 3, y: 2 }), review('s', 'b', { x: 3, y: 7 }), review('s', 'c', { x: 3, y: 4 })]),
+    ).toBe(true);
+  });
+
+  it('is false below half the scale, and with fewer than two reviews', () => {
+    expect(disagreement(two, [review('s', 'a', { x: 5, y: 6 }), review('s', 'b', { x: 4, y: 2 })])).toBe(false);
+    expect(disagreement(two, [review('s', 'a', { x: 1, y: 0 })])).toBe(false);
+    expect(disagreement(two, [])).toBe(false);
+  });
+
+  it("does not count the professor's calibration", () => {
+    expect(disagreement(two, [review('s', 'prof', { x: 1, y: 0 }, true), review('s', 'a', { x: 5, y: 10 })])).toBe(false);
+  });
+
+  it('does not count an excluded review', () => {
+    const far: SentReview = { ...review('s', 'b', { x: 1, y: 0 }), excluded: true };
+    expect(disagreement(two, [review('s', 'a', { x: 5, y: 10 }), far])).toBe(false);
   });
 });
