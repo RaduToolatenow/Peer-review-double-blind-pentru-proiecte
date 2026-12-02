@@ -1,3 +1,5 @@
+import { currentLang } from './i18n';
+
 // Deadlines are entered and shown in Romania's time zone, whatever the browser's zone is.
 const ZONE = 'Europe/Bucharest';
 
@@ -46,9 +48,11 @@ export function fromLocalInput(value: string): string {
   return new Date(instant).toISOString();
 }
 
-const display = new Intl.DateTimeFormat('ro-RO', { timeZone: ZONE, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const SHORT = { timeZone: ZONE, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } as const;
+// D-037: the date follows the interface's language; the time zone stays Romania's.
+const display = { ro: new Intl.DateTimeFormat('ro-RO', SHORT), en: new Intl.DateTimeFormat('en-GB', SHORT) };
 
-/** Short Romanian date and time, such as "8 dec., 23:59". */
+/** Short date and time, such as "8 dec., 23:59" in Romanian or "8 Dec, 23:59" in English. */
 export function formatShort(iso: string): string {
-  return display.format(new Date(iso));
+  return display[currentLang()].format(new Date(iso));
 }

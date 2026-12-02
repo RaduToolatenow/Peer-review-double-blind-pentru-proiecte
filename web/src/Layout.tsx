@@ -2,12 +2,14 @@ import { ReactNode, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { api, logout, User } from './api';
 import { Brand } from './Brand';
+import { LangSwitch, useT } from './i18n';
 
 /**
  * DS-pr-menu: the professor and admin menu (D-015), and the student's, with the unread
  * notifications (D-024). NavLink marks the current page with aria-current.
  */
 export function Layout({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
 
@@ -30,26 +32,30 @@ export function Layout({ user, onLogout }: { user: User; onLogout: () => void })
       <header className="header">
         <Brand />
         {staff && (
-          <nav className="nav" aria-label="Meniu">
-            <NavLink to="/grile-active">Grile active</NavLink>
-            <NavLink to="/schite">Schițe de grile</NavLink>
-            <NavLink to="/clase">Clase profesor</NavLink>
-            {user.role === 'ADMIN' && <NavLink to="/profesori">Profesori</NavLink>}
-            {user.role === 'ADMIN' && <NavLink to="/administratori">Administratori</NavLink>}
+          <nav className="nav" aria-label={t.layout.menu}>
+            <NavLink to="/grile-active">{t.layout.activeRubrics}</NavLink>
+            <NavLink to="/schite">{t.layout.drafts}</NavLink>
+            <NavLink to="/clase">{t.layout.classes}</NavLink>
+            {user.role === 'ADMIN' && <NavLink to="/profesori">{t.layout.professors}</NavLink>}
+            {user.role === 'ADMIN' && <NavLink to="/administratori">{t.layout.admins}</NavLink>}
           </nav>
         )}
         {!staff && (
-          <nav className="nav" aria-label="Meniu">
+          <nav className="nav" aria-label={t.layout.menu}>
             <NavLink to="/" end>
-              Temele mele
+              {t.layout.myAssignments}
             </NavLink>
-            <NavLink to="/rezultate">Rezultate</NavLink>
-            <NavLink to="/notificari">{unread > 0 ? `Notificări (${unread})` : 'Notificări'}</NavLink>
+            <NavLink to="/rezultate">{t.layout.results}</NavLink>
+            <NavLink to="/notificari">{t.layout.notifications(unread)}</NavLink>
           </nav>
         )}
-        <button className="secondary" type="button" onClick={handleLogout} disabled={leaving}>
-          Deconectare
-        </button>
+        {/* D-037: the language switch before the log out button (DS-pr-menu). */}
+        <span className="header-end">
+          <LangSwitch />
+          <button className="secondary" type="button" onClick={handleLogout} disabled={leaving}>
+            {t.layout.logOut}
+          </button>
+        </span>
       </header>
       <main>
         {error && <ErrorText message={error} />}
@@ -86,7 +92,8 @@ export function ErrorText({ message }: { message: string }) {
 }
 
 export function Loading() {
-  return <p role="status">Se încarcă…</p>;
+  const t = useT();
+  return <p role="status">{t.common.loading}</p>;
 }
 
 /** Shows loading or the error, otherwise the content once the data is there. */

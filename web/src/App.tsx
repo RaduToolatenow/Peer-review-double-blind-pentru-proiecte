@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { fetchCurrentUser, User } from './api';
+import { useT } from './i18n';
 import { Layout } from './Layout';
 import { LoginPage } from './LoginPage';
 import {
@@ -30,6 +31,7 @@ import { RubricViewPage } from './pages/RubricViewPage';
 import { SendRubricPage } from './pages/SendRubricPage';
 
 export function App() {
+  const t = useT();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -43,7 +45,7 @@ export function App() {
   if (loading) {
     return (
       <main className="center">
-        <p role="status">Se încarcă…</p>
+        <p role="status">{t.common.loading}</p>
       </main>
     );
   }

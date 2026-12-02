@@ -2,10 +2,11 @@ import { FormEvent, useState } from 'react';
 import { Link } from 'react-router';
 import { api, MyAssignment, ReviewerGrade, submitProject } from '../api';
 import { formatShort } from '../dates';
+import { useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
 import { decimal } from './ActiveRubricDetailPage';
-import { PHASE_LABELS, PHASE_TONES } from './ActiveRubricsPage';
+import { PHASE_TONES } from './ActiveRubricsPage';
 
 // D-032: the server judges the type by content; here the name decides only which limit applies.
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -16,23 +17,21 @@ const MAX_ZIP_BYTES = 20 * 1024 * 1024;
  * reviews (D-023) and the withdrawal from reviewing (D-022).
  */
 export function MyAssignmentsPage() {
+  const t = useT();
   const state = useLoad(() => api.myAssignments(), []);
 
   return (
     <>
       <div className="toolbar">
-        <h1>Temele mele</h1>
+        <h1>{t.myAssignments.title}</h1>
         <Link className="button-link secondary" to="/echipa">
-          Intră într-o echipă cu un cod
+          {t.myAssignments.joinTeam}
         </Link>
       </div>
       <Loaded state={state}>
         {(assignments) =>
           assignments.length === 0 ? (
-            <p className="muted">
-              Nu ai încă nicio temă. Intră în echipa ta cu codul primit de la profesor; temele trimise clasei tale apar
-              aici.
-            </p>
+            <p className="muted">{t.myAssignments.empty}</p>
           ) : (
             <ul className="list">
               {assignments.map((assignment) => (
@@ -63,32 +62,29 @@ function AssignmentCard({
   onSubmitted: (assignment: MyAssignment) => void;
   onWithdrawn: () => void;
 }) {
+  const t = useT();
   const open = new Date(a.submissionDeadline).getTime() > Date.now();
   return (
     <>
       <h2>{a.title}</h2>
-      <p>
-        Clasa: {a.className} · {a.teamName === null ? 'Doar evaluator la această temă' : `Echipa ta: ${a.teamName}`}
-      </p>
+      <p>{t.myAssignments.classLine(a.className, a.teamName)}</p>
       {a.description && <p>{a.description}</p>}
-      <p className="muted">
-        Predare până pe {formatShort(a.submissionDeadline)} · Evaluare până pe {formatShort(a.reviewDeadline)}
-      </p>
+      <p className="muted">{t.myAssignments.deadlines(formatShort(a.submissionDeadline), formatShort(a.reviewDeadline))}</p>
       <p>
-        <span className={`badge ${PHASE_TONES[a.phase]}`}>{PHASE_LABELS[a.phase]}</span>{' '}
+        <span className={`badge ${PHASE_TONES[a.phase]}`}>{t.common.phase[a.phase]}</span>{' '}
         {a.teamName !== null &&
           (a.submission ? (
-            <span className="badge success">Predat pe {formatShort(a.submission.updatedAt)}</span>
+            <span className="badge success">{t.myAssignments.submittedOn(formatShort(a.submission.updatedAt))}</span>
           ) : (
-            <span className="badge warning">Nu ați predat încă</span>
+            <span className="badge warning">{t.myAssignments.notSubmitted}</span>
           ))}{' '}
-        {a.withdrawn && <span className="badge warning">Te-ai retras din evaluare</span>}
+        {a.withdrawn && <span className="badge warning">{t.myAssignments.withdrawn}</span>}
       </p>
       {a.submission && (
         <dl className="facts">
           {a.submission.link && (
             <>
-              <dt>Link</dt>
+              <dt>{t.common.link}</dt>
               <dd>
                 <a href={a.submission.link} target="_blank" rel="noreferrer noopener">
                   {a.submission.link}
@@ -98,9 +94,9 @@ function AssignmentCard({
           )}
           {a.submission.fileUrl && a.submission.fileType && (
             <>
-              <dt>Fișier</dt>
+              <dt>{t.common.file}</dt>
               <dd>
-                <a href={a.submission.fileUrl}>Descarcă fișierul predat ({a.submission.fileType.toUpperCase()})</a>
+                <a href={a.submission.fileUrl}>{t.common.downloadSubmitted(a.submission.fileType.toUpperCase())}</a>
               </dd>
             </>
           )}
@@ -111,13 +107,11 @@ function AssignmentCard({
           <SubmissionForm assignment={a} onSubmitted={onSubmitted} />
         ) : (
           <p className="muted">
-            {a.submission
-              ? 'Termenul de predare a trecut; predarea nu se mai poate schimba.'
-              : 'Termenul de predare a trecut fără o predare a echipei tale.'}
+            {a.submission ? t.myAssignments.closedWithSubmission : t.myAssignments.closedWithout}
           </p>
         ))}
       {a.reviews.length > 0 && <Reviews assignment={a} />}
-      {a.withdrawn && <p className="muted">Nu mai primești proiecte de evaluat la această temă.</p>}
+      {a.withdrawn && <p className="muted">{t.myAssignments.noMoreReviews}</p>}
       {a.canWithdraw && <Withdrawal assignment={a} onWithdrawn={onWithdrawn} />}
     </>
   );
@@ -125,34 +119,33 @@ function AssignmentCard({
 
 /** The reviews allocated to me, numbered, never naming a team (D-023). */
 function Reviews({ assignment: a }: { assignment: MyAssignment }) {
+  const t = useT();
   return (
-    <section className="section" aria-label="Evaluările tale">
-      <h2>Evaluările tale</h2>
+    <section className="section" aria-label={t.myAssignments.yourReviews}>
+      <h2>{t.myAssignments.yourReviews}</h2>
       <dl className="facts">
         {a.reviews.map((review) => (
           <div key={review.id} className="contents">
             <dt>
-              <Link to={`/evaluari/${review.id}`}>Proiectul {review.number}</Link>
+              <Link to={`/evaluari/${review.id}`}>{t.common.projectN(review.number)}</Link>
             </dt>
             <dd>
               {review.status === 'SUBMITTED' ? (
-                <span className="badge success">Trimisă</span>
+                <span className="badge success">{t.myAssignments.sent}</span>
               ) : (
-                <span className="badge warning">Netrimisă</span>
+                <span className="badge warning">{t.common.notSent}</span>
               )}
             </dd>
           </div>
         ))}
       </dl>
       {a.phase !== 'closed' && a.phase !== 'disputes' && (
-        <p className="muted">
-          Trimite-le până pe {formatShort(a.reviewDeadline)}. O evaluare trimisă nu se mai poate schimba.
-        </p>
+        <p className="muted">{t.myAssignments.sendBy(formatShort(a.reviewDeadline))}</p>
       )}
       {a.reviewerGrade ? (
         <ReviewerGradeView grade={a.reviewerGrade} />
       ) : (
-        <p className="muted">Nota ta de evaluator apare după termenul de contestații, pe {formatShort(a.disputeDeadline)}.</p>
+        <p className="muted">{t.myAssignments.gradeLater(formatShort(a.disputeDeadline))}</p>
       )}
     </section>
   );
@@ -164,54 +157,50 @@ function percent(value: number): string {
 
 /** D-028: my reviewer grade and how each of my reviews counted. */
 function ReviewerGradeView({ grade: g }: { grade: ReviewerGrade }) {
+  const t = useT();
   return (
     <>
-      <h3>Nota ta de evaluator</h3>
+      <h3>{t.myAssignments.reviewerGrade}</h3>
       {g.provisional && (
         <p>
-          <span className="badge warning">Provizorie: mai sunt contestații nehotărâte</span>
+          <span className="badge warning">{t.myAssignments.provisional}</span>
         </p>
       )}
       {g.grade === null ? (
-        <p className="lead">Fără notă de evaluator: nu există nimic cu care să-ți comparăm evaluările.</p>
+        <p className="lead">{t.myAssignments.noGrade}</p>
       ) : (
         <p className="lead">
-          Nota <strong>{decimal(g.grade)}</strong> din 10
+          {t.common.gradeBefore}
+          <strong>{decimal(g.grade)}</strong>
+          {t.common.gradeAfter}
         </p>
       )}
       <div className="table-wrap">
         <table className="data">
           <thead>
             <tr>
-              <th>Evaluare</th>
-              <th>Acuratețe</th>
-              <th>Calitatea feedback-ului</th>
-              <th>Nota</th>
+              <th>{t.myAssignments.review}</th>
+              <th>{t.myAssignments.accuracy}</th>
+              <th>{t.myAssignments.feedbackQuality}</th>
+              <th>{t.myAssignments.grade}</th>
             </tr>
           </thead>
           <tbody>
             {g.reviews.map((r) => (
               <tr key={r.number}>
-                <td>Proiectul {r.number}</td>
-                <td>{!r.sent ? 'netrimisă' : r.accuracy === null ? 'fără comparație' : percent(r.accuracy)}</td>
-                <td>{!r.sent ? '—' : r.rating === null ? 'neevaluată' : `${r.rating} din 5`}</td>
-                <td>{r.grade === null ? 'nu se socotește' : decimal(r.grade)}</td>
+                <td>{t.common.projectN(r.number)}</td>
+                <td>{!r.sent ? t.myAssignments.unsent : r.accuracy === null ? t.myAssignments.noComparison : percent(r.accuracy)}</td>
+                <td>{!r.sent ? '—' : r.rating === null ? t.common.notRated : t.common.outOf5(r.rating)}</td>
+                <td>{r.grade === null ? t.myAssignments.notCounted : decimal(r.grade)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <ol className="points">
-        <li>
-          Acuratețea = 1 − abaterea medie a nivelurilor tale față de calibrarea profesorului sau, unde nu există, față
-          de mediana celorlalți evaluatori. La un criteriu cu o contestație admisă, se compară cu nivelul hotărât de
-          profesor.
-        </li>
-        <li>
-          Profesorul poate nota calitatea feedback-ului, de la 1 la 5. Nota unei evaluări = 1 + 9 × (70% acuratețe + 30%
-          calitate); fără notă de la profesor, 1 + 9 × acuratețea.
-        </li>
-        <li>O evaluare netrimisă la termen are nota 1. Nota ta de evaluator e media notelor evaluărilor.</li>
+        {t.myAssignments.points.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
       </ol>
     </>
   );
@@ -219,11 +208,12 @@ function ReviewerGradeView({ grade: g }: { grade: ReviewerGrade }) {
 
 /** Withdrawing for good, until the review deadline; unsubmitted reviews go to colleagues (D-022). */
 function Withdrawal({ assignment: a, onWithdrawn }: { assignment: MyAssignment; onWithdrawn: () => void }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function withdraw() {
-    if (!window.confirm(`Te retragi din evaluarea temei „${a.title}”? Nu poți reveni.`)) return;
+    if (!window.confirm(t.myAssignments.confirmWithdraw(a.title))) return;
     setError(null);
     setBusy(true);
     try {
@@ -236,15 +226,12 @@ function Withdrawal({ assignment: a, onWithdrawn }: { assignment: MyAssignment; 
   }
 
   return (
-    <section className="section" aria-label="Retragerea din evaluare">
-      <h2>Retragerea din evaluare</h2>
-      <p className="muted">
-        Dacă nu mai poți evalua, te poți retrage până la termenul de evaluare. Evaluările pe care nu le-ai trimis trec la
-        alți colegi{a.teamName !== null && ', iar predarea echipei tale rămâne'}. Retragerea nu se poate anula.
-      </p>
+    <section className="section" aria-label={t.myAssignments.withdrawal}>
+      <h2>{t.myAssignments.withdrawal}</h2>
+      <p className="muted">{t.myAssignments.withdrawalText(a.teamName !== null)}</p>
       {error && <ErrorText message={error} />}
       <button className="secondary" type="button" disabled={busy} onClick={() => void withdraw()}>
-        {busy ? 'Se trimite…' : 'Mă retrag din evaluare'}
+        {busy ? t.common.sending : t.myAssignments.withdraw}
       </button>
     </section>
   );
@@ -257,6 +244,7 @@ function SubmissionForm({
   assignment: MyAssignment;
   onSubmitted: (assignment: MyAssignment) => void;
 }) {
+  const t = useT();
   const [link, setLink] = useState(a.submission?.link ?? '');
   const [description, setDescription] = useState(a.submission?.description ?? '');
   const [file, setFile] = useState<File | null>(null);
@@ -272,17 +260,17 @@ function SubmissionForm({
     setNotice(null);
     // D-032: a link, a file or both; a replacement without a new file keeps the one submitted.
     if (!link.trim() && !file && !a.submission?.fileUrl) {
-      setError('Pune linkul proiectului, fișierul sau amândouă.');
+      setError(t.myAssignments.linkOrFile);
       return;
     }
     if (file && file.size > (file.name.toLowerCase().endsWith('.zip') ? MAX_ZIP_BYTES : MAX_FILE_BYTES)) {
-      setError('Fișierul are cel mult 10 MB; o arhivă ZIP, cel mult 20 MB.');
+      setError(t.myAssignments.tooLarge);
       return;
     }
     setSending(true);
     try {
       onSubmitted(await submitProject(a.id, link, description, file));
-      setNotice('Proiectul a fost predat.');
+      setNotice(t.myAssignments.submitted);
       setFile(null);
       form.reset();
     } catch (failure) {
@@ -293,14 +281,14 @@ function SubmissionForm({
   }
 
   return (
-    <form className="section" aria-label="Predarea echipei" onSubmit={send} noValidate>
-      <h2>{a.submission ? 'Înlocuiește predarea' : 'Predarea echipei'}</h2>
+    <form className="section" aria-label={t.myAssignments.teamSubmission} onSubmit={send} noValidate>
+      <h2>{a.submission ? t.myAssignments.replace : t.myAssignments.teamSubmission}</h2>
       <p className="muted">
-        Pune linkul proiectului, fișierul sau amândouă.
-        {a.submission?.fileUrl && ' Dacă nu alegi alt fișier, rămâne cel predat.'}
+        {t.myAssignments.linkOrFile}
+        {a.submission?.fileUrl && t.myAssignments.keepFile}
       </p>
       <div className="field">
-        <label htmlFor={id('link')}>Linkul proiectului</label>
+        <label htmlFor={id('link')}>{t.myAssignments.projectLink}</label>
         <input
           id={id('link')}
           type="url"
@@ -310,12 +298,9 @@ function SubmissionForm({
           onChange={(event) => setLink(event.target.value)}
         />
       </div>
-      <p className="muted">
-        Linkul și fișierul ajung la colegi fără numele tău. Nu pune în link numele tău sau al colegilor de echipă (de
-        exemplu, un repo pe contul tău personal).
-      </p>
+      <p className="muted">{t.myAssignments.anonymity}</p>
       <div className="field">
-        <label htmlFor={id('description')}>Descriere (opțional)</label>
+        <label htmlFor={id('description')}>{t.myAssignments.descriptionOptional}</label>
         <textarea
           id={id('description')}
           value={description}
@@ -324,7 +309,7 @@ function SubmissionForm({
         />
       </div>
       <div className="field">
-        <label htmlFor={id('file')}>Fișierul proiectului (PDF, DOCX, PPTX, ODT, ODP sau ZIP; cel mult 10 MB, ZIP 20 MB)</label>
+        <label htmlFor={id('file')}>{t.myAssignments.fileLabel}</label>
         <input
           id={id('file')}
           type="file"
@@ -332,13 +317,13 @@ function SubmissionForm({
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
       </div>
-      <p className="muted">Autorul din fișier se șterge automat înainte să fie salvat.</p>
+      <p className="muted">{t.myAssignments.authorRemoved}</p>
       {/* D-032: names written inside code cannot be removed automatically. */}
-      <p className="muted">La ZIP, șterge numele tău din cod, comentarii și README: din text nu se poate șterge automat.</p>
+      <p className="muted">{t.myAssignments.zipNote}</p>
       {error && <ErrorText message={error} />}
       {notice && <p role="status">{notice}</p>}
       <button className="primary inline" type="submit" disabled={sending}>
-        {sending ? 'Se încarcă…' : a.submission ? 'Înlocuiește predarea' : 'Predă proiectul'}
+        {sending ? t.myAssignments.uploading : a.submission ? t.myAssignments.replace : t.myAssignments.submit}
       </button>
     </form>
   );

@@ -2,29 +2,27 @@ import { FormEvent, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, AssignmentDetail, Deadlines, exportUrl, Grades } from '../api';
 import { formatShort, fromLocalInput, toLocalInput } from '../dates';
+import { currentLang, useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
-import { PHASE_LABELS, PHASE_TONES } from './ActiveRubricsPage';
+import { PHASE_TONES } from './ActiveRubricsPage';
 
-const FIELDS: { key: keyof Deadlines; label: string }[] = [
-  { key: 'submissionDeadline', label: 'Predare' },
-  { key: 'reviewDeadline', label: 'Evaluare' },
-  { key: 'disputeDeadline', label: 'Contestații' },
-];
+const FIELDS: { key: keyof Deadlines }[] = [{ key: 'submissionDeadline' }, { key: 'reviewDeadline' }, { key: 'disputeDeadline' }];
 
-/** 8,47 — a grade or a reliability with two decimals, as written in Romanian. */
+/** 8,47 in Romanian, 8.47 in English: a grade or a reliability with two decimals (D-037). */
 export function decimal(value: number): string {
-  return value.toLocaleString('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return value.toLocaleString(currentLang() === 'en' ? 'en-GB' : 'ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 /** DS-pr-active-rubric-detail */
 export function ActiveRubricDetailPage() {
+  const t = useT();
   const { id = '' } = useParams();
   const state = useLoad(() => api.assignment(id), [id]);
   return (
     <>
       <p>
-        <Link to="/grile-active">← Grile active</Link>
+        <Link to="/grile-active">{t.activeDetail.backToActive}</Link>
       </p>
       <Loaded state={state}>{(a) => <Detail assignment={a} onChange={state.setData} />}</Loaded>
     </>
@@ -32,6 +30,7 @@ export function ActiveRubricDetailPage() {
 }
 
 function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onChange: (a: AssignmentDetail) => void }) {
+  const t = useT();
   const navigate = useNavigate();
   const now = Date.now();
   const [values, setValues] = useState(() =>
@@ -72,7 +71,7 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
     }
     void act(async () => {
       onChange(await api.updateAssignment(a.id, changes));
-      setNotice('Termenele au fost salvate.');
+      setNotice(t.activeDetail.deadlinesSaved);
     });
   }
 
@@ -81,68 +80,61 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
       <h1>{a.title}</h1>
       <p>
         <span className={`badge ${a.rubricArchived ? '' : PHASE_TONES[a.phase]}`}>
-          {a.rubricArchived ? 'Arhivată' : PHASE_LABELS[a.phase]}
+          {a.rubricArchived ? t.common.archived : t.common.phase[a.phase]}
         </span>{' '}
-        <span className="badge">Blocată: nu se mai modifică</span>
+        <span className="badge">{t.activeDetail.locked}</span>
       </p>
       {error && <ErrorText message={error} />}
       {notice && <p role="status">{notice}</p>}
       <dl className="facts">
-        <dt>Clasa</dt>
+        <dt>{t.activeDetail.klass}</dt>
         <dd>{a.className}</dd>
-        <dt>Evaluări per proiect (k)</dt>
+        <dt>{t.common.reviewsPerProject}</dt>
         <dd>{a.k}</dd>
-        <dt>Se aplică</dt>
+        <dt>{t.common.appliesTo}</dt>
         <dd>
           {a.appliesTo === 'ALL'
-            ? `tuturor echipelor (${a.evaluatedTeamCount})`
-            : `doar echipelor alese (${a.evaluatedTeamCount})`}
+            ? t.activeDetail.appliesAll(a.evaluatedTeamCount)
+            : t.activeDetail.appliesSelected(a.evaluatedTeamCount)}
         </dd>
-        <dt>Răspunsuri</dt>
-        <dd>
-          {a.reviewsSubmitted} din {a.reviewsExpected} evaluări trimise
-        </dd>
-        <dt>Contestații</dt>
+        <dt>{t.activeDetail.answers}</dt>
+        <dd>{t.common.reviewsSent(a.reviewsSubmitted, a.reviewsExpected)}</dd>
+        <dt>{t.activeDetail.disputes}</dt>
         <dd>
           <Link to={`/grile-active/${a.id}/contestatii`}>
             {disputes.data
-              ? `${disputes.data.filter((d) => d.status === 'OPEN').length} ${
-                  disputes.data.filter((d) => d.status === 'OPEN').length === 1 ? 'deschisă' : 'deschise'
-                } din ${disputes.data.length}`
-              : 'Vezi contestațiile'}
+              ? t.common.openOf(disputes.data.filter((d) => d.status === 'OPEN').length, disputes.data.length)
+              : t.activeDetail.seeDisputes}
           </Link>
         </dd>
       </dl>
 
       <section className="section">
-        <h2>Linkul temei</h2>
-        <p className="muted">
-          Trimite-l colegilor care evaluează. Cine își face cont prin el, cu email @ulbsibiu.ro, devine evaluator la
-          această temă.
-        </p>
+        <h2>{t.activeDetail.joinLink}</h2>
+        <p className="muted">{t.activeDetail.joinLinkText}</p>
         <div className="join-link">
-          <input aria-label="Linkul temei" readOnly value={a.joinUrl} onFocus={(event) => event.target.select()} />
+          <input aria-label={t.activeDetail.joinLink} readOnly value={a.joinUrl} onFocus={(event) => event.target.select()} />
           <button
             className="secondary"
             type="button"
             onClick={() =>
               void navigator.clipboard
                 .writeText(a.joinUrl)
-                .then(() => setNotice('Linkul a fost copiat.'))
-                .catch(() => setError('Nu am putut copia linkul. Selectează-l și copiază-l manual.'))
+                .then(() => setNotice(t.activeDetail.copied))
+                .catch(() => setError(t.activeDetail.copyFailed))
             }
           >
-            Copiază linkul
+            {t.activeDetail.copyLink}
           </button>
         </div>
       </section>
 
       <form className="section" onSubmit={saveDeadlines}>
-        <h2>Termene (ora României)</h2>
+        <h2>{t.common.deadlinesLegend}</h2>
         <div className="row">
-          {FIELDS.map(({ key, label }) => (
+          {FIELDS.map(({ key }) => (
             <div className="field" key={key}>
-              <label htmlFor={key}>{label}</label>
+              <label htmlFor={key}>{t.common.deadline[key]}</label>
               <input
                 id={key}
                 type="datetime-local"
@@ -153,29 +145,29 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
             </div>
           ))}
         </div>
-        {FIELDS.filter(({ key }) => passed(key)).map(({ key, label }) => (
+        {FIELDS.filter(({ key }) => passed(key)).map(({ key }) => (
           <p className="muted" key={key}>
-            Termenul de {label.toLowerCase()} a trecut și nu se mai poate schimba.
+            {t.activeDetail.deadlinePassed(t.common.deadline[key])}
           </p>
         ))}
         {FIELDS.some(({ key }) => !passed(key)) && (
           <button className="primary inline" type="submit" disabled={busy}>
-            Salvează termenele
+            {t.activeDetail.saveDeadlines}
           </button>
         )}
       </form>
 
       <section className="section">
-        <h2>Echipe și note</h2>
+        <h2>{t.activeDetail.teamsAndGrades}</h2>
         {graded?.provisional && (
           <p>
-            <span className="badge warning">Note provizorii până la termenul de evaluare</span>
+            <span className="badge warning">{t.activeDetail.provisional}</span>
           </p>
         )}
         {graded && (
           <p>
             <a className="button-link secondary" href={exportUrl(a.id, 'note')} download>
-              Descarcă notele (CSV)
+              {t.activeDetail.downloadGrades}
             </a>
           </p>
         )}
@@ -183,13 +175,13 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
           <table className="data">
             <thead>
               <tr>
-                <th>Echipa</th>
-                <th>Predare</th>
-                <th>Evaluări primite</th>
+                <th>{t.activeDetail.team}</th>
+                <th>{t.activeDetail.submission}</th>
+                <th>{t.activeDetail.reviewsReceived}</th>
                 {graded && (
                   <>
-                    <th>Nota (1–10)</th>
-                    <th>Calibrare</th>
+                    <th>{t.activeDetail.grade}</th>
+                    <th>{t.activeDetail.calibration}</th>
                   </>
                 )}
               </tr>
@@ -202,29 +194,29 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
                     <td>{team.name}</td>
                     <td>
                       {!team.evaluated ? (
-                        'nu e evaluată'
+                        t.activeDetail.notEvaluated
                       ) : team.submissionId ? (
                         // D-032: a link, a file or both.
                         <>
                           {team.link && (
                             <a href={team.link} target="_blank" rel="noreferrer noopener">
-                              Link
+                              {t.common.link}
                             </a>
                           )}
                           {team.link && team.fileUrl && ' · '}
-                          {team.fileUrl && <a href={team.fileUrl}>Descarcă fișierul</a>}
+                          {team.fileUrl && <a href={team.fileUrl}>{t.activeDetail.downloadFile}</a>}
                         </>
                       ) : (
-                        'nepredat'
+                        t.activeDetail.notSubmitted
                       )}
                     </td>
-                    <td>{team.evaluated && team.submitted ? `${team.reviewsReceived} din ${a.k}` : '—'}</td>
+                    <td>{team.evaluated && team.submitted ? t.activeDetail.received(team.reviewsReceived, a.k) : '—'}</td>
                     {graded && (
                       <>
                         <td>
                           {grade ? (
                             <Link to={`/grile-active/${a.id}/rezultate/${team.id}`}>
-                              {grade.grade !== null ? decimal(grade.grade) : 'fără notă'}
+                              {grade.grade !== null ? decimal(grade.grade) : t.activeDetail.noGrade}
                             </Link>
                           ) : (
                             '—'
@@ -233,7 +225,7 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
                         <td>
                           {grade && team.submissionId ? (
                             <Link to={`/grile-active/${a.id}/calibrare/${team.submissionId}`}>
-                              {grade.calibrated ? 'Calibrată · vezi' : 'Calibrează'}
+                              {grade.calibrated ? t.activeDetail.calibrated : t.activeDetail.calibrate}
                             </Link>
                           ) : (
                             '—'
@@ -247,28 +239,25 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
             </tbody>
           </table>
         </div>
-        {a.teams.length === 0 && <p className="muted">Clasa nu are încă echipe.</p>}
+        {a.teams.length === 0 && <p className="muted">{t.common.noTeamsYet}</p>}
         {grades.error && <ErrorText message={grades.error} />}
         <p className="muted">
-          Nu se arată cine a evaluat, doar câte evaluări există.
-          {graded && ' Calibrarea ta nu intră în evaluările primite. Nota deschide rezultatele echipei, așa cum le vede ea.'}
+          {t.activeDetail.whoReviewed}
+          {graded && t.activeDetail.calibrationNote}
         </p>
         {graded ? (
-          <p className="muted">
-            Nota: la fiecare criteriu, media nivelurilor ponderată cu fiabilitatea evaluatorilor (calibrarea ta contează
-            cu 1), adusă între cel mai mic și cel mai mare nivel; apoi media criteriilor după pondere, pe scara 1–10.
-          </p>
+          <p className="muted">{t.activeDetail.formula}</p>
         ) : (
-          grades.data && <p className="muted">Notele și calibrarea apar după alocarea evaluatorilor, la termenul de predare.</p>
+          grades.data && <p className="muted">{t.activeDetail.gradesLater}</p>
         )}
       </section>
 
       {graded && <Reviewers assignmentId={a.id} grades={graded} />}
 
       <section className="section">
-        <h2>Grila</h2>
+        <h2>{t.activeDetail.rubric}</h2>
         <p>
-          <Link to={`/grile/${a.rubricId}`}>Vezi criteriile (doar citire)</Link>
+          <Link to={`/grile/${a.rubricId}`}>{t.activeDetail.seeCriteria}</Link>
         </p>
         <div className="actions">
           <button
@@ -282,7 +271,7 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
               })
             }
           >
-            Copiază ca schiță nouă
+            {t.activeDetail.copyAsDraft}
           </button>
           {!a.rubricArchived && archivable && (
             <button
@@ -293,18 +282,16 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
                 void act(async () => {
                   await api.archiveRubric(a.rubricId);
                   onChange(await api.assignment(a.id));
-                  setNotice('Grila a fost arhivată.');
+                  setNotice(t.activeDetail.archived);
                 })
               }
             >
-              Arhivează grila
+              {t.activeDetail.archive}
             </button>
           )}
         </div>
         {!a.rubricArchived && !archivable && (
-          <p className="muted">
-            Arhivarea devine posibilă pe {formatShort(a.archivableFrom)}, la 2 zile după termenul de evaluare.
-          </p>
+          <p className="muted">{t.activeDetail.archivableOn(formatShort(a.archivableFrom))}</p>
         )}
       </section>
     </>
@@ -313,41 +300,42 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
 
 /** D-025: reviewers only by number, with their reliability (D-014). */
 function Reviewers({ assignmentId, grades }: { assignmentId: string; grades: Grades }) {
+  const t = useT();
   return (
     <section className="section">
-      <h2>Evaluatori</h2>
+      <h2>{t.activeDetail.reviewers}</h2>
       <p>
         <a className="button-link secondary" href={exportUrl(assignmentId, 'evaluatori')} download>
-          Descarcă evaluatorii (CSV)
+          {t.activeDetail.downloadReviewers}
         </a>
       </p>
       {grades.reviewers.length === 0 ? (
-        <p className="muted">Niciun evaluator nu are încă evaluări alocate.</p>
+        <p className="muted">{t.activeDetail.noReviewers}</p>
       ) : (
         <div className="table-wrap">
           <table className="data">
             <thead>
               <tr>
-                <th>Evaluator</th>
-                <th>Evaluări trimise</th>
-                <th>Fiabilitate</th>
-                <th>Stare</th>
-                <th>Notă de evaluator</th>
+                <th>{t.common.reviewer}</th>
+                <th>{t.activeDetail.reviewsSent}</th>
+                <th>{t.activeDetail.reliability}</th>
+                <th>{t.activeDetail.state}</th>
+                <th>{t.activeDetail.reviewerGrade}</th>
               </tr>
             </thead>
             <tbody>
               {grades.reviewers.map((r) => (
                 <tr key={r.number}>
-                  <td>Evaluatorul {r.number}</td>
+                  <td>{t.common.reviewerN(r.number)}</td>
                   <td>{r.reviewsSent}</td>
                   <td>{decimal(r.reliability)}</td>
                   <td>
                     {!r.measured ? (
-                      <span className="badge">Nemăsurat</span>
+                      <span className="badge">{t.activeDetail.notMeasured}</span>
                     ) : r.flagged ? (
-                      <span className="badge warning">Semnalat</span>
+                      <span className="badge warning">{t.activeDetail.flagged}</span>
                     ) : (
-                      <span className="badge success">În regulă</span>
+                      <span className="badge success">{t.activeDetail.fine}</span>
                     )}
                   </td>
                   <td>{r.reviewerGrade === null ? '—' : decimal(r.reviewerGrade)}</td>
@@ -357,16 +345,8 @@ function Reviewers({ assignmentId, grades }: { assignmentId: string; grades: Gra
           </table>
         </div>
       )}
-      <p className="muted">
-        Fiabilitatea = 1 − abaterea medie față de calibrarea ta sau, unde nu ai calibrat, față de mediana celorlalți
-        evaluatori. Nu scade sub 0,2; sub 0,6 evaluatorul e semnalat. Fără nimic de comparat, rămâne 1. Evaluatorii apar
-        doar ca numere.
-      </p>
-      <p className="muted">
-        Nota de evaluator: media notelor evaluărilor lui, fiecare 1 + 9 × (70% acuratețe + 30% calitatea feedback-ului
-        notată de tine), sau doar din acuratețe dacă nu ai notat-o; o evaluare netrimisă după termenul de evaluare are
-        nota 1. Fără nimic de măsurat, „—”. Studentul își vede nota după termenul de contestații.
-      </p>
+      <p className="muted">{t.activeDetail.reliabilityNote}</p>
+      <p className="muted">{t.activeDetail.reviewerGradeNote}</p>
     </section>
   );
 }

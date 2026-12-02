@@ -2,12 +2,14 @@ import { FormEvent, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, ClassDetail, Rubric, Scope } from '../api';
 import { fromLocalInput } from '../dates';
+import { useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
 import { criteriaCount } from '../words';
 
 /** DS-pr-send-rubric: sending a draft to a class creates the active rubric and locks it (D-013). */
 export function SendRubricPage() {
+  const t = useT();
   const { id = '' } = useParams();
   const state = useLoad(async () => {
     const [rubric, classes] = await Promise.all([api.rubric(id), api.classes()]);
@@ -17,15 +19,16 @@ export function SendRubricPage() {
   return (
     <>
       <p>
-        <Link to="/schite">← Schițe de grile</Link>
+        <Link to="/schite">{t.common.backToDrafts}</Link>
       </p>
-      <h1>Trimite grila unei clase</h1>
+      <h1>{t.send.title}</h1>
       <Loaded state={state}>{({ rubric, classes }) => <SendForm rubric={rubric} classes={classes} />}</Loaded>
     </>
   );
 }
 
 function SendForm({ rubric, classes }: { rubric: Rubric; classes: ClassDetail[] }) {
+  const t = useT();
   const navigate = useNavigate();
   const [classId, setClassId] = useState(classes[0]?.id ?? '');
   const [title, setTitle] = useState(rubric.title);
@@ -37,12 +40,14 @@ function SendForm({ rubric, classes }: { rubric: Rubric; classes: ClassDetail[] 
   const [sending, setSending] = useState(false);
 
   if (rubric.status !== 'draft') {
-    return <p className="muted">Grila a fost deja trimisă. Pentru altă clasă, trimite-o din nou de pe o copie.</p>;
+    return <p className="muted">{t.send.alreadySent}</p>;
   }
   if (classes.length === 0) {
     return (
       <p className="muted">
-        Nu ai încă nicio clasă. <Link to="/clase">Adaugă o clasă</Link> și echipele ei, apoi revino aici.
+        {t.send.noClassBefore}
+        <Link to="/clase">{t.send.noClassLink}</Link>
+        {t.send.noClassAfter}
       </p>
     );
   }
@@ -52,7 +57,7 @@ function SendForm({ rubric, classes }: { rubric: Rubric; classes: ClassDetail[] 
     event.preventDefault();
     setError(null);
     if (Object.values(dates).some((value) => !value)) {
-      setError('Completează toate cele trei termene.');
+      setError(t.send.missingDeadlines);
       return;
     }
     setSending(true);
@@ -77,11 +82,11 @@ function SendForm({ rubric, classes }: { rubric: Rubric; classes: ClassDetail[] 
   return (
     <form onSubmit={send} noValidate>
       <p>
-        Grila: <strong>{rubric.title}</strong> ({criteriaCount(rubric.criteria.length)})
+        {t.send.rubric} <strong>{rubric.title}</strong> ({criteriaCount(rubric.criteria.length)})
       </p>
-      <p className="muted">După trimitere grila se blochează și apare în Grile active. Pentru alte criterii, faci o copie.</p>
+      <p className="muted">{t.send.note}</p>
       <div className="field">
-        <label htmlFor="class">Clasa</label>
+        <label htmlFor="class">{t.send.klass}</label>
         <select
           id="class"
           value={classId}
@@ -92,31 +97,25 @@ function SendForm({ rubric, classes }: { rubric: Rubric; classes: ClassDetail[] 
         >
           {classes.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name} ({c.teams.length} echipe)
+              {t.send.classOption(c.name, c.teams.length)}
             </option>
           ))}
         </select>
       </div>
       <div className="field">
-        <label htmlFor="title">Titlul temei</label>
+        <label htmlFor="title">{t.send.assignmentTitle}</label>
         <input id="title" value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} />
       </div>
       <div className="field">
-        <label htmlFor="k">Evaluări per proiect (k)</label>
+        <label htmlFor="k">{t.common.reviewsPerProject}</label>
         <input id="k" type="number" min={1} value={k} onChange={(event) => setK(Number(event.target.value))} />
       </div>
       <fieldset>
-        <legend>Termene (ora României)</legend>
+        <legend>{t.common.deadlinesLegend}</legend>
         <div className="row">
-          {(
-            [
-              ['submissionDeadline', 'Predare'],
-              ['reviewDeadline', 'Evaluare'],
-              ['disputeDeadline', 'Contestații'],
-            ] as const
-          ).map(([key, label]) => (
+          {(['submissionDeadline', 'reviewDeadline', 'disputeDeadline'] as const).map((key) => (
             <div className="field" key={key}>
-              <label htmlFor={key}>{label}</label>
+              <label htmlFor={key}>{t.common.deadline[key]}</label>
               <input
                 id={key}
                 type="datetime-local"
@@ -128,10 +127,10 @@ function SendForm({ rubric, classes }: { rubric: Rubric; classes: ClassDetail[] 
         </div>
       </fieldset>
       <fieldset>
-        <legend>Se aplică</legend>
+        <legend>{t.common.appliesTo}</legend>
         <label className="check">
-          <input type="radio" name="scope" checked={appliesTo === 'ALL'} onChange={() => setAppliesTo('ALL')} /> Tuturor
-          echipelor din clasă
+          <input type="radio" name="scope" checked={appliesTo === 'ALL'} onChange={() => setAppliesTo('ALL')} />{' '}
+          {t.send.allTeams}
         </label>
         <label className="check">
           <input
@@ -140,11 +139,11 @@ function SendForm({ rubric, classes }: { rubric: Rubric; classes: ClassDetail[] 
             checked={appliesTo === 'SELECTED'}
             onChange={() => setAppliesTo('SELECTED')}
           />{' '}
-          Doar echipelor alese
+          {t.send.selectedTeams}
         </label>
         {appliesTo === 'SELECTED' && (
           <div className="indent">
-            {klass?.teams.length === 0 && <p className="muted">Clasa nu are încă echipe.</p>}
+            {klass?.teams.length === 0 && <p className="muted">{t.common.noTeamsYet}</p>}
             {klass?.teams.map((team) => (
               <label className="check" key={team.id}>
                 <input
@@ -159,11 +158,11 @@ function SendForm({ rubric, classes }: { rubric: Rubric; classes: ClassDetail[] 
             ))}
           </div>
         )}
-        <p className="muted">Echipele nealese nu sunt evaluate cu această grilă. Le poți trimite altă grilă separat.</p>
+        <p className="muted">{t.send.unselectedNote}</p>
       </fieldset>
       {error && <ErrorText message={error} />}
       <button className="primary inline" type="submit" disabled={sending}>
-        Trimite grila
+        {t.send.submit}
       </button>
     </form>
   );

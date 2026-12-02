@@ -124,6 +124,49 @@ a {
   font-weight: var(--font-weight-bold);
 }
 
+/* D-037: the RO / EN switch, drawn from the .nav pills (DS-pr-menu, DS-pr-login). */
+.lang {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.lang button {
+  min-height: calc(var(--control-height) - var(--space-2));
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+/* The current language is a filled pill, not only a colour. */
+.lang button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The switch and the log out button, together at the end of the header. */
+.header-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The switch at the top of a card on the pages without an account. */
+.card-top {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-2);
+}
+
 /* Cards */
 
 .card,
@@ -553,7 +596,7 @@ a:focus-visible {
     border-radius: var(--radius-lg);
   }
 
-  .header > .secondary {
+  .header-end > .secondary {
     padding: 0 var(--space-3);
   }
 

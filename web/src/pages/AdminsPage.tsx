@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { api } from '../api';
+import { useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
 
@@ -8,6 +9,7 @@ import { useLoad } from '../useLoad';
  * from the emailed link (D-035). Admins are not deleted from the app.
  */
 export function AdminsPage() {
+  const t = useT();
   const state = useLoad(async () => (await api.users()).staff.filter((user) => user.role === 'ADMIN'), []);
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
@@ -17,7 +19,7 @@ export function AdminsPage() {
 
   async function add(event: FormEvent) {
     event.preventDefault();
-    if (!window.confirm(`Adaugi pe ${fullName.trim() || email.trim()} ca administrator? Contul nu se poate șterge din aplicație.`)) return;
+    if (!window.confirm(t.admins.confirmAdd(fullName.trim() || email.trim()))) return;
     setNotice(null);
     setError(null);
     setBusy(true);
@@ -25,7 +27,7 @@ export function AdminsPage() {
       const admin = await api.addAdmin(email, fullName);
       setEmail('');
       setFullName('');
-      setNotice(`Am trimis un email la ${admin.email}. Administratorul își alege parola din linkul primit, valabil 24 de ore.`);
+      setNotice(t.admins.added(admin.email));
       await state.reload();
     } catch (failure) {
       setError((failure as Error).message);
@@ -36,34 +38,31 @@ export function AdminsPage() {
 
   return (
     <>
-      <h1>Administratori</h1>
+      <h1>{t.admins.title}</h1>
       <Loaded state={state}>
         {(admins) => (
           <>
-            <p className="muted">
-              Un administrator are acces la tot ce vede și adminul care îl adaugă. Conturile de administrator nu se pot
-              șterge din aplicație.
-            </p>
+            <p className="muted">{t.admins.intro}</p>
             <form onSubmit={add} noValidate>
               <fieldset>
-                <legend>Administrator nou</legend>
+                <legend>{t.admins.newAdmin}</legend>
                 <div className="row">
                   <div className="field">
-                    <label htmlFor="admin-email">Email</label>
+                    <label htmlFor="admin-email">{t.common.email}</label>
                     <input
                       id="admin-email"
                       type="email"
-                      placeholder="ex. nume.prenume@ulbsibiu.ro"
+                      placeholder={t.admins.emailPlaceholder}
                       value={email}
                       maxLength={200}
                       onChange={(event) => setEmail(event.target.value)}
                     />
                   </div>
                   <div className="field">
-                    <label htmlFor="admin-name">Nume complet</label>
+                    <label htmlFor="admin-name">{t.admins.fullName}</label>
                     <input
                       id="admin-name"
-                      placeholder="ex. Ion Ionescu"
+                      placeholder={t.admins.namePlaceholder}
                       value={fullName}
                       maxLength={100}
                       onChange={(event) => setFullName(event.target.value)}
@@ -71,7 +70,7 @@ export function AdminsPage() {
                   </div>
                 </div>
                 <button className="primary inline" type="submit" disabled={busy}>
-                  Adaugă administratorul
+                  {t.admins.add}
                 </button>
               </fieldset>
             </form>
@@ -85,8 +84,8 @@ export function AdminsPage() {
               <table className="data">
                 <thead>
                   <tr>
-                    <th>Administrator</th>
-                    <th>Email</th>
+                    <th>{t.admins.admin}</th>
+                    <th>{t.common.email}</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, Professor } from '../api';
+import { useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
 import { criteriaCount } from '../words';
@@ -11,6 +12,7 @@ import { criteriaCount } from '../words';
  * classes or sent rubrics (D-034).
  */
 export function ProfessorsPage() {
+  const t = useT();
   const state = useLoad(async () => {
     const [professors, users] = await Promise.all([api.professors(), api.users()]);
     return { professors, studentCount: users.studentCount };
@@ -42,13 +44,13 @@ export function ProfessorsPage() {
       const professor = await api.addProfessor(email, fullName);
       setEmail('');
       setFullName('');
-      setNotice(`Am trimis un email la ${professor.email}. Profesorul își alege parola din linkul primit, valabil 24 de ore.`);
+      setNotice(t.professors.added(professor.email));
       await state.reload();
     }, setAddError);
   }
 
   function remove(professor: Professor) {
-    if (!window.confirm(`Ștergi contul profesorului ${professor.fullName}? Schițele lui se șterg și ele.`)) return;
+    if (!window.confirm(t.professors.confirmDelete(professor.fullName))) return;
     void act(async () => {
       await api.deleteProfessor(professor.id);
       await state.reload();
@@ -57,33 +59,31 @@ export function ProfessorsPage() {
 
   return (
     <>
-      <h1>Profesori</h1>
+      <h1>{t.professors.title}</h1>
       <Loaded state={state}>
         {({ professors, studentCount }) => (
           <>
-            <p className="muted">
-              Grilele fiecărui profesor, doar citire. Conturi de student: {studentCount} (emailurile lor nu se afișează).
-            </p>
+            <p className="muted">{t.professors.intro(studentCount)}</p>
             <form onSubmit={add} noValidate>
               <fieldset>
-                <legend>Profesor nou</legend>
+                <legend>{t.professors.newProfessor}</legend>
                 <div className="row">
                   <div className="field">
-                    <label htmlFor="professor-email">Email</label>
+                    <label htmlFor="professor-email">{t.common.email}</label>
                     <input
                       id="professor-email"
                       type="email"
-                      placeholder="ex. nume.prenume@ulbsibiu.ro"
+                      placeholder={t.admins.emailPlaceholder}
                       value={email}
                       maxLength={200}
                       onChange={(event) => setEmail(event.target.value)}
                     />
                   </div>
                   <div className="field">
-                    <label htmlFor="professor-name">Nume complet</label>
+                    <label htmlFor="professor-name">{t.admins.fullName}</label>
                     <input
                       id="professor-name"
-                      placeholder="ex. Ana Popescu"
+                      placeholder={t.professors.namePlaceholder}
                       value={fullName}
                       maxLength={100}
                       onChange={(event) => setFullName(event.target.value)}
@@ -91,7 +91,7 @@ export function ProfessorsPage() {
                   </div>
                 </div>
                 <button className="primary inline" type="submit" disabled={busy}>
-                  Adaugă profesorul
+                  {t.professors.add}
                 </button>
               </fieldset>
             </form>
@@ -102,17 +102,17 @@ export function ProfessorsPage() {
               </p>
             )}
             {professors.length === 0 ? (
-              <p className="muted">Nu există încă niciun cont de profesor. Adaugă-l pe primul mai sus.</p>
+              <p className="muted">{t.professors.empty}</p>
             ) : (
               <div className="table-wrap">
                 <table className="data">
                   <thead>
                     <tr>
-                      <th>Profesor</th>
-                      <th>Email</th>
-                      <th>Schițe</th>
-                      <th>Grile active</th>
-                      <th>Acțiuni</th>
+                      <th>{t.professors.professor}</th>
+                      <th>{t.common.email}</th>
+                      <th>{t.professors.drafts}</th>
+                      <th>{t.professors.active}</th>
+                      <th>{t.professors.actions}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -128,11 +128,11 @@ export function ProfessorsPage() {
                           <button
                             className="secondary"
                             type="button"
-                            aria-label={`Șterge ${p.fullName}`}
+                            aria-label={t.professors.deleteName(p.fullName)}
                             disabled={busy}
                             onClick={() => remove(p)}
                           >
-                            Șterge
+                            {t.common.delete}
                           </button>
                         </td>
                       </tr>
@@ -142,10 +142,7 @@ export function ProfessorsPage() {
               </div>
             )}
             {deleteError && <ErrorText message={deleteError} />}
-            <p className="muted">
-              Un profesor se poate șterge doar dacă nu are nicio clasă și nicio grilă trimisă; schițele lui se șterg odată
-              cu contul.
-            </p>
+            <p className="muted">{t.professors.deleteNote}</p>
           </>
         )}
       </Loaded>
@@ -153,10 +150,9 @@ export function ProfessorsPage() {
   );
 }
 
-const STATUS = { draft: 'Schiță', active: 'Activă', archived: 'Arhivată' } as const;
-
 /** One professor's rubrics, read only (D-015). */
 export function ProfessorRubricsPage() {
+  const t = useT();
   const { id = '' } = useParams();
   const state = useLoad(async () => {
     const [professors, rubrics] = await Promise.all([api.professors(), api.professorRubrics(id)]);
@@ -166,14 +162,14 @@ export function ProfessorRubricsPage() {
   return (
     <>
       <p>
-        <Link to="/profesori">← Profesori</Link>
+        <Link to="/profesori">{t.professors.backToProfessors}</Link>
       </p>
       <Loaded state={state}>
         {({ professor, rubrics }) => (
           <>
-            <h1>Grilele lui {professor?.fullName ?? 'profesor'}</h1>
+            <h1>{t.professors.rubricsOf(professor?.fullName)}</h1>
             {rubrics.length === 0 ? (
-              <p className="muted">Profesorul nu are încă nicio grilă.</p>
+              <p className="muted">{t.professors.noRubrics}</p>
             ) : (
               <ul className="list">
                 {rubrics.map((r) => (
@@ -182,7 +178,7 @@ export function ProfessorRubricsPage() {
                       <Link to={`/admin/grile/${r.id}`}>{r.title}</Link>
                     </h2>
                     <p>
-                      <span className="badge">{STATUS[r.status]}</span>{' '}
+                      <span className="badge">{t.professors.status[r.status]}</span>{' '}
                       {criteriaCount(r.criteriaCount)}
                     </p>
                   </li>

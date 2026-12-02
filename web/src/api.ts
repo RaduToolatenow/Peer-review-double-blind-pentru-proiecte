@@ -1,3 +1,5 @@
+import { currentLang, messages } from './i18n';
+
 export type Role = 'STUDENT' | 'PROFESSOR' | 'ADMIN';
 
 export interface User {
@@ -296,13 +298,17 @@ export function exportUrl(assignmentId: string, file: 'note' | 'evaluatori'): st
   return `/api/assignments/${assignmentId}/export/${file}.csv`;
 }
 
-const NETWORK_ERROR = 'Nu am putut contacta serverul. Încearcă din nou.';
+/** The network error in the interface's language (D-037). */
+const networkError = () => messages().common.networkError;
 
+/** D-037: every request names the interface's language, and the server answers in it. */
 async function call(path: string, init?: RequestInit): Promise<Response> {
+  const headers = new Headers(init?.headers);
+  headers.set('Accept-Language', currentLang());
   try {
-    return await fetch(`/api${path}`, init);
+    return await fetch(`/api${path}`, { ...init, headers });
   } catch {
-    throw new Error(NETWORK_ERROR);
+    throw new Error(networkError());
   }
 }
 
@@ -316,11 +322,11 @@ export class ApiError extends Error {
   }
 }
 
-/** The server's Romanian message when there is one, as an error to throw. */
+/** The server's message, in the request's language, when there is one, as an error to throw. */
 async function failure(response: Response): Promise<ApiError> {
   const body = await response.json().catch(() => null);
   const message = Array.isArray(body?.message) ? body.message[0] : body?.message;
-  return new ApiError(typeof message === 'string' ? message : NETWORK_ERROR, response.status);
+  return new ApiError(typeof message === 'string' ? message : networkError(), response.status);
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -342,7 +348,7 @@ export async function fetchCurrentUser(): Promise<User | null> {
     return null;
   }
   if (!response.ok) {
-    throw new Error(NETWORK_ERROR);
+    throw new Error(networkError());
   }
   return response.json();
 }
@@ -362,7 +368,7 @@ export async function login(email: string, password: string): Promise<User> {
 export async function logout(): Promise<void> {
   const response = await call('/auth/logout', { method: 'POST' });
   if (!response.ok && response.status !== 401) {
-    throw new Error(NETWORK_ERROR);
+    throw new Error(networkError());
   }
 }
 

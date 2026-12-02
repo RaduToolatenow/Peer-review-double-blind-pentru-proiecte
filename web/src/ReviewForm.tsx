@@ -1,19 +1,21 @@
 import { FormEvent, useState } from 'react';
 import { ScoreInput, StoredCriterion, Submission } from './api';
+import { messages, useT } from './i18n';
 import { ErrorText } from './Layout';
 
 const MIN_FEEDBACK = 20;
 
 /** The submission being reviewed: link, file and description, never the authors (D-014). */
 export function Project({ submission, note }: { submission: Submission; note?: string }) {
+  const t = useT();
   return (
-    <section className="item" aria-label="Proiectul">
-      <h2>Proiectul</h2>
+    <section className="item" aria-label={t.reviewForm.project}>
+      <h2>{t.reviewForm.project}</h2>
       <dl className="facts">
         {/* D-032: only what the team submitted. */}
         {submission.link && (
           <>
-            <dt>Link</dt>
+            <dt>{t.common.link}</dt>
             <dd>
               <a href={submission.link} target="_blank" rel="noreferrer noopener">
                 {submission.link}
@@ -23,15 +25,15 @@ export function Project({ submission, note }: { submission: Submission; note?: s
         )}
         {submission.fileUrl && submission.fileType && (
           <>
-            <dt>Fișier</dt>
+            <dt>{t.common.file}</dt>
             <dd>
-              <a href={submission.fileUrl}>Descarcă fișierul predat ({submission.fileType.toUpperCase()})</a>
+              <a href={submission.fileUrl}>{t.common.downloadSubmitted(submission.fileType.toUpperCase())}</a>
             </dd>
           </>
         )}
         {submission.description && (
           <>
-            <dt>Descriere</dt>
+            <dt>{t.common.description}</dt>
             <dd>{submission.description}</dd>
           </>
         )}
@@ -43,6 +45,7 @@ export function Project({ submission, note }: { submission: Submission; note?: s
 
 /** A sent review or calibration, read-only (D-023). */
 export function SentScores({ criteria, scores }: { criteria: StoredCriterion[]; scores: ScoreInput[] }) {
+  const t = useT();
   const scoreOf = new Map(scores.map((s) => [s.criterionId, s]));
   return (
     <ol className="list">
@@ -55,9 +58,9 @@ export function SentScores({ criteria, scores }: { criteria: StoredCriterion[]; 
               {criterion.position}. {criterion.title}
             </h2>
             <dl className="facts">
-              <dt>Nivel</dt>
-              <dd>{level ? `Nota ${level.score} · ${level.descriptor}` : '—'}</dd>
-              <dt>Feedback</dt>
+              <dt>{t.reviewForm.level}</dt>
+              <dd>{level ? t.common.level(level.score, level.descriptor) : '—'}</dd>
+              <dt>{t.common.feedback}</dt>
               <dd>{score?.feedback ?? '—'}</dd>
             </dl>
           </li>
@@ -67,11 +70,9 @@ export function SentScores({ criteria, scores }: { criteria: StoredCriterion[]; 
   );
 }
 
-/** "86 de caractere", or what is still missing below the minimum. */
+/** "86 de caractere", or what is still missing below the minimum, in the interface's language. */
 export function counter(text: string): string {
-  const n = text.trim().length;
-  const count = n === 1 ? '1 caracter' : n >= 20 ? `${n} de caractere` : `${n} caractere`;
-  return n >= MIN_FEEDBACK ? count : `${count} · mai scrie cel puțin ${MIN_FEEDBACK - n}`;
+  return messages().reviewForm.counter(text.trim().length, MIN_FEEDBACK);
 }
 
 /**
@@ -85,9 +86,10 @@ export function ReviewForm({
 }: {
   criteria: StoredCriterion[];
   send: (scores: ScoreInput[]) => Promise<void>;
-  /** "evaluarea" or "calibrarea". */
+  /** "evaluarea" or "calibrarea", from the dictionary. */
   noun: string;
 }) {
+  const t = useT();
   const [answers, setAnswers] = useState<Record<string, ScoreInput>>(() =>
     Object.fromEntries(criteria.map((c) => [c.id, { criterionId: c.id, levelId: '', feedback: '' }])),
   );
@@ -121,9 +123,9 @@ export function ReviewForm({
               <h2>
                 {criterion.position}. {criterion.title}
               </h2>
-              <p className="muted">Pondere {criterion.weight}</p>
+              <p className="muted">{t.common.weight(criterion.weight)}</p>
               <fieldset>
-                <legend>Nivelul</legend>
+                <legend>{t.reviewForm.levelLegend}</legend>
                 {criterion.levels.map((level) => (
                   <label className="check" key={level.id}>
                     <input
@@ -132,12 +134,12 @@ export function ReviewForm({
                       checked={answer.levelId === level.id}
                       onChange={() => change(criterion.id, { levelId: level.id })}
                     />
-                    Nota {level.score} · {level.descriptor}
+                    {t.common.level(level.score, level.descriptor)}
                   </label>
                 ))}
               </fieldset>
               <div className="field">
-                <label htmlFor={feedbackId}>Feedback (cel puțin {MIN_FEEDBACK} de caractere)</label>
+                <label htmlFor={feedbackId}>{t.reviewForm.feedbackLabel(MIN_FEEDBACK)}</label>
                 <textarea
                   id={feedbackId}
                   value={answer.feedback}
@@ -153,9 +155,9 @@ export function ReviewForm({
         })}
       </ol>
       {error && <ErrorText message={error} />}
-      <p className="muted">După trimitere, {noun} nu se mai poate schimba.</p>
+      <p className="muted">{t.reviewForm.afterSend(noun)}</p>
       <button className="primary inline" type="submit" disabled={sending}>
-        {sending ? 'Se trimite…' : `Trimite ${noun}`}
+        {sending ? t.common.sending : t.reviewForm.send(noun)}
       </button>
     </form>
   );

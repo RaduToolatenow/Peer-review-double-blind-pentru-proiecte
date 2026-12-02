@@ -1,17 +1,13 @@
 import { useNavigate, useParams } from 'react-router';
-import { api, Rubric } from '../api';
+import { api } from '../api';
+import { useT } from '../i18n';
 import { Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
 import { criteriaCount } from '../words';
 
-const STATUS_LABELS: Record<Rubric['status'], string> = {
-  draft: 'Schiță',
-  active: 'Trimisă: nu se mai modifică',
-  archived: 'Arhivată',
-};
-
 /** A rubric, read only: a professor's sent rubric, or any rubric for the admin (D-015). */
 export function RubricViewPage({ admin = false }: { admin?: boolean }) {
+  const t = useT();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const state = useLoad(() => (admin ? api.adminRubric(id) : api.rubric(id)), [id, admin]);
@@ -20,7 +16,7 @@ export function RubricViewPage({ admin = false }: { admin?: boolean }) {
     <>
       <p>
         <button className="secondary" type="button" onClick={() => navigate(-1)}>
-          ← Înapoi
+          {t.common.back}
         </button>
       </p>
       <Loaded state={state}>
@@ -28,7 +24,7 @@ export function RubricViewPage({ admin = false }: { admin?: boolean }) {
           <>
             <h1>{rubric.title}</h1>
             <p>
-              <span className="badge">{STATUS_LABELS[rubric.status]}</span> {criteriaCount(rubric.criteria.length)}
+              <span className="badge">{t.rubricView.status[rubric.status]}</span> {criteriaCount(rubric.criteria.length)}
             </p>
             <ol className="list">
               {rubric.criteria.map((criterion) => (
@@ -36,11 +32,11 @@ export function RubricViewPage({ admin = false }: { admin?: boolean }) {
                   <h2>
                     {criterion.position}. {criterion.title}
                   </h2>
-                  <p className="muted">Pondere {criterion.weight}</p>
+                  <p className="muted">{t.common.weight(criterion.weight)}</p>
                   <dl className="facts">
                     {criterion.levels.map((level) => (
                       <div key={level.id} className="contents">
-                        <dt>Nota {level.score}</dt>
+                        <dt>{t.common.score(level.score)}</dt>
                         <dd>{level.descriptor}</dd>
                       </div>
                     ))}

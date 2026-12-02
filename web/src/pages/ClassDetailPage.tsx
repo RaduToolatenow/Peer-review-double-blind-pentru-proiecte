@@ -1,17 +1,19 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, ClassDetail, Team } from '../api';
+import { useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
 
 /** DS-pr-class-detail: teams entered from paper, with their codes (D-012). */
 export function ClassDetailPage() {
+  const t = useT();
   const { id = '' } = useParams();
   const state = useLoad(() => api.klass(id), [id]);
   return (
     <>
       <p>
-        <Link to="/clase">← Clase profesor</Link>
+        <Link to="/clase">{t.common.backToClasses}</Link>
       </p>
       <Loaded state={state}>{(klass) => <Detail klass={klass} reload={state.reload} />}</Loaded>
     </>
@@ -19,6 +21,7 @@ export function ClassDetailPage() {
 }
 
 function Detail({ klass, reload }: { klass: ClassDetail; reload: () => Promise<void> }) {
+  const t = useT();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [members, setMembers] = useState('');
@@ -52,29 +55,26 @@ function Detail({ klass, reload }: { klass: ClassDetail; reload: () => Promise<v
   return (
     <>
       <h1>{klass.name}</h1>
-      <p className="muted">
-        Dă fiecărei echipe codul ei. Studentul îl introduce o singură dată după ce se loghează. Vezi doar câte persoane
-        au intrat, nu cine.
-      </p>
+      <p className="muted">{t.classDetail.intro}</p>
       <form onSubmit={addTeam} noValidate>
         <fieldset>
-          <legend>Echipă nouă</legend>
+          <legend>{t.classDetail.newTeam}</legend>
           <div className="row">
             <div className="field">
-              <label htmlFor="team-name">Numele echipei</label>
+              <label htmlFor="team-name">{t.classDetail.teamName}</label>
               <input
                 id="team-name"
-                placeholder="ex. Echipa 9 sau numele studentului"
+                placeholder={t.classDetail.teamNamePlaceholder}
                 value={name}
                 maxLength={200}
                 onChange={(event) => setName(event.target.value)}
               />
             </div>
             <div className="field">
-              <label htmlFor="team-members">Membri (text, cum sunt pe foaie)</label>
+              <label htmlFor="team-members">{t.classDetail.membersPaper}</label>
               <input
                 id="team-members"
-                placeholder="ex. Popescu A., Ionescu M."
+                placeholder={t.classDetail.membersPlaceholder}
                 value={members}
                 maxLength={1000}
                 onChange={(event) => setMembers(event.target.value)}
@@ -82,14 +82,14 @@ function Detail({ klass, reload }: { klass: ClassDetail; reload: () => Promise<v
             </div>
           </div>
           <button className="primary inline" type="submit" disabled={busy}>
-            Adaugă echipa
+            {t.classDetail.addTeam}
           </button>
         </fieldset>
       </form>
       {error && <ErrorText message={error} />}
 
       {klass.teams.length === 0 ? (
-        <p className="muted">Clasa nu are încă echipe. Adaug-o pe prima mai sus.</p>
+        <p className="muted">{t.classDetail.empty}</p>
       ) : (
         <ul className="list">
           {klass.teams.map((team) =>
@@ -113,21 +113,15 @@ function Detail({ klass, reload }: { klass: ClassDetail; reload: () => Promise<v
                 <h2>{team.name}</h2>
                 {team.memberNames && <p>{team.memberNames}</p>}
                 <dl className="facts">
-                  <dt>Cod</dt>
+                  <dt>{t.classDetail.code}</dt>
                   <dd className="code">{team.joinCode}</dd>
-                  <dt>Au intrat</dt>
-                  <dd>
-                    {team.joinedCount === 0
-                      ? 'nimeni încă'
-                      : team.joinedCount === 1
-                        ? '1 persoană'
-                        : `${team.joinedCount} persoane`}
-                  </dd>
+                  <dt>{t.classDetail.joined}</dt>
+                  <dd>{t.classDetail.joinedCount(team.joinedCount)}</dd>
                 </dl>
                 {confirmDelete?.id === team.id ? (
                   <div role="alertdialog" aria-labelledby={`delete-${team.id}`}>
                     <p id={`delete-${team.id}`}>
-                      <strong>Ștergi echipa „{team.name}”?</strong>
+                      <strong>{t.classDetail.confirmDelete(team.name)}</strong>
                     </p>
                     <div className="actions">
                       <button
@@ -142,10 +136,10 @@ function Detail({ klass, reload }: { klass: ClassDetail; reload: () => Promise<v
                           })
                         }
                       >
-                        Șterge echipa
+                        {t.classDetail.deleteTeam}
                       </button>
                       <button className="secondary" type="button" autoFocus onClick={() => setConfirmDelete(null)}>
-                        Renunță
+                        {t.common.cancel}
                       </button>
                     </div>
                   </div>
@@ -155,7 +149,7 @@ function Detail({ klass, reload }: { klass: ClassDetail; reload: () => Promise<v
                       className="secondary"
                       type="button"
                       disabled={busy}
-                      aria-label={`Cod nou pentru ${team.name}`}
+                      aria-label={t.classDetail.newCodeLabel(team.name)}
                       onClick={() =>
                         void act(async () => {
                           await api.newTeamCode(team.id);
@@ -163,13 +157,13 @@ function Detail({ klass, reload }: { klass: ClassDetail; reload: () => Promise<v
                         })
                       }
                     >
-                      Cod nou
+                      {t.classDetail.newCode}
                     </button>
-                    <button className="secondary" type="button" aria-label={`Modifică ${team.name}`} onClick={() => setEditing(team)}>
-                      Modifică
+                    <button className="secondary" type="button" aria-label={t.classDetail.editLabel(team.name)} onClick={() => setEditing(team)}>
+                      {t.common.edit}
                     </button>
-                    <button className="secondary" type="button" aria-label={`Șterge ${team.name}`} onClick={() => setConfirmDelete(team)}>
-                      Șterge
+                    <button className="secondary" type="button" aria-label={t.classDetail.deleteLabel(team.name)} onClick={() => setConfirmDelete(team)}>
+                      {t.common.delete}
                     </button>
                   </div>
                 )}
@@ -178,19 +172,19 @@ function Detail({ klass, reload }: { klass: ClassDetail; reload: () => Promise<v
           )}
         </ul>
       )}
-      <p className="muted">„Cod nou” anulează codul vechi; cine a intrat deja rămâne în echipă.</p>
+      <p className="muted">{t.classDetail.newCodeNote}</p>
 
       <section className="section">
-        <h2>Ștergerea clasei</h2>
+        <h2>{t.classDetail.deleteClassTitle}</h2>
         {klass.assignmentCount > 0 ? (
-          <p className="muted">O clasă căreia i-ai trimis o grilă nu se poate șterge.</p>
+          <p className="muted">{t.classDetail.cannotDelete}</p>
         ) : (
           <button
             className="secondary"
             type="button"
             disabled={busy}
             onClick={() => {
-              if (window.confirm(`Ștergi clasa „${klass.name}” și echipele ei?`)) {
+              if (window.confirm(t.classDetail.confirmDeleteClass(klass.name))) {
                 void act(async () => {
                   await api.deleteClass(klass.id);
                   navigate('/clase');
@@ -198,7 +192,7 @@ function Detail({ klass, reload }: { klass: ClassDetail; reload: () => Promise<v
               }
             }}
           >
-            Șterge clasa
+            {t.classDetail.deleteClass}
           </button>
         )}
       </section>
@@ -217,6 +211,7 @@ function TeamEditor({
   onSave: (name: string, memberNames: string) => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [name, setName] = useState(team.name);
   const [members, setMembers] = useState(team.memberNames);
   return (
@@ -229,11 +224,11 @@ function TeamEditor({
     >
       <div className="row">
         <div className="field">
-          <label htmlFor={`edit-name-${team.id}`}>Numele echipei</label>
+          <label htmlFor={`edit-name-${team.id}`}>{t.classDetail.teamName}</label>
           <input id={`edit-name-${team.id}`} value={name} maxLength={200} onChange={(event) => setName(event.target.value)} />
         </div>
         <div className="field">
-          <label htmlFor={`edit-members-${team.id}`}>Membri</label>
+          <label htmlFor={`edit-members-${team.id}`}>{t.classDetail.members}</label>
           <input
             id={`edit-members-${team.id}`}
             value={members}
@@ -244,10 +239,10 @@ function TeamEditor({
       </div>
       <div className="actions">
         <button className="primary inline" type="submit" disabled={busy}>
-          Salvează echipa
+          {t.classDetail.saveTeam}
         </button>
         <button className="secondary" type="button" onClick={onCancel}>
-          Renunță
+          {t.common.cancel}
         </button>
       </div>
     </form>

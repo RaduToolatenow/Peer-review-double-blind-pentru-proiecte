@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
 import { formatShort } from '../dates';
+import { useT } from '../i18n';
 import { Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
 
@@ -10,6 +11,7 @@ import { useLoad } from '../useLoad';
  * them read; the "Nouă" badge still shows which were new on this visit.
  */
 export function NotificationsPage() {
+  const t = useT();
   const state = useLoad(() => api.notifications(), []);
   const unread = state.data?.unread ?? 0;
 
@@ -19,14 +21,11 @@ export function NotificationsPage() {
 
   return (
     <>
-      <h1>Notificări</h1>
+      <h1>{t.notifications.title}</h1>
       <Loaded state={state}>
         {({ notifications }) =>
           notifications.length === 0 ? (
-            <p className="muted">
-              Nu ai notificări. Aici apar proiectele primite de evaluat și amintirile dinaintea termenelor; le primești
-              și pe email.
-            </p>
+            <p className="muted">{t.notifications.empty}</p>
           ) : (
             <ol className="list">
               {notifications.map((n) => (
@@ -37,14 +36,14 @@ export function NotificationsPage() {
                     <p className="muted">{formatShort(n.createdAt)}</p>
                   ) : (
                     <p>
-                      <span className="badge accent">Nouă</span> <span className="muted">{formatShort(n.createdAt)}</span>
+                      <span className="badge accent">{t.notifications.new}</span> <span className="muted">{formatShort(n.createdAt)}</span>
                     </p>
                   )}
                   <p>
                     {n.kind === 'DISPUTE_DECIDED' ? (
-                      <Link to={`/rezultate/${n.assignmentId}`}>Vezi rezultatele</Link>
+                      <Link to={`/rezultate/${n.assignmentId}`}>{t.notifications.seeResults}</Link>
                     ) : (
-                      <Link to="/">Vezi tema</Link>
+                      <Link to="/">{t.notifications.seeAssignment}</Link>
                     )}
                   </p>
                 </li>

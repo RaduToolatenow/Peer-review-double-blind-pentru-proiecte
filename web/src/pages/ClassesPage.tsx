@@ -1,11 +1,13 @@
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
+import { useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
 
 /** DS-pr-classes */
 export function ClassesPage() {
+  const t = useT();
   const state = useLoad(() => api.classes(), []);
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -29,14 +31,14 @@ export function ClassesPage() {
   return (
     <>
       <div className="toolbar">
-        <h1>Clase profesor</h1>
+        <h1>{t.classes.title}</h1>
       </div>
-      <form className="row" aria-label="Clasă nouă" onSubmit={add} noValidate>
+      <form className="row" aria-label={t.classes.newClass} onSubmit={add} noValidate>
         <div className="field">
-          <label htmlFor="class-name">Numele clasei noi</label>
+          <label htmlFor="class-name">{t.classes.name}</label>
           <input
             id="class-name"
-            placeholder="ex. Web Avansat, grupa 233"
+            placeholder={t.classes.namePlaceholder}
             value={name}
             maxLength={200}
             onChange={(event) => setName(event.target.value)}
@@ -44,7 +46,7 @@ export function ClassesPage() {
         </div>
         <div className="field end">
           <button className="primary inline" type="submit" disabled={adding}>
-            Adaugă clasa
+            {t.classes.add}
           </button>
         </div>
       </form>
@@ -52,7 +54,7 @@ export function ClassesPage() {
       <Loaded state={state}>
         {(classes) =>
           classes.length === 0 ? (
-            <p className="muted">Nu ai nicio clasă. Adaug-o mai sus, apoi introdu echipele de pe foaie.</p>
+            <p className="muted">{t.classes.empty}</p>
           ) : (
             <ul className="list">
               {classes.map((c) => (
@@ -61,12 +63,7 @@ export function ClassesPage() {
                     <Link to={`/clase/${c.id}`}>{c.name}</Link>
                   </h2>
                   <p className="muted">
-                    {c.teamCount === 1 ? '1 echipă' : `${c.teamCount} echipe`} ·{' '}
-                    {c.assignmentCount === 0
-                      ? 'nicio grilă trimisă'
-                      : c.assignmentCount === 1
-                        ? '1 grilă trimisă'
-                        : `${c.assignmentCount} grile trimise`}
+                    {t.classes.teams(c.teamCount)} · {t.classes.sentRubrics(c.assignmentCount)}
                   </p>
                 </li>
               ))}

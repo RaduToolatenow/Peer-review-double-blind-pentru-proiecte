@@ -2,15 +2,16 @@ import { FormEvent, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, DisputeHistory, DisputeStatus, Results, TeamResults } from '../api';
 import { formatShort } from '../dates';
+import { useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
 import { counter } from '../ReviewForm';
 import { useLoad } from '../useLoad';
 import { decimal } from './ActiveRubricDetailPage';
 
-const DISPUTE_BADGES: Record<DisputeStatus, { label: string; tone: string }> = {
-  OPEN: { label: 'În așteptare', tone: 'warning' },
-  UPHELD: { label: 'Admisă', tone: 'success' },
-  REJECTED: { label: 'Respinsă', tone: '' },
+const DISPUTE_TONES: Record<DisputeStatus, string> = {
+  OPEN: 'warning',
+  UPHELD: 'success',
+  REJECTED: '',
 };
 
 type FileDispute = (reviewer: number, criterion: number, argument: string) => Promise<void>;
@@ -21,14 +22,15 @@ function percent(scaled: number): string {
 
 /** DS-pr-results-list: the student's evaluated team assignments with a submission (D-026). */
 export function ResultsListPage() {
+  const t = useT();
   const state = useLoad(() => api.myResults(), []);
   return (
     <>
-      <h1>Rezultate</h1>
+      <h1>{t.results.title}</h1>
       <Loaded state={state}>
         {(results) =>
           results.length === 0 ? (
-            <p className="muted">Aici apar notele temelor la care echipa ta a predat un proiect, după termenul de evaluare.</p>
+            <p className="muted">{t.results.empty}</p>
           ) : (
             <ol className="list">
               {results.map((r) => (
@@ -39,20 +41,22 @@ export function ResultsListPage() {
                   </p>
                   {!r.available ? (
                     <p>
-                      <span className="badge warning">Disponibile după {formatShort(r.reviewDeadline)}</span>
+                      <span className="badge warning">{t.results.availableAfter(formatShort(r.reviewDeadline))}</span>
                     </p>
                   ) : (
                     <>
                       {r.grade !== null ? (
                         <p>
-                          Nota <strong>{decimal(r.grade)}</strong> din 10
+                          {t.common.gradeBefore}
+                          <strong>{decimal(r.grade)}</strong>
+                          {t.common.gradeAfter}
                         </p>
                       ) : (
-                        <p>Fără notă: proiectul nu a primit nicio evaluare.</p>
+                        <p>{t.results.noReviews}</p>
                       )}
                       <p>
                         <Link to={`/rezultate/${r.assignmentId}`}>
-                          {r.grade !== null ? 'Vezi cum a ieșit nota' : 'Vezi detaliile'}
+                          {r.grade !== null ? t.results.howGraded : t.results.details}
                         </Link>
                       </p>
                     </>
@@ -69,13 +73,14 @@ export function ResultsListPage() {
 
 /** DS-pr-results for a team member, after the review deadline. */
 export function MyResultPage() {
+  const t = useT();
   const { id = '' } = useParams();
   const state = useLoad(() => api.myResult(id), [id]);
   return (
     <>
       <p>
         <Link className="button-link secondary" to="/rezultate">
-          ← Rezultate
+          {t.results.back}
         </Link>
       </p>
       <Loaded state={state}>
@@ -94,6 +99,7 @@ export function MyResultPage() {
 
 /** DS-pr-results for the professor, from the active rubric; provisional before the review deadline. */
 export function TeamResultsPage() {
+  const t = useT();
   const { id = '', teamId = '' } = useParams();
   const state = useLoad(() => api.teamResults(id, teamId), [id, teamId]);
   const [notice, setNotice] = useState('');
@@ -104,7 +110,7 @@ export function TeamResultsPage() {
     setError('');
     try {
       await api.rateReview(id, teamId, number, rating);
-      setNotice(`Nota pentru feedback-ul Evaluatorului ${number} a fost salvată.`);
+      setNotice(t.results.ratingSaved(number));
       state.reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -137,22 +143,23 @@ interface Rating {
 
 /** A 1–5 select that saves on change while ratings are open, otherwise the rating as text. */
 function RatingCell({ reviewer, rating }: { reviewer: TeamResults['reviewers'][number]; rating: Rating }) {
+  const t = useT();
   if (!reviewer.rateable) {
-    return <td className="muted">calibrarea ta</td>;
+    return <td className="muted">{t.results.yourCalibration}</td>;
   }
   if (!rating.results.canRate) {
-    return <td>{reviewer.rating === null ? 'neevaluată' : `${reviewer.rating} din 5`}</td>;
+    return <td>{reviewer.rating === null ? t.common.notRated : t.common.outOf5(reviewer.rating)}</td>;
   }
   return (
     <td>
       <select
-        aria-label={`Calitatea feedback-ului, Evaluatorul ${reviewer.number}`}
+        aria-label={t.results.ratingLabel(reviewer.number)}
         value={reviewer.rating ?? ''}
         onChange={(event) => void rating.onRate(reviewer.number, Number(event.target.value))}
       >
         {/* A rating can be changed, not removed (D-028). */}
         <option value="" disabled={reviewer.rating !== null}>
-          neevaluată
+          {t.common.notRated}
         </option>
         {[1, 2, 3, 4, 5].map((value) => (
           <option key={value} value={value}>
@@ -169,61 +176,50 @@ function RatingCell({ reviewer, rating }: { reviewer: TeamResults['reviewers'][n
  * (a team member), each level row can be disputed once in the dispute window (D-027).
  */
 function ResultsView({ results: r, onDispute, rating }: { results: Results; onDispute?: FileDispute; rating?: Rating }) {
+  const t = useT();
   const totalWeight = r.criteria.reduce((sum, c) => sum + c.weight, 0);
   const [disputing, setDisputing] = useState<{ criterion: number; reviewer: number } | null>(null);
   const canDispute = onDispute !== undefined && r.canDispute;
   return (
     <>
       <h1>{r.title}</h1>
-      <p className="muted">
-        {r.teamName} · {r.provisional ? 'Evaluare până pe' : 'Evaluare încheiată pe'} {formatShort(r.reviewDeadline)}
-      </p>
+      <p className="muted">{t.results.reviewLine(r.teamName, r.provisional, formatShort(r.reviewDeadline))}</p>
       {r.provisional && (
         <p>
-          <span className="badge warning">Notă provizorie până la termenul de evaluare</span>
+          <span className="badge warning">{t.results.provisional}</span>
         </p>
       )}
       {r.grade === null ? (
-        <p className="lead">Fără notă: proiectul nu a primit {r.provisional ? 'încă ' : ''}nicio evaluare.</p>
+        <p className="lead">{t.results.noGrade(r.provisional)}</p>
       ) : (
         <>
           <p className="lead">
-            Nota <strong>{decimal(r.grade)}</strong> din 10
+            {t.common.gradeBefore}
+            <strong>{decimal(r.grade)}</strong>
+            {t.common.gradeAfter}
           </p>
-          {canDispute && (
-            <p className="muted">
-              Poți contesta nivelul dat de un evaluator la un criteriu, o singură dată, cu un argument, până pe{' '}
-              {formatShort(r.disputeDeadline)}. Profesorul hotărăște, iar nota se recalculează dacă admite.
-            </p>
-          )}
+          {canDispute && <p className="muted">{t.results.canDispute(formatShort(r.disputeDeadline))}</p>}
 
           <section className="section">
-            <h2>Cum a ieșit nota</h2>
+            <h2>{t.results.howTitle}</h2>
             <ol className="points">
-              <li>
-                Fiecare evaluator are o pondere, fiabilitatea lui: 1 − abaterea medie față de calibrarea profesorului
-                sau, unde nu există, față de mediana celorlalți evaluatori. Nu scade sub 0,2. O calibrare a profesorului
-                poate fi printre evaluări și are ponderea 1.
-              </li>
-              <li>
-                La fiecare criteriu se face media nivelurilor, ponderată cu ponderile evaluatorilor, și se aduce pe o
-                scară de la 0% (cel mai mic nivel) la 100% (cel mai mare).
-              </li>
-              <li>Nota = 1 + 9 × media acestor procente, ponderată cu ponderile criteriilor.</li>
+              {t.results.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
             </ol>
             <div className="table-wrap">
               <table className="data">
                 <thead>
                   <tr>
-                    <th>Evaluator</th>
-                    <th>Pondere</th>
-                    {rating && <th>Calitatea feedback-ului</th>}
+                    <th>{t.common.reviewer}</th>
+                    <th>{t.results.weight}</th>
+                    {rating && <th>{t.results.feedbackQuality}</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {r.reviewers.map((reviewer, index) => (
                     <tr key={reviewer.number}>
-                      <td>Evaluatorul {reviewer.number}</td>
+                      <td>{t.common.reviewerN(reviewer.number)}</td>
                       <td>{decimal(reviewer.weight)}</td>
                       {rating && <RatingCell reviewer={rating.results.reviewers[index]} rating={rating} />}
                     </tr>
@@ -232,8 +228,11 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
               </table>
             </div>
             <p className="muted">
-              Nota = 1 + 9 × ({r.criteria.map((c) => `${c.weight} × ${percent(c.scaled ?? 0)}`).join(' + ')}) ÷{' '}
-              {totalWeight} = {decimal(r.grade)}
+              {t.results.formula(
+                r.criteria.map((c) => `${c.weight} × ${percent(c.scaled ?? 0)}`).join(' + '),
+                totalWeight,
+                decimal(r.grade),
+              )}
             </p>
             {rating && (
               <>
@@ -241,10 +240,9 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
                 {rating.error && <ErrorText message={rating.error} />}
                 <p className="muted">
                   {rating.results.canRate
-                    ? `Poți nota calitatea feedback-ului de la 1 (slab) la 5 (foarte util) până pe ${formatShort(r.disputeDeadline)}, și o poți schimba până atunci. `
-                    : 'Notarea calității feedback-ului s-a încheiat la termenul de contestații. '}
-                  Intră în nota de evaluator a studentului cu 30%; nu e obligatoriu. Studenții văd nota dată evaluărilor
-                  lor, nu și pe cea dată altora.
+                    ? t.results.canRate(formatShort(r.disputeDeadline))
+                    : t.results.ratingClosed}
+                  {t.results.ratingNote}
                 </p>
               </>
             )}
@@ -256,52 +254,46 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
                 <h2>
                   {criterion.position}. {criterion.title}
                 </h2>
-                <p className="muted">
-                  Pondere {criterion.weight} · niveluri de la {criterion.lowest} la {criterion.highest}
-                </p>
+                <p className="muted">{t.results.criterionLine(criterion.weight, criterion.lowest, criterion.highest)}</p>
                 <div className="table-wrap">
                   <table className="data">
                     <thead>
                       <tr>
-                        <th>Evaluator</th>
-                        <th>Nivel</th>
-                        <th>Feedback</th>
-                        <th>Contestație</th>
+                        <th>{t.common.reviewer}</th>
+                        <th>{t.results.level}</th>
+                        <th>{t.common.feedback}</th>
+                        <th>{t.results.dispute}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {criterion.levels.map((level) => (
                         <tr key={level.number}>
-                          <td>Evaluatorul {level.number}</td>
+                          <td>{t.common.reviewerN(level.number)}</td>
                           <td>
                             {level.dispute?.newScore != null ? (
                               <>
-                                <s>
-                                  Nota {level.score} · {level.descriptor}
-                                </s>
+                                <s>{t.common.level(level.score, level.descriptor)}</s>
                                 <br />
-                                Nota {level.dispute.newScore} · {level.dispute.newDescriptor}, după contestație
+                                {t.results.afterDispute(level.dispute.newScore, level.dispute.newDescriptor ?? '')}
                               </>
                             ) : (
-                              <>
-                                Nota {level.score} · {level.descriptor}
-                              </>
+                              <>{t.common.level(level.score, level.descriptor)}</>
                             )}
                           </td>
                           <td>{level.feedback}</td>
                           <td>
                             {level.dispute ? (
-                              <span className={`badge ${DISPUTE_BADGES[level.dispute.status].tone}`}>
-                                {DISPUTE_BADGES[level.dispute.status].label}
+                              <span className={`badge ${DISPUTE_TONES[level.dispute.status]}`}>
+                                {t.results.badge[level.dispute.status]}
                               </span>
                             ) : canDispute ? (
                               <button
                                 className="secondary"
                                 type="button"
-                                aria-label={`Contestă nivelul dat de Evaluatorul ${level.number} la ${criterion.title}`}
+                                aria-label={t.results.disputeLabel(level.number, criterion.title)}
                                 onClick={() => setDisputing({ criterion: criterion.position, reviewer: level.number })}
                               >
-                                Contestă
+                                {t.results.disputeButton}
                               </button>
                             ) : (
                               '—'
@@ -327,7 +319,9 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
                 />
                 {criterion.mean !== null && criterion.scaled !== null && (
                   <p>
-                    Media ponderată {decimal(criterion.mean)} → <strong>{percent(criterion.scaled)}</strong> din scară
+                    {t.results.meanBefore(decimal(criterion.mean))}
+                    <strong>{percent(criterion.scaled)}</strong>
+                    {t.results.meanAfter}
                   </p>
                 )}
               </li>
@@ -349,6 +343,7 @@ function DisputeForm({
   onSend: (argument: string) => Promise<void>;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [argument, setArgument] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -367,9 +362,9 @@ function DisputeForm({
 
   return (
     <form className="section" onSubmit={submit} noValidate>
-      <h3>Contestă nivelul dat de Evaluatorul {reviewer}</h3>
+      <h3>{t.results.disputeTitle(reviewer)}</h3>
       <div className="field">
-        <label htmlFor="dispute-argument">Argumentul (cel puțin 20 de caractere)</label>
+        <label htmlFor="dispute-argument">{t.results.argumentLabel}</label>
         <textarea
           id="dispute-argument"
           value={argument}
@@ -379,15 +374,15 @@ function DisputeForm({
         />
       </div>
       <p className="muted" id="dispute-argument-count">
-        {counter(argument)} · O contestație nu se mai poate schimba.
+        {counter(argument)} · {t.results.final}
       </p>
       {error && <ErrorText message={error} />}
       <div className="actions">
         <button className="primary inline" type="submit" disabled={sending}>
-          {sending ? 'Se trimite…' : 'Trimite contestația'}
+          {sending ? t.common.sending : t.results.submitDispute}
         </button>
         <button className="secondary" type="button" onClick={onCancel} disabled={sending}>
-          Renunță
+          {t.common.cancel}
         </button>
       </div>
     </form>
@@ -409,21 +404,20 @@ function DisputeHistoryList({ disputes }: { disputes: { reviewer: number; disput
 }
 
 function DisputeFacts({ reviewer, dispute }: { reviewer: number; dispute: DisputeHistory }) {
+  const t = useT();
   const outcome =
     dispute.status === 'OPEN'
-      ? 'în așteptare'
-      : `${dispute.status === 'UPHELD' ? 'admisă' : 'respinsă'} pe ${formatShort(dispute.decidedAt!)}`;
+      ? t.results.pending
+      : t.results.decided(dispute.status === 'UPHELD', formatShort(dispute.decidedAt!));
   return (
     <>
-      <dt>Contestație</dt>
-      <dd>
-        Evaluatorul {reviewer} · trimisă pe {formatShort(dispute.createdAt)} · {outcome}
-      </dd>
-      <dt>Argument</dt>
+      <dt>{t.results.dispute}</dt>
+      <dd>{t.results.disputeFacts(reviewer, formatShort(dispute.createdAt), outcome)}</dd>
+      <dt>{t.common.argument}</dt>
       <dd>{dispute.argument}</dd>
       {dispute.decision && (
         <>
-          <dt>Decizia</dt>
+          <dt>{t.common.decision}</dt>
           <dd>{dispute.decision}</dd>
         </>
       )}

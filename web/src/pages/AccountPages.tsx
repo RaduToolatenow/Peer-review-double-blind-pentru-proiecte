@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { account } from '../api';
 import { CenteredFrame, HeroFrame } from '../Hero';
+import { LangSwitch, useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
 
@@ -23,8 +24,18 @@ function useAction() {
   return { error, busy, run };
 }
 
+/** D-037: the RO / EN switch at the top of a card on a page without an account (DS-pr-login). */
+function CardTop() {
+  return (
+    <div className="card-top">
+      <LangSwitch />
+    </div>
+  );
+}
+
 /** DS-pr-register, with or without an assignment link (/inscriere/:code). */
 export function RegisterPage() {
+  const t = useT();
   const { code } = useParams();
   const navigate = useNavigate();
   const assignment = useLoad(async () => (code ? account.joinInfo(code) : null), [code]);
@@ -43,31 +54,28 @@ export function RegisterPage() {
   return (
     <HeroFrame>
       <form className="card" onSubmit={submit} noValidate>
+        <CardTop />
         {code && assignment.error && <ErrorText message={assignment.error} />}
         {assignment.data && (
           <p>
-            <span className="badge accent">Tema: {assignment.data.assignmentTitle}</span>
+            <span className="badge accent">{t.common.assignmentBadge(assignment.data.assignmentTitle)}</span>
           </p>
         )}
-        <h1>Creează cont</h1>
-        <p className="muted">
-          {code
-            ? 'Cu linkul temei devii evaluator la ea, după ce îți confirmi emailul.'
-            : 'Cu emailul de la universitate. Profesorul îți dă linkul temei sau codul echipei.'}
-        </p>
+        <h1>{t.register.title}</h1>
+        <p className="muted">{code ? t.register.introWithLink : t.register.intro}</p>
         <div className="field">
-          <label htmlFor="email">Emailul de la universitate</label>
+          <label htmlFor="email">{t.common.universityEmail}</label>
           <input
             id="email"
             type="email"
             autoComplete="username"
-            placeholder="prenume.nume@ulbsibiu.ro"
+            placeholder={t.common.emailPlaceholder}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
         </div>
         <div className="field">
-          <label htmlFor="password">Parolă</label>
+          <label htmlFor="password">{t.common.password}</label>
           <input
             id="password"
             type="password"
@@ -78,15 +86,15 @@ export function RegisterPage() {
           />
           <PasswordHint id="password-hint" />
         </div>
-        <p className="muted">Nu îți cerem numele: nimeni nu vede cine evaluează.</p>
+        <p className="muted">{t.register.noName}</p>
         {error && <ErrorText message={error} />}
         <button className="primary" type="submit" disabled={busy || (Boolean(code) && !assignment.data)}>
-          Creează contul
+          {t.register.submit}
         </button>
         <p className="links">
-          Ai deja cont?{' '}
+          {t.register.haveAccount}{' '}
           <Link to={code ? `/autentificare?next=${encodeURIComponent(`/inscriere/${code}`)}` : '/autentificare'}>
-            Intră în cont
+            {t.common.logIn}
           </Link>
         </p>
       </form>
@@ -96,6 +104,7 @@ export function RegisterPage() {
 
 /** DS-pr-check-email: shown after sign-up. */
 export function CheckEmailPage() {
+  const t = useT();
   const location = useLocation();
   const email = (location.state as { email?: string } | null)?.email ?? '';
   const [notice, setNotice] = useState<string | null>(null);
@@ -104,17 +113,22 @@ export function CheckEmailPage() {
   return (
     <CenteredFrame>
       <div className="card">
-        <h1>Verifică-ți emailul</h1>
+        <CardTop />
+        <h1>{t.checkEmail.title}</h1>
         <p>
-          Ți-am trimis un email{email && (
+          {t.checkEmail.sent}
+          {email && (
             <>
-              {' '}la <strong>{email}</strong>
+              {' '}
+              {t.checkEmail.to} <strong>{email}</strong>
             </>
           )}
-          . Deschide linkul din el ca să-ți confirmi contul; e valabil 24 de ore.
+          {t.checkEmail.open}
         </p>
         <p className="muted">
-          Nu l-ai primit? Uită-te și în folderul <strong>Spam</strong> sau Junk, apoi poți cere altul.
+          {t.checkEmail.spamBefore}
+          <strong>Spam</strong>
+          {t.checkEmail.spamAfter}
         </p>
         {notice && (
           <p className="notice" role="status">
@@ -130,11 +144,11 @@ export function CheckEmailPage() {
               disabled={busy}
               onClick={() => void run(async () => setNotice((await account.resendVerification(email)).message))}
             >
-              Retrimite emailul
+              {t.checkEmail.resend}
             </button>
           )}
           <Link className="button-link secondary" to="/autentificare">
-            Înapoi la autentificare
+            {t.common.backToLogin}
           </Link>
         </div>
       </div>
@@ -144,6 +158,7 @@ export function CheckEmailPage() {
 
 /** DS-pr-verify: opens the link from the confirmation email. */
 export function VerifyPage() {
+  const t = useT();
   const { token = '' } = useParams();
   const [result, setResult] = useState<{ ok: boolean; message: string; assignmentTitle?: string | null } | null>(null);
   const started = useRef(false);
@@ -160,21 +175,24 @@ export function VerifyPage() {
 
   return (
     <CenteredFrame>
-      {!result && <p role="status">Se confirmă contul…</p>}
+      {!result && <p role="status">{t.verify.confirming}</p>}
       {result?.ok && (
         <div className="card">
+          <CardTop />
           <p>
-            <span className="badge success">Confirmat</span>
+            <span className="badge success">{t.verify.confirmed}</span>
           </p>
-          <h1>Contul este confirmat</h1>
+          <h1>{t.verify.title}</h1>
           {result.assignmentTitle && (
             <p>
-              Ești evaluator la tema <strong>{result.assignmentTitle}</strong>.
+              {t.verify.reviewerBefore}
+              <strong>{result.assignmentTitle}</strong>
+              {t.verify.reviewerAfter}
             </p>
           )}
-          <p>Acum te poți autentifica.</p>
+          <p>{t.verify.canLogIn}</p>
           <Link className="button-link primary" to="/autentificare">
-            Intră în cont
+            {t.common.logIn}
           </Link>
         </div>
       )}
@@ -184,6 +202,7 @@ export function VerifyPage() {
 }
 
 function NewLinkCard() {
+  const t = useT();
   const [email, setEmail] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const { error, busy, run } = useAction();
@@ -197,13 +216,14 @@ function NewLinkCard() {
         void run(async () => setNotice((await account.resendVerification(email)).message));
       }}
     >
+      <CardTop />
       <p>
-        <span className="badge warning">Link expirat</span>
+        <span className="badge warning">{t.verify.expired}</span>
       </p>
-      <h1>Linkul nu mai este valid</h1>
-      <p className="muted">A fost deja folosit sau au trecut mai mult de 24 de ore. Cere un email nou.</p>
+      <h1>{t.verify.invalid}</h1>
+      <p className="muted">{t.verify.invalidText}</p>
       <div className="field">
-        <label htmlFor="resend-email">Emailul de la universitate</label>
+        <label htmlFor="resend-email">{t.common.universityEmail}</label>
         <input id="resend-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
       </div>
       {notice && (
@@ -213,7 +233,7 @@ function NewLinkCard() {
       )}
       {error && <ErrorText message={error} />}
       <button className="primary" type="submit" disabled={busy}>
-        Trimite alt link
+        {t.verify.sendNew}
       </button>
     </form>
   );
@@ -221,6 +241,7 @@ function NewLinkCard() {
 
 /** DS-pr-forgot */
 export function ForgotPasswordPage() {
+  const t = useT();
   const [email, setEmail] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const { error, busy, run } = useAction();
@@ -235,10 +256,11 @@ export function ForgotPasswordPage() {
           void run(async () => setNotice((await account.forgotPassword(email)).message));
         }}
       >
-        <h1>Am uitat parola</h1>
-        <p className="muted">Îți trimitem un link pentru o parolă nouă, valabil o oră.</p>
+        <CardTop />
+        <h1>{t.forgot.title}</h1>
+        <p className="muted">{t.forgot.intro}</p>
         <div className="field">
-          <label htmlFor="email">Emailul de la universitate</label>
+          <label htmlFor="email">{t.common.universityEmail}</label>
           <input id="email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} />
         </div>
         {notice && (
@@ -248,10 +270,10 @@ export function ForgotPasswordPage() {
         )}
         {error && <ErrorText message={error} />}
         <button className="primary" type="submit" disabled={busy}>
-          Trimite linkul
+          {t.forgot.submit}
         </button>
         <p className="links">
-          <Link to="/autentificare">Înapoi la autentificare</Link>
+          <Link to="/autentificare">{t.common.backToLogin}</Link>
         </p>
       </form>
     </CenteredFrame>
@@ -260,6 +282,7 @@ export function ForgotPasswordPage() {
 
 /** DS-pr-reset: opens the link from the password reset email. */
 export function ResetPasswordPage() {
+  const t = useT();
   const { token = '' } = useParams();
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -271,12 +294,13 @@ export function ResetPasswordPage() {
     return (
       <CenteredFrame>
         <div className="card">
+          <CardTop />
           <p>
-            <span className="badge success">Parolă schimbată</span>
+            <span className="badge success">{t.reset.changed}</span>
           </p>
           <h1>{done}</h1>
           <Link className="button-link primary" to="/autentificare">
-            Intră în cont
+            {t.common.logIn}
           </Link>
         </div>
       </CenteredFrame>
@@ -295,10 +319,11 @@ export function ResetPasswordPage() {
           void run(async () => setDone((await account.resetPassword(token, password)).message));
         }}
       >
-        <h1>Parolă nouă</h1>
-        <p className="muted">După schimbare, contul se deconectează de pe toate dispozitivele.</p>
+        <CardTop />
+        <h1>{t.reset.title}</h1>
+        <p className="muted">{t.reset.intro}</p>
         <div className="field">
-          <label htmlFor="new-password">Parola nouă</label>
+          <label htmlFor="new-password">{t.reset.newPassword}</label>
           <input
             id="new-password"
             type="password"
@@ -310,7 +335,7 @@ export function ResetPasswordPage() {
           <PasswordHint id="new-password-hint" />
         </div>
         <div className="field">
-          <label htmlFor="repeat-password">Repetă parola</label>
+          <label htmlFor="repeat-password">{t.reset.repeat}</label>
           <input
             id="repeat-password"
             type="password"
@@ -319,10 +344,10 @@ export function ResetPasswordPage() {
             onChange={(event) => setRepeat(event.target.value)}
           />
         </div>
-        {mismatch && <ErrorText message="Parolele nu sunt la fel." />}
+        {mismatch && <ErrorText message={t.reset.mismatch} />}
         {error && <ErrorText message={error} />}
         <button className="primary" type="submit" disabled={busy}>
-          Schimbă parola
+          {t.reset.submit}
         </button>
       </form>
     </CenteredFrame>
@@ -331,6 +356,7 @@ export function ResetPasswordPage() {
 
 /** A signed-in student opening an assignment link becomes a reviewer with one button. */
 export function JoinAssignmentPage() {
+  const t = useT();
   const { code = '' } = useParams();
   const state = useLoad(() => account.joinInfo(code), [code]);
   const [joined, setJoined] = useState<string | null>(null);
@@ -342,14 +368,14 @@ export function JoinAssignmentPage() {
         {(info) => (
           <>
             <p>
-              <span className="badge accent">Tema: {info.assignmentTitle}</span>
+              <span className="badge accent">{t.common.assignmentBadge(info.assignmentTitle)}</span>
             </p>
-            <h1>{joined ? 'Ești evaluator la această temă' : 'Devino evaluator'}</h1>
-            <p className="muted">Clasa: {info.className}. Proiectele de evaluat îți sunt alocate de aplicație.</p>
+            <h1>{joined ? t.joinAssignment.joined : t.joinAssignment.title}</h1>
+            <p className="muted">{t.joinAssignment.classLine(info.className)}</p>
             {error && <ErrorText message={error} />}
             {joined ? (
               <Link className="button-link primary" to="/">
-                Mergi la Temele mele
+                {t.joinAssignment.goToMyAssignments}
               </Link>
             ) : (
               <button
@@ -358,7 +384,7 @@ export function JoinAssignmentPage() {
                 disabled={busy}
                 onClick={() => void run(async () => setJoined((await account.join(code)).assignmentTitle))}
               >
-                Devino evaluator
+                {t.joinAssignment.submit}
               </button>
             )}
           </>
@@ -370,9 +396,10 @@ export function JoinAssignmentPage() {
 
 /** D-030: the server's rule for a new password, shown before it is sent. */
 function PasswordHint({ id }: { id: string }) {
+  const t = useT();
   return (
     <span className="muted" id={id}>
-      Minim 10 caractere; nu o parolă des folosită și nu numele din adresa ta.
+      {t.register.passwordHint}
     </span>
   );
 }

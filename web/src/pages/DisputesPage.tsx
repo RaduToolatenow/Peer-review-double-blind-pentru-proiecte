@@ -2,6 +2,7 @@ import { FormEvent, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, Dispute } from '../api';
 import { formatShort } from '../dates';
+import { useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
 
@@ -10,6 +11,7 @@ import { useLoad } from '../useLoad';
  * team, the criterion and the reviewer's number, never who filed or who reviewed (D-014).
  */
 export function DisputesPage() {
+  const t = useT();
   const { id = '' } = useParams();
   const assignment = useLoad(() => api.assignment(id), [id]);
   const state = useLoad(() => api.disputes(id), [id]);
@@ -18,25 +20,21 @@ export function DisputesPage() {
     <>
       <p>
         <Link className="button-link secondary" to={`/grile-active/${id}`}>
-          ← {assignment.data?.title ?? 'Grila activă'}
+          ← {assignment.data?.title ?? t.disputes.activeRubric}
         </Link>
       </p>
-      <h1>Contestații</h1>
+      <h1>{t.disputes.title}</h1>
       <Loaded state={state}>
         {(disputes) => {
           const open = disputes.filter((d) => d.status === 'OPEN').length;
           const deadline = assignment.data ? formatShort(assignment.data.disputeDeadline) : null;
           return disputes.length === 0 ? (
-            <p className="muted">
-              Nicio contestație încă. Echipele pot contesta după termenul de evaluare
-              {deadline ? `, până pe ${deadline}` : ''}.
-            </p>
+            <p className="muted">{t.disputes.empty(deadline)}</p>
           ) : (
             <>
               <p className="muted">
                 {assignment.data?.title}
-                {deadline ? ` · contestații până pe ${deadline}` : ''} · {open} {open === 1 ? 'deschisă' : 'deschise'} din{' '}
-                {disputes.length}
+                {t.disputes.summary(deadline, open, disputes.length)}
               </p>
               <ol className="list">
                 {disputes.map((d) => (
@@ -58,10 +56,10 @@ export function DisputesPage() {
   );
 }
 
-const STATUS: Record<Dispute['status'], { label: string; tone: string }> = {
-  OPEN: { label: 'Deschisă', tone: 'warning' },
-  UPHELD: { label: 'Admisă', tone: 'success' },
-  REJECTED: { label: 'Respinsă', tone: '' },
+const TONES: Record<Dispute['status'], string> = {
+  OPEN: 'warning',
+  UPHELD: 'success',
+  REJECTED: '',
 };
 
 function DisputeItem({
@@ -71,37 +69,34 @@ function DisputeItem({
   dispute: Dispute;
   onDecide: (upheld: boolean, levelId: string | null, decision: string) => Promise<void>;
 }) {
+  const t = useT();
   return (
     <li className="item">
       <h2>
-        {d.teamName} · {d.criterion.title} · Evaluatorul {d.reviewer}
+        {d.teamName} · {d.criterion.title} · {t.common.reviewerN(d.reviewer)}
       </h2>
       <p>
-        <span className={`badge ${STATUS[d.status].tone}`}>{STATUS[d.status].label}</span>{' '}
+        <span className={`badge ${TONES[d.status]}`}>{t.disputes.status[d.status]}</span>{' '}
         <span className="muted">
-          {d.decidedAt ? `hotărâtă pe ${formatShort(d.decidedAt)}` : `trimisă pe ${formatShort(d.createdAt)}`}
+          {d.decidedAt ? t.disputes.decidedOn(formatShort(d.decidedAt)) : t.disputes.filedOn(formatShort(d.createdAt))}
         </span>
       </p>
       <dl className="facts">
-        <dt>Nivel dat</dt>
-        <dd>
-          Nota {d.level.score} · {d.level.descriptor}
-        </dd>
+        <dt>{t.disputes.levelGiven}</dt>
+        <dd>{t.common.level(d.level.score, d.level.descriptor)}</dd>
         {d.newLevel && (
           <>
-            <dt>Nivel nou</dt>
-            <dd>
-              Nota {d.newLevel.score} · {d.newLevel.descriptor}
-            </dd>
+            <dt>{t.disputes.newLevel}</dt>
+            <dd>{t.common.level(d.newLevel.score, d.newLevel.descriptor)}</dd>
           </>
         )}
-        <dt>Feedback</dt>
+        <dt>{t.common.feedback}</dt>
         <dd>{d.feedback}</dd>
-        <dt>Argument</dt>
+        <dt>{t.common.argument}</dt>
         <dd>{d.argument}</dd>
         {d.decision && (
           <>
-            <dt>Decizia</dt>
+            <dt>{t.common.decision}</dt>
             <dd>{d.decision}</dd>
           </>
         )}
@@ -118,6 +113,7 @@ function DecisionForm({
   dispute: Dispute;
   onDecide: (upheld: boolean, levelId: string | null, decision: string) => Promise<void>;
 }) {
+  const t = useT();
   const [upheld, setUpheld] = useState<boolean | null>(null);
   const [levelId, setLevelId] = useState<string | null>(null);
   const [decision, setDecision] = useState('');
@@ -128,7 +124,7 @@ function DecisionForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (upheld === null) {
-      setError('Alege dacă admiți sau respingi contestația.');
+      setError(t.disputes.chooseOutcome);
       return;
     }
     setError(null);
@@ -144,10 +140,10 @@ function DecisionForm({
   return (
     <form onSubmit={submit} noValidate>
       <fieldset>
-        <legend>Decizia</legend>
+        <legend>{t.common.decision}</legend>
         <label className="check">
-          <input type="radio" name={`upheld-${d.id}`} checked={upheld === true} onChange={() => setUpheld(true)} /> Admit
-          contestația, cu nivelul corect:
+          <input type="radio" name={`upheld-${d.id}`} checked={upheld === true} onChange={() => setUpheld(true)} />{' '}
+          {t.disputes.uphold}
         </label>
         <div className="indent">
           {d.criterion.levels.map((level) => (
@@ -159,23 +155,23 @@ function DecisionForm({
                 disabled={upheld !== true}
                 onChange={() => setLevelId(level.id)}
               />{' '}
-              Nota {level.score} · {level.descriptor}
+              {t.common.level(level.score, level.descriptor)}
             </label>
           ))}
         </div>
         <label className="check">
-          <input type="radio" name={`upheld-${d.id}`} checked={upheld === false} onChange={() => setUpheld(false)} /> Resping
-          contestația
+          <input type="radio" name={`upheld-${d.id}`} checked={upheld === false} onChange={() => setUpheld(false)} />{' '}
+          {t.disputes.reject}
         </label>
       </fieldset>
       <div className="field">
-        <label htmlFor={decisionId}>Motivarea (cel puțin 20 de caractere)</label>
+        <label htmlFor={decisionId}>{t.disputes.reasons}</label>
         <textarea id={decisionId} value={decision} onChange={(event) => setDecision(event.target.value)} />
       </div>
       {error && <ErrorText message={error} />}
-      <p className="muted">Decizia nu se mai poate schimba. Echipa primește o notificare.</p>
+      <p className="muted">{t.disputes.final}</p>
       <button className="primary inline" type="submit" disabled={sending}>
-        {sending ? 'Se trimite…' : 'Trimite decizia'}
+        {sending ? t.common.sending : t.disputes.submit}
       </button>
     </form>
   );

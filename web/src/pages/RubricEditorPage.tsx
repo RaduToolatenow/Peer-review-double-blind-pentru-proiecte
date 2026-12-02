@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, CriterionInput, Rubric } from '../api';
+import { useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
 import { useLoad } from '../useLoad';
 
@@ -33,12 +34,13 @@ function fromRubric(rubric: Rubric): Draft {
 
 /** DS-pr-rubric-editor, for a new draft (no id) or an existing one. */
 export function RubricEditorPage() {
+  const t = useT();
   const { id } = useParams();
   const state = useLoad(async () => (id ? fromRubric(await api.rubric(id)) : { title: '', criteria: [newCriterion()] }), [id]);
   return (
     <>
       <p>
-        <Link to="/schite">← Schițe de grile</Link>
+        <Link to="/schite">{t.common.backToDrafts}</Link>
       </p>
       <Loaded state={state}>{(draft) => <Editor key={id ?? 'new'} id={id} initial={draft} />}</Loaded>
     </>
@@ -46,6 +48,7 @@ export function RubricEditorPage() {
 }
 
 function Editor({ id, initial }: { id?: string; initial: Draft }) {
+  const t = useT();
   const navigate = useNavigate();
   const [draft, setDraft] = useState(initial);
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +72,7 @@ function Editor({ id, initial }: { id?: string; initial: Draft }) {
     try {
       if (id) {
         setDraft(fromRubric(await api.saveRubric(id, draft.title, draft.criteria)));
-        setNotice('Schița a fost salvată.');
+        setNotice(t.editor.saved);
       } else {
         const created = await api.createRubric(draft.title, draft.criteria);
         navigate(`/schite/${created.id}`, { replace: true });
@@ -83,9 +86,9 @@ function Editor({ id, initial }: { id?: string; initial: Draft }) {
 
   return (
     <form onSubmit={save} noValidate>
-      <h1>{id ? 'Modifică grila' : 'Grilă nouă'}</h1>
+      <h1>{id ? t.editor.editTitle : t.editor.newTitle}</h1>
       <div className="field">
-        <label htmlFor="rubric-title">Titlul grilei</label>
+        <label htmlFor="rubric-title">{t.editor.rubricTitle}</label>
         <input
           id="rubric-title"
           value={draft.title}
@@ -93,19 +96,16 @@ function Editor({ id, initial }: { id?: string; initial: Draft }) {
           onChange={(event) => setDraft({ ...draft, title: event.target.value })}
         />
       </div>
-      <p className="muted">
-        {draft.criteria.length} din maximum {MAX_CRITERIA} de criterii. Fiecare criteriu are o pondere și cel puțin 2
-        niveluri.
-      </p>
+      <p className="muted">{t.editor.count(draft.criteria.length, MAX_CRITERIA)}</p>
 
       {draft.criteria.map((criterion, index) => {
         const n = index + 1;
         return (
           <fieldset key={index}>
-            <legend>Criteriul {n}</legend>
+            <legend>{t.editor.criterion(n)}</legend>
             <div className="row">
               <div className="field">
-                <label htmlFor={`c${n}`}>Denumire</label>
+                <label htmlFor={`c${n}`}>{t.editor.name}</label>
                 <input
                   id={`c${n}`}
                   value={criterion.title}
@@ -114,7 +114,7 @@ function Editor({ id, initial }: { id?: string; initial: Draft }) {
                 />
               </div>
               <div className="field">
-                <label htmlFor={`w${n}`}>Pondere</label>
+                <label htmlFor={`w${n}`}>{t.editor.weight}</label>
                 <input
                   id={`w${n}`}
                   type="number"
@@ -135,7 +135,7 @@ function Editor({ id, initial }: { id?: string; initial: Draft }) {
                 <div className="level" key={levelIndex}>
                   <div className="level-head">
                     <div className="field">
-                      <label htmlFor={`c${n}l${m}`}>Nivelul {m}: notă</label>
+                      <label htmlFor={`c${n}l${m}`}>{t.editor.levelScore(m)}</label>
                       <input
                         id={`c${n}l${m}`}
                         type="number"
@@ -148,14 +148,14 @@ function Editor({ id, initial }: { id?: string; initial: Draft }) {
                     <button
                       className="secondary"
                       type="button"
-                      aria-label={`Șterge nivelul ${m} al criteriului ${n}`}
+                      aria-label={t.editor.deleteLevelLabel(m, n)}
                       onClick={() => setCriterion(index, { levels: criterion.levels.filter((_, i) => i !== levelIndex) })}
                     >
-                      Șterge nivelul
+                      {t.editor.deleteLevel}
                     </button>
                   </div>
                   <div className="field">
-                    <label htmlFor={`c${n}d${m}`}>Descriere</label>
+                    <label htmlFor={`c${n}d${m}`}>{t.common.description}</label>
                     <textarea
                       id={`c${n}d${m}`}
                       value={level.descriptor}
@@ -168,8 +168,7 @@ function Editor({ id, initial }: { id?: string; initial: Draft }) {
             })}
             {criterion.levels.length < 2 && (
               <p className="error" role="alert">
-                ! Criteriul are {criterion.levels.length === 1 ? 'un singur nivel' : 'niciun nivel'}. Adaugă cel puțin
-                încă unul.
+                ! {t.editor.tooFewLevels(criterion.levels.length)}
               </p>
             )}
             <div className="actions">
@@ -181,25 +180,25 @@ function Editor({ id, initial }: { id?: string; initial: Draft }) {
                   setCriterion(index, { levels: [...criterion.levels, { score: top + 1, descriptor: '' }] });
                 }}
               >
-                Adaugă nivel
+                {t.editor.addLevel}
               </button>
               {index > 0 && (
-                <button className="secondary" type="button" aria-label={`Mută criteriul ${n} mai sus`} onClick={() => move(index, -1)}>
-                  Mută mai sus
+                <button className="secondary" type="button" aria-label={t.editor.moveUpLabel(n)} onClick={() => move(index, -1)}>
+                  {t.editor.moveUp}
                 </button>
               )}
               {index < draft.criteria.length - 1 && (
-                <button className="secondary" type="button" aria-label={`Mută criteriul ${n} mai jos`} onClick={() => move(index, 1)}>
-                  Mută mai jos
+                <button className="secondary" type="button" aria-label={t.editor.moveDownLabel(n)} onClick={() => move(index, 1)}>
+                  {t.editor.moveDown}
                 </button>
               )}
               <button
                 className="secondary"
                 type="button"
-                aria-label={`Șterge criteriul ${n}`}
+                aria-label={t.editor.deleteCriterionLabel(n)}
                 onClick={() => setDraft({ ...draft, criteria: draft.criteria.filter((_, i) => i !== index) })}
               >
-                Șterge criteriul
+                {t.editor.deleteCriterion}
               </button>
             </div>
           </fieldset>
@@ -207,7 +206,7 @@ function Editor({ id, initial }: { id?: string; initial: Draft }) {
       })}
 
       {draft.criteria.length === 0 && (
-        <p className="muted">Grila nu are încă niciun criteriu. Poți salva schița și să revii mai târziu.</p>
+        <p className="muted">{t.editor.empty}</p>
       )}
       {error && <ErrorText message={error} />}
       {notice && <p role="status">{notice}</p>}
@@ -218,10 +217,10 @@ function Editor({ id, initial }: { id?: string; initial: Draft }) {
           disabled={draft.criteria.length >= MAX_CRITERIA}
           onClick={() => setDraft({ ...draft, criteria: [...draft.criteria, newCriterion()] })}
         >
-          Adaugă criteriu
+          {t.editor.addCriterion}
         </button>
         <button className="primary inline" type="submit" disabled={saving}>
-          Salvează schița
+          {t.editor.save}
         </button>
       </div>
     </form>

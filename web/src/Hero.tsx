@@ -1,24 +1,24 @@
 import { ReactNode } from 'react';
 import { Brand } from './Brand';
+import { useT } from './i18n';
 
 /** The two-column frame of the login and sign-up pages (DS-pr-login, DS-pr-register). */
 export function HeroFrame({ children }: { children: ReactNode }) {
+  const t = useT();
   return (
     <main className="login">
       <section className="hero">
         <Brand />
         <h1>
-          Evaluare între colegi,
+          {t.hero.title}
           <br />
-          <span className="gradient-text">anonimă în ambele sensuri.</span>
+          <span className="gradient-text">{t.hero.titleAccent}</span>
         </h1>
-        <p className="lead">
-          Profesorul definește grila, aplicația împarte proiectele, iar fiecare notă vine cu feedback pe criterii.
-        </p>
+        <p className="lead">{t.hero.lead}</p>
         <ul className="points">
-          <li>Nu vezi al cui e proiectul, iar autorul nu vede cine l-a evaluat.</li>
-          <li>Numele autorului dispare automat din fișierele încărcate.</li>
-          <li>Termenele de predare și de evaluare sunt verificate de server.</li>
+          {t.hero.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
         </ul>
       </section>
       {children}
