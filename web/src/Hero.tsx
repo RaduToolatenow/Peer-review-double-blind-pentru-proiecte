@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Brand } from './Brand';
-import { useT } from './i18n';
+import { LangSwitch, useT } from './i18n';
 
 /** The two-column frame of the login and sign-up pages (DS-pr-login, DS-pr-register). */
 export function HeroFrame({ children }: { children: ReactNode }) {
@@ -8,7 +8,13 @@ export function HeroFrame({ children }: { children: ReactNode }) {
   return (
     <main className="login">
       <section className="hero">
-        <Brand />
+        {/* D-037: on a phone the switch sits next to the brand, at the top of the page; on a wide screen it stays at the top of the card. */}
+        <div className="hero-top">
+          <Brand />
+          <span className="hero-lang">
+            <LangSwitch />
+          </span>
+        </div>
         <h1>
           {t.hero.title}
           <br />

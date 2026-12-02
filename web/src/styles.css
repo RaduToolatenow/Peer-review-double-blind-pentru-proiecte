@@ -167,6 +167,28 @@ a {
   margin-bottom: var(--space-2);
 }
 
+/* Login and sign-up: on a phone the switch moves next to the brand, above the hero,
+   so it is seen without scrolling; on a wide screen it stays at the top of the card. */
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+@media (max-width: 55.99rem) {
+  .login .card-top {
+    display: none;
+  }
+}
+
+@media (min-width: 56rem) {
+  .hero-lang {
+    display: none;
+  }
+}
+
 /* Cards */
 
 .card,
@@ -335,6 +357,7 @@ table.data td {
   text-align: left;
   vertical-align: top;
 }
+
 
 table.data tbody tr + tr td {
   border-top: 1px solid var(--color-border);

@@ -14,12 +14,19 @@
       .lang button[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary); font-weight: var(--font-weight-bold); }
       .header-end { display: inline-flex; align-items: center; gap: var(--space-2); }
       .card-top { display: flex; justify-content: flex-end; margin-bottom: var(--space-2); }
+      /* On a phone the switch moves next to the brand, above the hero (asked by the user, 2026-12-02). */
+      .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+      @media (max-width: 55.99rem) { .login .card-top { display: none; } }
+      @media (min-width: 56rem) { .hero-lang { display: none; } }
     </style>
   </head>
   <body>
     <main class="login">
       <section class="hero">
-        <span class="brand"><img src="../../../web/public/logo.svg" alt="" /><span><strong>Peer review</strong><small>evaluare între colegi</small></span></span>
+        <div class="hero-top">
+          <span class="brand"><img src="../../../web/public/logo.svg" alt="" /><span><strong>Peer review</strong><small>evaluare între colegi</small></span></span>
+          <span class="hero-lang"><span class="lang" role="group" aria-label="Limba / Language"><button type="button" aria-pressed="true" lang="ro" title="Română">RO</button><button type="button" aria-pressed="false" lang="en" title="English">EN</button></span></span>
+        </div>
         <h1>Evaluare între colegi,<br /><span class="gradient-text">anonimă în ambele sensuri.</span></h1>
         <p class="lead">Profesorul definește grila, aplicația împarte proiectele, iar fiecare notă vine cu feedback pe criterii.</p>
         <ul class="points">
