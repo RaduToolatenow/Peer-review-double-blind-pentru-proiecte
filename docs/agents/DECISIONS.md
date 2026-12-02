@@ -36,6 +36,7 @@
 - D-027 · Disputes per criterion, decided by the professor
 - D-028 · Reviewer grade from accuracy and the professor's feedback rating
 - D-029 · CSV export of an assignment's results
+- D-039 · The professor excludes a review; disagreement shows where to calibrate
 
 ### [Jobs and notifications](decisions/jobs-and-notifications.md)
 - D-021 · pg-boss loaded on demand, one job every minute
@@ -55,4 +56,6 @@
 - D-022 · Reviewer allocation, withdrawals and late arrivals
 - D-023 · A review is sent once, complete and final
 - D-032 · Submissions: a link, a cleaned PDF, DOCX, PPTX, ODT, ODP or ZIP file, or both
+- D-038 · Names written in a submitted file are looked for, and the team is warned
+- D-040 · Reviews on their own page
 
