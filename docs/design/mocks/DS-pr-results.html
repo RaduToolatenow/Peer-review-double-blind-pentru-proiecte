@@ -14,6 +14,7 @@
         <a class="brand" href="#"><img src="../../../web/public/logo.svg" alt="" /><span><strong>Peer review</strong><small>evaluare între colegi</small></span></a>
         <nav class="nav" aria-label="Meniu">
           <a href="#">Temele mele</a>
+          <a href="#">De evaluat</a>
           <a href="#" aria-current="page">Rezultate</a>
           <a href="#">Notificări</a>
         </nav>
@@ -42,10 +43,12 @@
                 <tr><td>Evaluatorul 1</td><td>0,85</td></tr>
                 <tr><td>Evaluatorul 2</td><td>1,00</td></tr>
                 <tr><td>Evaluatorul 3</td><td>0,40</td></tr>
+                <!-- D-039: an excluded review stays listed by number, with the professor's reason, and counts nowhere. -->
+                <tr><td>Evaluatorul 4</td><td><span class="badge warning">Exclusă de profesor</span><br /><span class="muted">Feedback copiat la toate criteriile, fără legătură cu proiectul.</span></td></tr>
               </tbody>
             </table>
           </div>
-          <p class="muted">Nota = 1 + 9 × (2 × 60% + 1 × 82%) ÷ 3 = 7,07</p>
+          <p class="muted">Nota = 1 + 9 × (2 × 60% + 1 × 82%) ÷ 3 = 7,07. O evaluare exclusă de profesor nu intră în notă.</p>
         </section>
 
         <ol class="list">
@@ -131,12 +134,28 @@
                 <tr><td>Evaluatorul 2</td><td>1,00</td><td class="muted">calibrarea ta</td></tr>
                 <tr>
                   <td>Evaluatorul 3</td><td>0,40</td>
-                  <td><select aria-label="Calitatea feedback-ului, Evaluatorul 3"><option selected>neevaluată</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td>
+                  <td><select aria-label="Calitatea feedback-ului, Evaluatorul 3"><option selected>neevaluată</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                    <!-- D-039: on every sent peer review that is not excluded; never on the professor's calibration. -->
+                    <button class="secondary" type="button">Exclude evaluarea</button></td>
                 </tr>
+                <tr><td>Evaluatorul 4</td><td>—</td><td><span class="badge warning">Exclusă</span> <span class="muted">pe 9 dec., 10:20</span></td></tr>
               </tbody>
             </table>
           </div>
           <p role="status">Nota pentru feedback-ul Evaluatorului 1 a fost salvată.</p>
+          <!-- D-039: the form opens under the table after "Exclude evaluarea". -->
+          <form class="section">
+            <h3>Exclude evaluarea Evaluatorului 3 din notă</h3>
+            <div class="field">
+              <label for="reason">Motivul (cel puțin 20 de caractere; echipa îl vede)</label>
+              <textarea id="reason">Nivelurile nu se potrivesc cu feedback-ul scris.</textarea>
+            </div>
+            <p class="muted">Evaluarea nu mai intră în notă și în fiabilitate, iar în nota de evaluator a studentului primește 1. Echipa vede doar numărul evaluatorului. Excluderea nu se poate anula.</p>
+            <div class="actions">
+              <button class="primary inline" type="button">Exclude evaluarea</button>
+              <button class="secondary" type="button">Renunță</button>
+            </div>
+          </form>
           <p class="muted">Poți nota calitatea feedback-ului de la 1 (slab) la 5 (foarte util) până pe 15 dec., 23:59, și o poți schimba până atunci. Intră în nota de evaluator a studentului cu 30%; nu e obligatoriu. Studenții văd nota dată evaluărilor lor, nu și pe cea dată altora.</p>
         </section>
         <p class="muted">Criteriile, nivelurile și contestațiile urmează ca mai sus.</p>
