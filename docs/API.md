@@ -198,6 +198,16 @@ Rezultatele (`GET /api/my/results/:id` și ruta profesorului) au și `disputeDea
 
 Rezultatele echipei văzute de profesor au și `canRate`, iar fiecare evaluator din `reviewers` are `rating` (sau `null`) și `rateable` (`false` pentru calibrarea profesorului). Studentul își vede nota de evaluator în `GET /api/my/assignments`; profesorul vede notele doar după numărul evaluatorului, în `GET /api/assignments/:id/grades`.
 
+## Evaluări excluse și evaluatori care nu se înțeleg (D-039)
+
+| Rută | Cine | Ce face | Coduri |
+|---|---|---|---|
+| `POST /api/assignments/:id/teams/:teamId/reviews/:number/exclusion` | `PROFESSOR`, `ADMIN`, autorul temei | `{ reason }`, cel puțin 20 de caractere fără spațiile de la capete: exclude din notă evaluarea trimisă cu acel număr pe pagina de rezultate a echipei; o singură dată, niciodată calibrarea profesorului. Răspunde cu rezultatele echipei | 200, 400 motiv scurt, 403 student, 404 (inclusiv tema altui profesor), 409 exclusă deja sau calibrarea profesorului |
+
+În rezultate (`GET /api/my/results/:id` și ruta profesorului) fiecare evaluator din `reviewers` are `excluded: { reason, at }` sau `null`; o evaluare exclusă are `weight` 0 și nu spune cine a scris-o. O evaluare exclusă nu intră nici în notă, nici în fiabilitate și nu e referință pentru alții (D-025). În nota de evaluator (D-028) rândul ei are `grade` 1, `counted: true` și `excluded: true`; celelalte rânduri nu au câmpul `excluded`.
+
+După alocare, `GET /api/assignments/:id/grades` are și `disagreements`: `teamId`-urile echipelor la care, la cel puțin un criteriu, două evaluări trimise și neexcluse ale colegilor sunt la cel puțin jumătate de scală distanță (calibrarea nu contează). Pagina le arată primele, marcate; ordinea din `submissions` și din `note.csv` nu se schimbă.
+
 ## Notificări (D-024)
 
 | Rută | Cine | Ce face | Coduri |

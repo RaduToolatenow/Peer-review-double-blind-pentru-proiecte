@@ -31,6 +31,7 @@ erDiagram
     users ||--o{ disputes : "depune sau decide"
     reviews ||--o| review_ratings : "notată prin"
     users ||--o{ review_ratings : "notează"
+    users ||--o{ reviews : "exclude"
     assignments ||--o{ assignment_withdrawals : "are"
     users ||--o{ assignment_withdrawals : "se retrage prin"
 
@@ -111,6 +112,9 @@ erDiagram
         uuid reviewer_id FK
         bool is_calibration
         enum status
+        timestamptz excluded_at
+        uuid excluded_by_id FK
+        text exclusion_reason
     }
     review_scores {
         uuid review_id PK
@@ -196,6 +200,8 @@ Tabela `login_failures` ține autentificările eșuate din ultimele 15 minute, p
 | O notificare per student, temă și eveniment, sau per student și contestație (D-024, D-027) | indexuri unice parțiale pe `notifications` |
 | Calitatea feedback-ului se notează de la 1 la 5 (D-028) | `CHECK review_ratings_rating_range` |
 | Se notează doar o evaluare trimisă care nu e de calibrare, doar de profesorul temei (D-028) | trigger `review_ratings_guard` |
+| O excludere are data, profesorul și un motiv de cel puțin 20 de caractere fără spațiile de la capete, toate sau niciuna (D-039) | `CHECK reviews_exclusion_reason_length` |
+| Se exclude doar o evaluare trimisă care nu e de calibrare, doar de profesorul temei, o singură dată, și apoi nu se mai schimbă sau șterge (D-039); `reviews_guard_update` lasă pe o evaluare trimisă doar aceste trei coloane să se schimbe | trigger `reviews_guard_exclusion` |
 | Data API din Supabase nu citește nimic din `public` (D-036) | RLS activ pe fiecare tabel, fără politici; aplicația se conectează ca proprietarul tabelelor |
 | Funcțiile noastre caută tabelele doar în `public` (D-036) | `SET search_path = public` pe fiecare funcție |
 | O căutare după o cheie străină citește doar rândurile potrivite | un index care începe cu coloanele fiecărei chei străine (`@@index` în schema Prisma); `review_scores (criterion_id, level_id)` și `disputes (criterion_id, new_level_id)` acoperă câte două chei |
