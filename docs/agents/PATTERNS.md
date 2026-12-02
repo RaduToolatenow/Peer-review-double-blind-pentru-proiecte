@@ -92,7 +92,7 @@
 - **Status:** candidate
 - **Use when:** A screen shows a text, or the server sends a message to the user (D-037).
 - **How:** In `web/`, add the key to `web/src/i18n/ro.ts` and `en.ts` and show it with `const t = useT()`. In `api/`, add the key to `api/src/i18n/messages.ts` with `ro` and `en`, and throw or return `msg('<key>', params)`; the global filter writes the text in the request's language. A text with a number or a date is a function of its parameters.
-- **Example:** to be filled by the build.
+- **Example:** web: web/src/pages/ClassesPage.tsx (`const t = useT()`, `t.classes.teams(n)`), keys in web/src/i18n/ro.ts and en.ts.
 - **Why:** TypeScript refuses a key missing in one language, so no screen shows a text left untranslated.
 - **Source:** user · confidence medium
 - **Confirmed:** 2026-12-02
