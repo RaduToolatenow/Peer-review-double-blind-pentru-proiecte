@@ -22,6 +22,7 @@
 - Q-011 · Should members of a team the rubric does not apply to see the assignment in their list? · _answered_
 - Q-012 · What password security check should be added, after colleagues' feedback? · _answered_
 - Q-013 · What protection against refresh spam should be added, after colleagues' feedback? · _answered_
+- Q-014 · How do we stop Prisma from replacing the composite foreign key on disputes? · _investigating_
 
 ---
 
@@ -119,3 +120,12 @@
 - **Answer:** Holding F5 on any page. A limit in the app, per account or per IP without a session, counters in server memory, 120 requests a minute, then 429.
 - **Recorded as:** D-031
 
+## Q-014 · How do we stop Prisma from replacing the composite foreign key on disputes?
+- **Status:** investigating
+- **Raised:** 2026-12-02, while building the foreign key indexes (PATTERN-011); the user asked to record the risk.
+- **Today:** the D-027 migration (`20261125180000_disputes`) adds `disputes_new_level_id_criterion_id_fkey` on `(new_level_id, criterion_id)` → `criterion_levels (id, criterion_id)`, `ON DELETE RESTRICT`, so an upheld dispute's new level belongs to the disputed criterion (PATTERN-002). `api/prisma/schema.prisma` declares the relation on `newLevelId` → `id` only. So `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma` proposes dropping the composite key and adding `disputes_new_level_id_fkey` on `new_level_id` alone, `ON DELETE SET NULL`.
+- **Risk:** a migration generated with `prisma migrate dev` and applied without reading it would drop the rule in the database; the service relies on that key to answer 400 (`isForeignKeyViolation` in `api/src/grades/disputes.service.ts`).
+- **Known guard:** `api/test/disputes-api.spec.ts` ("checks the decision, decides once, ...") upholds with a level of another criterion and expects 400, so CI would fail if the key were dropped.
+- **Blocks:** nothing now; any future migration generated with `prisma migrate dev` must be read for this drop until it is answered.
+- **Who answers:** the user
+- **Proposed answer:** declare the relation as composite in the schema, `newLevel CriterionLevel? @relation(fields: [newLevelId, criterionId], references: [id, criterionId], onDelete: Restrict)`, as `review_scores` already does for its level, so the schema matches the database and Prisma stops proposing the drop; check with `prisma migrate diff` that the diff is empty. Not tried yet: Prisma may refuse a relation that mixes the optional `newLevelId` with the required `criterionId`.
