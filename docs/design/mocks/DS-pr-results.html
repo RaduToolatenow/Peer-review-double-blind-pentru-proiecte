@@ -26,6 +26,11 @@
         <h1>Proiect P0 — încălzire</h1>
         <p class="muted">Echipa 2 · Evaluare încheiată pe 8 dec., 23:59</p>
         <p class="lead">Nota <strong>7,07</strong> din 10</p>
+        <!-- D-041: after the dispute deadline, when the professor's weight is above 0; only the student sees it. -->
+        <div class="notice" role="status">
+          <p><strong>Nota ta finală: 7,02</strong></p>
+          <p class="muted">= 90% × 7,07 (nota proiectului) + 10% × 6,61 (nota ta de evaluator, din De evaluat). Procentul îl alege profesorul.</p>
+        </div>
         <!-- D-027: between the review deadline and the dispute deadline. -->
         <p class="muted">Poți contesta nivelul dat de un evaluator la un criteriu, o singură dată, cu un argument, până pe 15 dec., 23:59. Profesorul hotărăște, iar nota se recalculează dacă admite.</p>
 
@@ -62,6 +67,8 @@
                   <tr><td>Evaluatorul 1</td><td>Nota 3 · Cod curat, ușor de extins</td><td>Testele acoperă cazurile importante; numele funcțiilor spun ce fac.</td><td><button class="secondary" type="button">Contestă</button></td></tr>
                   <tr><td>Evaluatorul 2</td><td>Nota 2 · Structură clară, câteva duplicări</td><td>Componentele sunt bine separate, dar validarea formularului se repetă în trei locuri, iar două dintre ele au deja comportamente diferite pentru același câmp.</td><td><span class="badge warning">În așteptare</span></td></tr>
                   <tr><td>Evaluatorul 3</td><td>Nota 1 · Cod greu de urmărit, fără structură</td><td>Fișierele sunt foarte lungi și greu de urmărit.</td><td><button class="secondary" type="button">Contestă</button></td></tr>
+                  <!-- D-039: an excluded review's rows are marked and cannot be disputed. -->
+                  <tr><td>Evaluatorul 4</td><td class="muted">Nota 1 · Cod greu de urmărit, fără structură</td><td class="muted">Feedback copiat la toate criteriile.</td><td><span class="badge warning">Exclusă</span></td></tr>
                 </tbody>
               </table>
             </div>
