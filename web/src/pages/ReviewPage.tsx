@@ -18,8 +18,8 @@ export function ReviewPage() {
   return (
     <>
       <p>
-        <Link className="button-link secondary" to="/">
-          {t.common.backToMyAssignments}
+        <Link className="button-link secondary" to="/de-evaluat">
+          {t.common.backToReview}
         </Link>
       </p>
       <Loaded state={state}>

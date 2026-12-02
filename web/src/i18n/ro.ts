@@ -61,6 +61,7 @@ export const ro = {
     appliesTo: 'Se aplică',
     noTeamsYet: 'Clasa nu are încă echipe.',
     backToMyAssignments: '← Temele mele',
+    backToReview: '← De evaluat',
     backToDrafts: '← Schițe de grile',
     backToClasses: '← Clase profesor',
   },

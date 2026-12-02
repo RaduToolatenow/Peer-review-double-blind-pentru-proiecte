@@ -57,6 +57,7 @@ export const en: Messages = {
     appliesTo: 'Applies to',
     noTeamsYet: 'The class has no teams yet.',
     backToMyAssignments: '← My assignments',
+    backToReview: '← To review',
     backToDrafts: '← Rubric drafts',
     backToClasses: '← Classes',
   },
