@@ -37,6 +37,7 @@
 - D-028 · Reviewer grade from accuracy and the professor's feedback rating
 - D-029 · CSV export of an assignment's results
 - D-039 · The professor excludes a review; disagreement shows where to calibrate
+- D-041 · The final grade counts the reviewer grade with a weight the professor chooses
 
 ### [Jobs and notifications](decisions/jobs-and-notifications.md)
 - D-021 · pg-boss loaded on demand, one job every minute
