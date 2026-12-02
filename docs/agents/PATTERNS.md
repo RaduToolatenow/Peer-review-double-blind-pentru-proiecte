@@ -16,6 +16,7 @@
 - PATTERN-008 · A migration that creates a table or function also closes it to the Data API · approved
 - PATTERN-009 · Every text through the dictionaries, never written in place · approved
 - PATTERN-010 · A table that must fit a phone stacks its rows · candidate
+- PATTERN-011 · Every foreign key gets an index that starts with its columns · candidate
 
 ---
 
@@ -105,3 +106,12 @@
 - **Example:** web/src/pages/ProfessorsPage.tsx, web/src/pages/AdminsPage.tsx
 - **Why:** A sideways-scrolling table hides columns on a phone, and breaking long words in a narrow column makes them unreadable.
 - **Source:** code · confidence medium
+
+## PATTERN-011 · Every foreign key gets an index that starts with its columns
+- **Status:** candidate
+- **Use when:** A migration adds a foreign key in `public`.
+- **How:** Declare `@@index([<the key's fields>])` in `api/prisma/schema.prisma` and put Prisma's `CREATE INDEX` in the same migration (`npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` prints it). An existing index whose first columns are the key's columns already covers it.
+- **Example:** api/prisma/migrations/20261202180000_foreign_key_indexes/migration.sql
+- **Why:** PostgreSQL does not index the referencing side of a foreign key, so a lookup by it, or a delete of the row it points to, reads the whole table. The catalog test in `api/test/schema.spec.ts` fails otherwise.
+- **Source:** user · confidence medium
+- **Confirmed:** 2026-12-02
