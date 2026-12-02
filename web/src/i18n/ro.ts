@@ -386,11 +386,12 @@ export const ro = {
     grade: 'Nota',
     unsent: 'netrimisă',
     noComparison: 'fără comparație',
+    excludedRow: 'exclusă de profesor',
     notCounted: 'nu se socotește',
     points: [
       'Acuratețea = 1 − abaterea medie a nivelurilor tale față de calibrarea profesorului sau, unde nu există, față de mediana celorlalți evaluatori. La un criteriu cu o contestație admisă, se compară cu nivelul hotărât de profesor.',
       'Profesorul poate nota calitatea feedback-ului, de la 1 la 5. Nota unei evaluări = 1 + 9 × (70% acuratețe + 30% calitate); fără notă de la profesor, 1 + 9 × acuratețea.',
-      'O evaluare netrimisă la termen are nota 1. Nota ta de evaluator e media notelor evaluărilor.',
+      'O evaluare netrimisă la termen sau exclusă de profesor are nota 1. Nota ta de evaluator e media notelor evaluărilor.',
     ],
     confirmWithdraw: (title: string) => `Te retragi din evaluarea temei „${title}”? Nu poți reveni.`,
     withdrawal: 'Retragerea din evaluare',

@@ -377,11 +377,12 @@ export const en: Messages = {
     grade: 'Grade',
     unsent: 'not sent',
     noComparison: 'no comparison',
+    excludedRow: 'excluded by the professor',
     notCounted: 'not counted',
     points: [
       "Accuracy = 1 − the mean deviation of your levels from the professor's calibration or, where there is none, from the median of the other reviewers. On a criterion with an upheld dispute, the comparison is with the level the professor decided.",
       'The professor can rate the quality of your feedback from 1 to 5. A review\'s grade = 1 + 9 × (70% accuracy + 30% quality); without a rating from the professor, 1 + 9 × accuracy.',
-      'A review not sent by the deadline has grade 1. Your reviewer grade is the mean of your reviews\' grades.',
+      'A review not sent by the deadline or excluded by the professor has grade 1. Your reviewer grade is the mean of your reviews\' grades.',
     ],
     confirmWithdraw: (title) => `Withdraw from reviewing “${title}”? You cannot come back.`,
     withdrawal: 'Withdrawing from reviewing',

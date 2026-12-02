@@ -134,8 +134,8 @@ function ReviewerGradeView({ grade: g }: { grade: ReviewerGrade }) {
             {g.reviews.map((r) => (
               <tr key={r.number}>
                 <td>{t.common.projectN(r.number)}</td>
-                <td>{!r.sent ? t.myAssignments.unsent : r.accuracy === null ? t.myAssignments.noComparison : percent(r.accuracy)}</td>
-                <td>{!r.sent ? '—' : r.rating === null ? t.common.notRated : t.common.outOf5(r.rating)}</td>
+                <td>{r.excluded ? t.myAssignments.excludedRow : !r.sent ? t.myAssignments.unsent : r.accuracy === null ? t.myAssignments.noComparison : percent(r.accuracy)}</td>
+                <td>{!r.sent || r.excluded ? '—' : r.rating === null ? t.common.notRated : t.common.outOf5(r.rating)}</td>
                 <td>{r.grade === null ? t.myAssignments.notCounted : decimal(r.grade)}</td>
               </tr>
             ))}

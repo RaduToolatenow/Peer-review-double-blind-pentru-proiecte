@@ -143,7 +143,7 @@ export interface MyReviewAssignment extends Deadlines {
 export interface ReviewerGrade {
   grade: number | null;
   provisional: boolean;
-  reviews: { number: number; sent: boolean; accuracy: number | null; rating: number | null; grade: number | null; counted: boolean }[];
+  reviews: { number: number; sent: boolean; accuracy: number | null; rating: number | null; grade: number | null; counted: boolean; excluded?: true }[];
 }
 
 export type ReviewStatus = 'ALLOCATED' | 'SUBMITTED';
