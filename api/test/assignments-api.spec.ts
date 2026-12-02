@@ -99,6 +99,26 @@ describe('assignments API, the active rubrics (D-013, D-014)', () => {
     expect(order.body.message).toBe('Termenele sunt în ordinea: predare, evaluare, contestații.');
   });
 
+  it('sets the reviewer weight between 0 and 50 at any time, 0 by default (D-041)', async () => {
+    const { agent, user } = await signedIn(ctx, 'prof@test.example', Role.PROFESSOR);
+    const rubric = await createRubric(ctx.prisma, user.id);
+    const klass = await createClass(ctx.prisma, user.id);
+    // Every deadline already passed: the weight can still change.
+    const closed = await createAssignment(ctx.prisma, user.id, rubric.id, klass.id, new Date(Date.now() - 2000));
+    await ctx.prisma.assignment.update({ where: { id: closed.id }, data: { disputeDeadline: new Date(Date.now() - 1000) } });
+
+    expect((await agent.get(`/api/assignments/${closed.id}`).expect(200)).body.reviewerWeight).toBe(0);
+    const res = await agent.patch(`/api/assignments/${closed.id}`).send({ reviewerWeight: 10 }).expect(200);
+    expect(res.body.reviewerWeight).toBe(10);
+    await agent.patch(`/api/assignments/${closed.id}`).send({ reviewerWeight: 50 }).expect(200);
+
+    for (const bad of [51, -1, 2.5, '10']) {
+      const refused = await agent.patch(`/api/assignments/${closed.id}`).send({ reviewerWeight: bad }).expect(400);
+      expect(refused.body.message).toEqual(['Procentul notei de evaluator e un număr întreg între 0 și 50.']);
+    }
+    expect((await agent.get(`/api/assignments/${closed.id}`).expect(200)).body.reviewerWeight).toBe(50);
+  });
+
   it("hides another professor's assignments", async () => {
     const { agent } = await signedIn(ctx, 'prof@test.example', Role.PROFESSOR);
     const { user: other } = await signedIn(ctx, 'alt@test.example', Role.PROFESSOR);

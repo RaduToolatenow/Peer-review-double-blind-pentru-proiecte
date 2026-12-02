@@ -2,6 +2,7 @@ import {
   aggregate,
   disagreement,
   explain,
+  finalGrade,
   GradeCriterion,
   OwnReview,
   reliabilities,
@@ -303,5 +304,22 @@ describe('disagreement (D-039)', () => {
   it('does not count an excluded review', () => {
     const far: SentReview = { ...review('s', 'b', { x: 1, y: 0 }), excluded: true };
     expect(disagreement(two, [review('s', 'a', { x: 5, y: 10 }), far])).toBe(false);
+  });
+});
+
+describe('finalGrade (D-041)', () => {
+  it('is the project grade at weight 0', () => {
+    expect(finalGrade(8, 6, 0)).toBe(8);
+  });
+
+  it('weighs the reviewer grade by the percentage, rounded to 2 decimals', () => {
+    expect(finalGrade(8, 6, 10)).toBe(7.8);
+    expect(finalGrade(7.07, 6.61, 10)).toBe(7.02);
+    expect(finalGrade(9, 4, 50)).toBe(6.5);
+  });
+
+  it('is the project grade without a reviewer grade, and nothing without a project grade', () => {
+    expect(finalGrade(8, null, 10)).toBe(8);
+    expect(finalGrade(null, 6, 10)).toBeNull();
   });
 });

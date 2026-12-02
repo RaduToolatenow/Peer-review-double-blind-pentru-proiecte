@@ -183,4 +183,47 @@ describe('excluded reviews and disagreement (D-039)', () => {
     const after = (await s.professor.get(url).expect(200)).body;
     expect(after.disagreements).toEqual([s.klass.teams[2].id]);
   });
+
+  it('refuses a new dispute and a feedback rating on an excluded review; an open dispute can still be decided', async () => {
+    const s = await setup();
+    const number = await numberOf(s, 1, s.students[0].id);
+    await closeReviews(s);
+    const disputeUrl = `/api/my/results/${s.assignment.id}/disputes`;
+    const ARGUMENT = 'Nivelul nu corespunde, proiectul are README complet.';
+    await s.students[1].agent.post(disputeUrl).send({ reviewer: number, criterion: 1, argument: ARGUMENT }).expect(200);
+
+    await s.professor.post(exclusionUrl(s, 1, number)).send({ reason: REASON }).expect(200);
+
+    const dispute = await s.students[1].agent.post(disputeUrl).send({ reviewer: number, criterion: 2, argument: ARGUMENT }).expect(409);
+    expect(dispute.body.message).toBe('Evaluarea a fost exclusă de profesor și nu se mai poate contesta.');
+    const rating = await s.professor
+      .put(`/api/assignments/${s.assignment.id}/teams/${s.klass.teams[1].id}/reviews/${number}/rating`)
+      .send({ rating: 4 })
+      .expect(409);
+    expect(rating.body.message).toBe('Evaluarea a fost exclusă de profesor și nu i se mai notează feedback-ul.');
+
+    const [open] = (await s.professor.get(`/api/assignments/${s.assignment.id}/disputes`).expect(200)).body;
+    await s.professor
+      .post(`/api/assignments/${s.assignment.id}/disputes/${open.id}/decision`)
+      .send({ upheld: false, decision: 'Evaluarea e oricum exclusă din notă, deci nu schimbă nimic.' })
+      .expect(200);
+  });
+
+  it('counts excluded reviews separately on the assignment page and in note.csv', async () => {
+    const s = await setup();
+    const number = await numberOf(s, 1, s.students[0].id);
+    await s.professor.post(exclusionUrl(s, 1, number)).send({ reason: REASON }).expect(200);
+
+    const detail = (await s.professor.get(`/api/assignments/${s.assignment.id}`).expect(200)).body;
+    const team = detail.teams.find((t: { id: string }) => t.id === s.klass.teams[1].id);
+    expect(team).toMatchObject({ reviewsReceived: 2, reviewsExcluded: 1 });
+    expect(detail.teams.find((t: { id: string }) => t.id === s.klass.teams[2].id)).toMatchObject({ reviewsExcluded: 0 });
+
+    const csv = (await s.professor.get(`/api/assignments/${s.assignment.id}/export/note.csv`).expect(200)).text;
+    const [header, ...rows] = csv.replace(/^\uFEFF/, '').trim().split('\r\n');
+    const columns = header.split(';');
+    expect(columns.slice(0, 3)).toEqual(['Echipa', 'Evaluări primite', 'Excluse']);
+    const row = rows.map((r) => r.split(';')).find((r) => r[0] === s.klass.teams[1].name)!;
+    expect(row.slice(1, 3)).toEqual(['2', '1']);
+  });
 });

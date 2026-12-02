@@ -211,6 +211,32 @@ describe('reviewer grades (D-028)', () => {
     expect(body).not.toContain(s.prof.id);
   });
 
+  it("shows a student their final grade with the professor's reviewer weight, after the dispute deadline (D-041)", async () => {
+    const s = await setup();
+    const result = (agent: Agent) => agent.get(`/api/my/results/${s.assignment.id}`).expect(200).then((r) => r.body);
+    await s.professor.patch(`/api/assignments/${s.assignment.id}`).send({ reviewerWeight: 10 }).expect(200);
+    await close(s, false);
+    expect((await result(s.students[1].agent)).finalGrade).toBeNull();
+
+    await close(s);
+    const one = await result(s.students[1].agent);
+    // Student 1's reviewer grade: (10 + 1) / 2 (see setup).
+    expect(one.finalGrade).toEqual({
+      weight: 10,
+      projectGrade: one.grade,
+      reviewerGrade: 5.5,
+      grade: Math.round((0.9 * one.grade + 0.1 * 5.5) * 100) / 100,
+    });
+
+    await s.professor.patch(`/api/assignments/${s.assignment.id}`).send({ reviewerWeight: 0 }).expect(200);
+    expect((await result(s.students[1].agent)).finalGrade).toBeNull();
+
+    // The professor's view of a team's results never carries a final grade (D-014).
+    await s.professor.patch(`/api/assignments/${s.assignment.id}`).send({ reviewerWeight: 10 }).expect(200);
+    const view = (await s.professor.get(`/api/assignments/${s.assignment.id}/teams/${s.klass.teams[1].id}/results`).expect(200)).body;
+    expect(view.finalGrade).toBeUndefined();
+  });
+
   it('marks the reviewer grade provisional while a dispute is open', async () => {
     const s = await setup();
     await close(s, false);

@@ -11,7 +11,7 @@ const ARGUMENT = 'Testele există în folderul tests, evaluatorul nu le-a văzut
 const DECISION = 'Am verificat: testele există și acoperă formularul.';
 const BOM = '﻿';
 const TEAMS_HEADER =
-  'Echipa;Evaluări primite;Calibrată;Nota (1–10);Contestații deschise;Contestații admise;Contestații respinse;Stare';
+  'Echipa;Evaluări primite;Excluse;Calibrată;Nota (1–10);Contestații deschise;Contestații admise;Contestații respinse;Stare';
 const REVIEWERS_HEADER = 'Evaluator (nr.);Fiabilitate;Semnalat;Măsurată;Evaluări trimise;Nota de evaluator (1–10);Stare';
 
 interface GradesBody {
@@ -162,6 +162,7 @@ describe('CSV export of an assignment (D-029)', () => {
       [
         x.teamName,
         x.reviewsCounted,
+        0,
         yes(x.calibrated),
         decimal(x.grade),
         x.disputes.open,
@@ -171,7 +172,7 @@ describe('CSV export of an assignment (D-029)', () => {
       ].join(';'),
     );
     expect(res.text).toBe(`${BOM}${[TEAMS_HEADER, ...rows].join('\r\n')}\r\n`);
-    expect(res.text).toContain('Echipa 1;2;da;');
+    expect(res.text).toContain('Echipa 1;2;0;da;');
   });
 
   it('exports one row per reviewer number, as the grades show them, without ids or emails', async () => {
