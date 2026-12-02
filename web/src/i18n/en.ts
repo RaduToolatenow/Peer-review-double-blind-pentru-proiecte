@@ -96,7 +96,7 @@ export const en: Messages = {
   register: {
     title: 'Create an account',
     introWithLink: "With the assignment link you become one of its reviewers once you've confirmed your email.",
-    intro: 'With your university email. Your professor gives you the assignment link or your team’s join code.',
+    intro: 'With your university email. Your professor gives you the assignment link or your team\'s join code.',
     noName: "We don't ask for your name: nobody sees who reviews.",
     submit: 'Create the account',
     haveAccount: 'Already have an account?',
@@ -379,8 +379,8 @@ export const en: Messages = {
     notCounted: 'not counted',
     points: [
       "Accuracy = 1 − the mean deviation of your levels from the professor's calibration or, where there is none, from the median of the other reviewers. On a criterion with an upheld dispute, the comparison is with the level the professor decided.",
-      'The professor can rate the quality of your feedback from 1 to 5. A review’s grade = 1 + 9 × (70% accuracy + 30% quality); without a rating from the professor, 1 + 9 × accuracy.',
-      'A review not sent by the deadline has grade 1. Your reviewer grade is the mean of your reviews’ grades.',
+      'The professor can rate the quality of your feedback from 1 to 5. A review\'s grade = 1 + 9 × (70% accuracy + 30% quality); without a rating from the professor, 1 + 9 × accuracy.',
+      'A review not sent by the deadline has grade 1. Your reviewer grade is the mean of your reviews\' grades.',
     ],
     confirmWithdraw: (title) => `Withdraw from reviewing “${title}”? You cannot come back.`,
     withdrawal: 'Withdrawing from reviewing',
