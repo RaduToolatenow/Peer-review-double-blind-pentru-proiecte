@@ -12,7 +12,7 @@
 - [x] README și listă de task-uri
 - [x] Discuția cu cadrul didactic și `INTERVIEW.md` început (2 dec.; cum ar folosi rezultatele rămâne de consemnat, Q-003)
 - [x] Deploy pe un URL public cu HTTPS (D-009)
-- [ ] Repo public și push (push-ul e făcut; repo-ul e încă privat)
+- [x] Repo public și push
 - [ ] Clarificat cu profesorul materialul pilotului (Q-002)
 
 ## S2: build
@@ -61,5 +61,5 @@
   - [x] Protecție anti-spam la refresh repetat: 120 de cereri pe minut per cont sau IP, apoi 429 (D-031, Q-013)
   - [x] Limita de emailuri pe 15 minute în loc de o oră (D-033)
 - [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (40 de decizii; `AI_LOG.md` și `SUBMISSION.md` nu există încă)
-- [ ] Minim 25 de commit-uri pe minim 8 zile diferite (pe 2 dec., pe `origin/main`: 193 de commit-uri, pe 10 zile)
+- [x] Minim 25 de commit-uri pe minim 8 zile diferite (pe 2 dec., pe `origin/main`: 193 de commit-uri, pe 10 zile)
 - [ ] Video demo de 3–5 minute
