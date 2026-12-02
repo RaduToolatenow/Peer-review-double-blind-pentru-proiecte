@@ -64,6 +64,17 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
     }
   }
 
+  const [weight, setWeight] = useState(String(a.reviewerWeight));
+
+  // D-041: the weight of the reviewer grade in each student's final grade, changeable at any time.
+  function saveWeight(event: FormEvent) {
+    event.preventDefault();
+    void act(async () => {
+      onChange(await api.updateAssignment(a.id, { reviewerWeight: Number(weight) }));
+      setNotice(t.activeDetail.weightSaved);
+    });
+  }
+
   function saveDeadlines(event: FormEvent) {
     event.preventDefault();
     const changes: Partial<Deadlines> = {};
@@ -160,6 +171,27 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
         )}
       </form>
 
+      <form className="section" onSubmit={saveWeight}>
+        <h2>{t.activeDetail.finalGradeTitle}</h2>
+        <div className="field">
+          <label htmlFor="reviewer-weight">{t.activeDetail.weightLabel}</label>
+          <input
+            id="reviewer-weight"
+            type="number"
+            min={0}
+            max={50}
+            step={1}
+            required
+            value={weight}
+            onChange={(event) => setWeight(event.target.value)}
+          />
+        </div>
+        <p className="muted">{t.activeDetail.weightNote(a.reviewerWeight)}</p>
+        <button className="primary inline" type="submit" disabled={busy}>
+          {t.activeDetail.saveWeight}
+        </button>
+      </form>
+
       <section className="section">
         <h2>{t.activeDetail.teamsAndGrades}</h2>
         {graded?.provisional && (
@@ -213,7 +245,10 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
                         t.activeDetail.notSubmitted
                       )}
                     </td>
-                    <td>{team.evaluated && team.submitted ? t.activeDetail.received(team.reviewsReceived, a.k) : '—'}</td>
+                    <td>
+                      {team.evaluated && team.submitted ? t.activeDetail.received(team.reviewsReceived, a.k) : '—'}
+                      {team.reviewsExcluded > 0 && <span className="muted"> {t.activeDetail.excludedCount(team.reviewsExcluded)}</span>}
+                    </td>
                     {graded && (
                       <>
                         <td>

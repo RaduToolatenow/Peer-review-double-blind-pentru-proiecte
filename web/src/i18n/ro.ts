@@ -430,6 +430,15 @@ export const ro = {
   activeDetail: {
     backToActive: '← Grile active',
     deadlinesSaved: 'Termenele au fost salvate.',
+    finalGradeTitle: 'Nota finală a studenților',
+    weightLabel: 'Nota de evaluator în nota finală (%, între 0 și 50)',
+    weightNote: (w: number) =>
+      w === 0
+        ? 'Cu 0, nota finală a unui student e nota proiectului echipei. O vede doar studentul, pe pagina de rezultate, după termenul de contestații; tu nu vezi cine a evaluat.'
+        : `Nota finală a unui student = ${100 - w}% nota proiectului echipei + ${w}% nota lui de evaluator. O vede doar studentul, pe pagina de rezultate, după termenul de contestații; tu nu vezi cine a evaluat. Cu 0, nota finală e nota proiectului.`,
+    saveWeight: 'Salvează procentul',
+    weightSaved: 'Procentul a fost salvat.',
+    excludedCount: (n: number) => (n === 1 ? '(1 exclusă)' : `(${n} excluse)`),
     locked: 'Blocată: nu se mai modifică',
     klass: 'Clasa',
     appliesAll: (n: number) => `tuturor echipelor (${n})`,
@@ -541,6 +550,11 @@ export const ro = {
     excludedNote: '. O evaluare exclusă de profesor nu intră în notă.',
     excluded: 'Exclusă',
     excludedOn: (date: string) => `pe ${date}`,
+    finalGrade: 'Nota ta finală: ',
+    finalGradeHow: (weight: number, project: string, reviewer: string | null) =>
+      reviewer === null
+        ? 'Nu ai avut evaluări de făcut la această temă, deci nota finală e nota proiectului. Procentul îl alege profesorul.'
+        : `= ${100 - weight}% × ${project} (nota proiectului) + ${weight}% × ${reviewer} (nota ta de evaluator, din De evaluat). Procentul îl alege profesorul.`,
     excludeButton: 'Exclude evaluarea',
     excludeLabel: (n: number) => `Exclude evaluarea Evaluatorului ${n}`,
     excludeTitle: (n: number) => `Exclude evaluarea Evaluatorului ${n} din notă`,

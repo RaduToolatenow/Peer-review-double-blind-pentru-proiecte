@@ -419,6 +419,15 @@ export const en: Messages = {
   activeDetail: {
     backToActive: '← Active rubrics',
     deadlinesSaved: 'The deadlines were saved.',
+    finalGradeTitle: "Students' final grade",
+    weightLabel: 'Reviewer grade in the final grade (%, from 0 to 50)',
+    weightNote: (w) =>
+      w === 0
+        ? "At 0, a student's final grade is their team's project grade. Only the student sees it, on their results page, after the dispute deadline; you never see who reviewed."
+        : `A student's final grade = ${100 - w}% their team's project grade + ${w}% their reviewer grade. Only the student sees it, on their results page, after the dispute deadline; you never see who reviewed. At 0, the final grade is the project grade.`,
+    saveWeight: 'Save the percentage',
+    weightSaved: 'The percentage was saved.',
+    excludedCount: (n) => `(${n} excluded)`,
     locked: 'Locked: can no longer be changed',
     klass: 'Class',
     appliesAll: (n) => `all teams (${n})`,
@@ -528,6 +537,11 @@ export const en: Messages = {
     excludedNote: '. A review excluded by the professor does not count in the grade.',
     excluded: 'Excluded',
     excludedOn: (date) => `on ${date}`,
+    finalGrade: 'Your final grade: ',
+    finalGradeHow: (weight, project, reviewer) =>
+      reviewer === null
+        ? 'You had no reviews to do in this assignment, so your final grade is the project grade. The professor chooses the percentage.'
+        : `= ${100 - weight}% × ${project} (the project grade) + ${weight}% × ${reviewer} (your reviewer grade, from To review). The professor chooses the percentage.`,
     excludeButton: 'Exclude the review',
     excludeLabel: (n) => `Exclude Reviewer ${n}'s review`,
     excludeTitle: (n) => `Exclude Reviewer ${n}'s review from the grade`,

@@ -238,6 +238,23 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
             <strong>{decimal(r.grade)}</strong>
             {t.common.gradeAfter}
           </p>
+          {r.finalGrade && (
+            <div className="notice" role="status">
+              <p>
+                <strong>
+                  {t.results.finalGrade}
+                  {decimal(r.finalGrade.grade)}
+                </strong>
+              </p>
+              <p className="muted">
+                {t.results.finalGradeHow(
+                  r.finalGrade.weight,
+                  decimal(r.finalGrade.projectGrade),
+                  r.finalGrade.reviewerGrade === null ? null : decimal(r.finalGrade.reviewerGrade),
+                )}
+              </p>
+            </div>
+          )}
           {canDispute && <p className="muted">{t.results.canDispute(formatShort(r.disputeDeadline))}</p>}
 
           <section className="section">
@@ -336,41 +353,47 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
                       </tr>
                     </thead>
                     <tbody>
-                      {criterion.levels.map((level) => (
-                        <tr key={level.number}>
-                          <td>{t.common.reviewerN(level.number)}</td>
-                          <td>
-                            {level.dispute?.newScore != null ? (
-                              <>
-                                <s>{t.common.level(level.score, level.descriptor)}</s>
-                                <br />
-                                {t.results.afterDispute(level.dispute.newScore, level.dispute.newDescriptor ?? '')}
-                              </>
-                            ) : (
-                              <>{t.common.level(level.score, level.descriptor)}</>
-                            )}
-                          </td>
-                          <td>{level.feedback}</td>
-                          <td>
-                            {level.dispute ? (
-                              <span className={`badge ${DISPUTE_TONES[level.dispute.status]}`}>
-                                {t.results.badge[level.dispute.status]}
-                              </span>
-                            ) : canDispute ? (
-                              <button
-                                className="secondary"
-                                type="button"
-                                aria-label={t.results.disputeLabel(level.number, criterion.title)}
-                                onClick={() => setDisputing({ criterion: criterion.position, reviewer: level.number })}
-                              >
-                                {t.results.disputeButton}
-                              </button>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-                        </tr>
-                      ))}
+                      {criterion.levels.map((level) => {
+                        // D-039: an excluded review's rows are marked and cannot be disputed.
+                        const excluded = r.reviewers[level.number - 1]?.excluded != null;
+                        return (
+                          <tr key={level.number}>
+                            <td>{t.common.reviewerN(level.number)}</td>
+                            <td className={excluded ? 'muted' : undefined}>
+                              {level.dispute?.newScore != null ? (
+                                <>
+                                  <s>{t.common.level(level.score, level.descriptor)}</s>
+                                  <br />
+                                  {t.results.afterDispute(level.dispute.newScore, level.dispute.newDescriptor ?? '')}
+                                </>
+                              ) : (
+                                <>{t.common.level(level.score, level.descriptor)}</>
+                              )}
+                            </td>
+                            <td className={excluded ? 'muted' : undefined}>{level.feedback}</td>
+                            <td>
+                              {level.dispute ? (
+                                <span className={`badge ${DISPUTE_TONES[level.dispute.status]}`}>
+                                  {t.results.badge[level.dispute.status]}
+                                </span>
+                              ) : excluded ? (
+                                <span className="badge warning">{t.results.excluded}</span>
+                              ) : canDispute ? (
+                                <button
+                                  className="secondary"
+                                  type="button"
+                                  aria-label={t.results.disputeLabel(level.number, criterion.title)}
+                                  onClick={() => setDisputing({ criterion: criterion.position, reviewer: level.number })}
+                                >
+                                  {t.results.disputeButton}
+                                </button>
+                              ) : (
+                                '—'
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

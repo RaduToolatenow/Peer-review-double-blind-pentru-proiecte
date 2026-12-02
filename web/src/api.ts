@@ -77,6 +77,8 @@ export interface AssignmentDetail extends AssignmentSummary {
   rubric: Rubric;
   archivableFrom: string;
   joinUrl: string;
+  /** D-041: the weight, in percent, of a student's reviewer grade in their final grade. */
+  reviewerWeight: number;
   teams: {
     id: string;
     name: string;
@@ -84,6 +86,7 @@ export interface AssignmentDetail extends AssignmentSummary {
     evaluated: boolean;
     submitted: boolean;
     reviewsReceived: number;
+    reviewsExcluded: number;
     submissionId: string | null;
     link: string | null;
     description: string | null;
@@ -229,6 +232,8 @@ export interface Results {
   disputeDeadline: string;
   canDispute: boolean;
   grade: number | null;
+  /** D-041: only on the student's own results, after the dispute deadline, when the weight is above 0. */
+  finalGrade?: { weight: number; projectGrade: number; reviewerGrade: number | null; grade: number } | null;
   reviewers: { number: number; weight: number; excluded: Exclusion | null }[];
   criteria: {
     position: number;
@@ -448,7 +453,7 @@ export const api = {
 
   assignments: (archived: boolean) => request<AssignmentSummary[]>('GET', `/assignments${archived ? '?archived=true' : ''}`),
   assignment: (id: string) => request<AssignmentDetail>('GET', `/assignments/${id}`),
-  updateAssignment: (id: string, changes: Partial<Deadlines>) =>
+  updateAssignment: (id: string, changes: Partial<Deadlines> & { reviewerWeight?: number }) =>
     request<AssignmentDetail>('PATCH', `/assignments/${id}`, changes),
   grades: (id: string) => request<Grades>('GET', `/assignments/${id}/grades`),
   teamResults: (id: string, teamId: string) => request<TeamResults>('GET', `/assignments/${id}/teams/${teamId}/results`),
