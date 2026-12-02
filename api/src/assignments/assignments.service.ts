@@ -79,7 +79,11 @@ export class AssignmentsService {
           },
         },
         submissions: {
-          include: { _count: { select: { reviews: { where: { status: ReviewStatus.SUBMITTED, isCalibration: false } } } } },
+          include: {
+            _count: { select: { reviews: { where: { status: ReviewStatus.SUBMITTED, isCalibration: false } } } },
+            // D-039: the excluded ones, shown separately.
+            reviews: { where: { excludedAt: { not: null } }, select: { id: true } },
+          },
         },
       },
     });
@@ -100,6 +104,7 @@ export class AssignmentsService {
       ),
       rubric: rubricView(assignment.rubric),
       archivableFrom: new Date(assignment.reviewDeadline.getTime() + ARCHIVE_DELAY_MS),
+      reviewerWeight: assignment.reviewerWeight,
       joinUrl: `${appUrl()}/inscriere/${assignment.joinCode}`,
       teams: assignment.class.teams.map((team) => ({
         id: team.id,
@@ -108,6 +113,7 @@ export class AssignmentsService {
         evaluated: teamIsEvaluated(scope, team.id),
         submitted: submissionByTeam.has(team.id),
         reviewsReceived: submissionByTeam.get(team.id)?._count.reviews ?? 0,
+        reviewsExcluded: submissionByTeam.get(team.id)?.reviews.length ?? 0,
         ...submissionFields(submissionByTeam.get(team.id)),
       })),
     };
@@ -130,7 +136,7 @@ export class AssignmentsService {
 
     await this.prisma.assignment.update({
       where: { id },
-      data: { title: dto.title, description: dto.description, ...next },
+      data: { title: dto.title, description: dto.description, reviewerWeight: dto.reviewerWeight, ...next },
     });
     return this.detail(userId, id);
   }

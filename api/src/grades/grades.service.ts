@@ -159,11 +159,18 @@ export class GradesService {
   async exportTeams(userId: string, assignmentId: string) {
     const grades = await this.allocatedGrades(userId, assignmentId);
     const status = grades.provisional ? 'provizorie' : 'finală';
+    // D-039: the excluded reviews, per team.
+    const excluded = await this.prisma.review.findMany({
+      where: { excludedAt: { not: null }, submission: { assignmentId } },
+      select: { submission: { select: { teamId: true } } },
+    });
+    const excludedOf = (teamId: string) => excluded.filter((r) => r.submission.teamId === teamId).length;
     return toCsv(
-      ['Echipa', 'Evaluări primite', 'Calibrată', 'Nota (1–10)', 'Contestații deschise', 'Contestații admise', 'Contestații respinse', 'Stare'],
+      ['Echipa', 'Evaluări primite', 'Excluse', 'Calibrată', 'Nota (1–10)', 'Contestații deschise', 'Contestații admise', 'Contestații respinse', 'Stare'],
       grades.submissions.map((s) => [
         s.teamName,
         s.reviewsCounted,
+        excludedOf(s.teamId),
         s.calibrated,
         csvDecimal(s.grade),
         s.disputes.open,

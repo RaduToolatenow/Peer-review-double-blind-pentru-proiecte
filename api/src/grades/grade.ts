@@ -285,3 +285,13 @@ export function reviewerGrades(criteria: GradeCriterion[], sent: SentReview[], o
   }
   return result;
 }
+
+/**
+ * D-041: a student's final grade, (100 − weight)% of the team's project grade plus weight% of
+ * their reviewer grade, rounded to 2 decimals. Without a reviewer grade it is the project grade.
+ */
+export function finalGrade(projectGrade: number | null, reviewerGrade: number | null, weight: number): number | null {
+  if (projectGrade === null) return null;
+  if (reviewerGrade === null || weight === 0) return projectGrade;
+  return round(((100 - weight) * projectGrade + weight * reviewerGrade) / 100);
+}

@@ -1,6 +1,9 @@
 import { Transform } from 'class-transformer';
-import { IsISO8601, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsISO8601, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { msg } from '../i18n/messages';
+
+/** D-041: the reviewer weight is a whole percentage from 0 to 50. */
+const WEIGHTS = Array.from({ length: 51 }, (_, i) => i);
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
@@ -29,4 +32,9 @@ export class UpdateAssignmentDto {
   @IsOptional()
   @IsISO8601({ strict: true }, { message: msg('assignments.enterDisputeDeadline') })
   disputeDeadline?: string;
+
+  /** D-041: one rule, so a wrong value gives one message. */
+  @IsOptional()
+  @IsIn(WEIGHTS, { message: msg('assignments.reviewerWeight') })
+  reviewerWeight?: number;
 }

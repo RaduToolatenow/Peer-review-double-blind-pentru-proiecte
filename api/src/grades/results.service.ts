@@ -6,14 +6,16 @@ import {
   isRatingOutOfRange,
   isShortExclusionReason,
   isUnexcludableReview,
+  isExcludedDispute,
+  isExcludedRating,
   isUnratableReview,
   isUniqueViolation,
 } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { DisputeDto } from './dispute.dto';
 import { ExclusionDto } from './exclusion.dto';
-import { explain } from './grade';
-import { Grading, loadGrading, round2 } from './grading';
+import { explain, finalGrade } from './grade';
+import { Grading, loadGrading, loadReviewerGrades, round2 } from './grading';
 import { RatingDto } from './rating.dto';
 
 const NOT_FOUND = msg('results.notFound');
@@ -143,7 +145,20 @@ export class ResultsService {
     if (results.provisional) {
       throw new ConflictException(msg('results.afterReviewDeadline'));
     }
-    return results;
+    return { ...results, finalGrade: await this.finalGrade(userId, grading, results.grade) };
+  }
+
+  /**
+   * D-041: the student's own final grade, after the dispute deadline when the professor's weight
+   * is above 0; never in the professor's view (D-014).
+   */
+  private async finalGrade(userId: string, grading: Grading, projectGrade: number | null) {
+    const weight = grading.assignment.reviewerWeight;
+    if (weight === 0 || projectGrade === null || new Date() < grading.assignment.disputeDeadline) {
+      return null;
+    }
+    const reviewerGrade = (await loadReviewerGrades(this.prisma, grading)).get(userId)?.grade ?? null;
+    return { weight, projectGrade, reviewerGrade, grade: finalGrade(projectGrade, reviewerGrade, weight) };
   }
 
   /**
@@ -170,6 +185,9 @@ export class ResultsService {
       }
       if (isShortArgument(error)) {
         throw new BadRequestException(SHORT_ARGUMENT);
+      }
+      if (isExcludedDispute(error)) {
+        throw new ConflictException(msg('results.excludedNoDispute'));
       }
       throw error;
     }
@@ -220,6 +238,9 @@ export class ResultsService {
       }
       if (isUnratableReview(error)) {
         throw new ConflictException(msg('results.calibrationNotRated'));
+      }
+      if (isExcludedRating(error)) {
+        throw new ConflictException(msg('results.excludedNoRating'));
       }
       throw error;
     }

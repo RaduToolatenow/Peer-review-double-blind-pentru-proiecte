@@ -143,6 +143,7 @@ model Assignment {
   // D-010: the code in the assignment's sign-up link, /inscriere/<code>.
   joinCode           String      @unique @default(dbgenerated("replace((gen_random_uuid())::text, '-'::text, ''::text)")) @map("join_code")
   createdById        String      @map("created_by_id") @db.Uuid
+  reviewerWeight     Int         @default(0) @map("reviewer_weight")
   createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz
   // D-022: set once, when the job allocates reviewers after the submission deadline.
   allocatedAt        DateTime?   @map("allocated_at") @db.Timestamptz

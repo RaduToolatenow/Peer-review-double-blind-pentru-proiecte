@@ -352,6 +352,18 @@ const messages = {
     en: 'Only a review sent by a student can be excluded, not your calibration.',
   },
   'results.alreadyExcluded': { ro: 'Evaluarea a fost deja exclusă.', en: 'This review has already been excluded.' },
+  'results.excludedNoDispute': {
+    ro: 'Evaluarea a fost exclusă de profesor și nu se mai poate contesta.',
+    en: 'The professor excluded this review, so it can no longer be disputed.',
+  },
+  'results.excludedNoRating': {
+    ro: 'Evaluarea a fost exclusă de profesor și nu i se mai notează feedback-ul.',
+    en: 'The professor excluded this review, so its feedback is no longer rated.',
+  },
+  'assignments.reviewerWeight': {
+    ro: 'Procentul notei de evaluator e un număr întreg între 0 și 50.',
+    en: 'The reviewer grade weight is a whole number from 0 to 50.',
+  },
   'disputes.notFound': { ro: 'Nu am găsit contestația.', en: 'Dispute not found.' },
   'disputes.wrongLevel': {
     ro: 'Alege nivelul corect pentru acest criteriu.',

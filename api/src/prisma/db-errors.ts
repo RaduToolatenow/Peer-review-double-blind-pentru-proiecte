@@ -86,3 +86,13 @@ export function isUnexcludableReview(error: unknown): boolean {
 export function isAlreadyExcluded(error: unknown): boolean {
   return messageOf(error).includes('review is already excluded');
 }
+
+/** D-039: an excluded review is no longer disputed. */
+export function isExcludedDispute(error: unknown): boolean {
+  return messageOf(error).includes('dispute on an excluded review');
+}
+
+/** D-039: an excluded review's feedback is no longer rated. */
+export function isExcludedRating(error: unknown): boolean {
+  return messageOf(error).includes('review rating on an excluded review');
+}
