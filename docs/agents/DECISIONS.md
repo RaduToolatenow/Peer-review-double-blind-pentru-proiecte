@@ -28,6 +28,7 @@
 
 ### [Design](decisions/design.md)
 - D-019 · Visual design inspired by smartportal, without university branding
+- D-037 · Romanian or English, chosen by the user
 
 ### [Grading and results](decisions/grading-and-results.md)
 - D-025 · Calibration, reliability and grade aggregation

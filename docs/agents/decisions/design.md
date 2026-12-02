@@ -11,3 +11,13 @@
 - **Evidence:** docs/design/DESIGN.md, web/src/tokens.css, web/src/styles.css, web/public/logo.svg.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-22
+
+## D-037 · Romanian or English, chosen by the user
+- **Status:** approved
+- **Date:** 2026-12-02
+- **Rule:** The interface and the server's messages (errors, success messages and in-app notifications) are in Romanian or English. The user picks the language with an RO / EN switch in the menu and on the pages without an account (login, sign-up, email confirmation, password reset). The choice is kept in the browser (`localStorage`); the default is Romanian. The web app sends it as `Accept-Language` on every API request, and the server answers in English for `en` and in Romanian otherwise. Texts live in typed dictionaries: `web/src/i18n/ro.ts` and `en.ts` for the interface, `api/src/i18n/messages.ts` for the server. Emails, the CSV exports (D-029) and what users write (rubrics, titles, feedback) are not translated. Dates stay in Romania's time zone and follow the language's format.
+- **Why:** The user asked for a Romanian and English switch (2026-12-02), with the server's messages included so a screen never mixes languages.
+- **Rejected:** Interface only (server errors and notifications would stay Romanian); translating emails (needs the language saved in the account); the language saved in the account; react-i18next (two dependencies and untyped JSON); Romanian text as the key with a Romanian-to-English map (messages with parameters, and a changed Romanian message would lose its translation silently); a switch only after login.
+- **Evidence:** to be filled by the build.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-02

@@ -14,6 +14,7 @@
 - PATTERN-006 · Address a review by its number on the results page, never by id · candidate
 - PATTERN-007 · Read, then update or create, when a CHECK spans columns the update keeps · candidate
 - PATTERN-008 · A migration that creates a table or function also closes it to the Data API · approved
+- PATTERN-009 · Every text through the dictionaries, never written in place · candidate
 
 ---
 
@@ -29,11 +30,11 @@
 ## PATTERN-002 · Rules in the database, 409 from the API
 - **Status:** approved
 - **Use when:** A rule must hold whatever route or script writes the data, such as a locked rubric.
-- **How:** Enforce it with a CHECK, a foreign key or a trigger in the migration SQL that raises a recognisable message. In the service, catch the error with a helper from `api/src/prisma/db-errors.ts` and answer 409 with a Romanian message. Do not repeat the rule in TypeScript.
+- **How:** Enforce it with a CHECK, a foreign key or a trigger in the migration SQL that raises a recognisable message. In the service, catch the error with a helper from `api/src/prisma/db-errors.ts` and answer 409 with a message key from `api/src/i18n/messages.ts` (D-037). Do not repeat the rule in TypeScript.
 - **Example:** api/prisma/migrations/20261117120000_reusable_rubrics/migration.sql, api/src/rubrics/rubrics.service.ts
 - **Why:** One copy of the rule, which no future route can bypass.
 - **Source:** code · confidence high
-- **Confirmed:** 2026-11-30
+- **Confirmed:** 2026-12-02
 
 ## PATTERN-003 · Page data with useLoad and Loaded
 - **Status:** approved
@@ -85,4 +86,13 @@
 - **Example:** api/prisma/migrations/20261202120000_rls_and_search_path/migration.sql
 - **Why:** Supabase serves `public` to the anon key; a table without row level security is readable through the Data API. The two catalog tests in `api/test/schema.spec.ts` fail otherwise.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-02
+
+## PATTERN-009 · Every text through the dictionaries, never written in place
+- **Status:** candidate
+- **Use when:** A screen shows a text, or the server sends a message to the user (D-037).
+- **How:** In `web/`, add the key to `web/src/i18n/ro.ts` and `en.ts` and show it with `const t = useT()`. In `api/`, add the key to `api/src/i18n/messages.ts` with `ro` and `en`, and throw or return `msg('<key>', params)`; the global filter writes the text in the request's language. A text with a number or a date is a function of its parameters.
+- **Example:** to be filled by the build.
+- **Why:** TypeScript refuses a key missing in one language, so no screen shows a text left untranslated.
+- **Source:** user · confidence medium
 - **Confirmed:** 2026-12-02
