@@ -47,6 +47,7 @@
 - D-006 · NestJS serves the React build from one origin
 - D-008 · NestJS stays on major version 11
 - D-009 · Deploy on Render and Supabase
+- D-036 · Row level security on every table in public
 
 ### [Submissions and reviews](decisions/submissions-and-reviews.md)
 - D-014 · Nobody can see who reviewed

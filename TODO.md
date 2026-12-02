@@ -36,6 +36,7 @@
 - [x] Export CSV (D-029)
 - [x] Adminul adaugă și șterge profesori (D-034)
 - [x] Adminul adaugă administratori (D-035)
+- [x] RLS pe tabelele din `public`, după lintul Supabase (D-036)
 
 ## S3: finalizare
 
@@ -44,6 +45,6 @@
   - [x] Verificarea securității parolelor: parole des folosite, repetate sau cu numele din adresă refuzate (D-030, Q-012)
   - [x] Protecție anti-spam la refresh repetat: 120 de cereri pe minut per cont sau IP, apoi 429 (D-031, Q-013)
   - [x] Limita de emailuri pe 15 minute în loc de o oră (D-033)
-- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (35 de decizii; `AI_LOG.md` și `SUBMISSION.md` nu există încă)
+- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (36 de decizii; `AI_LOG.md` și `SUBMISSION.md` nu există încă)
 - [ ] Minim 25 de commit-uri pe minim 8 zile diferite (pe 30 nov., pe `origin/main`: 142 commit-uri, pe 8 zile)
 - [ ] Video demo de 3–5 minute

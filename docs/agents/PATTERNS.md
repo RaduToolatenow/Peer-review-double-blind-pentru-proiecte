@@ -13,6 +13,7 @@
 - PATTERN-005 · Show reviewers only as numbers in the order of their ids · approved
 - PATTERN-006 · Address a review by its number on the results page, never by id · candidate
 - PATTERN-007 · Read, then update or create, when a CHECK spans columns the update keeps · candidate
+- PATTERN-008 · A migration that creates a table or function also closes it to the Data API · candidate
 
 ---
 
@@ -76,3 +77,12 @@
 - **Example:** api/src/submissions/submissions.service.ts (`submit`)
 - **Why:** `upsert` becomes `INSERT ... ON CONFLICT DO UPDATE`, and PostgreSQL checks the CHECK on the row it would insert before it sees the conflict, so a valid replacement is refused.
 - **Source:** code · confidence medium
+
+## PATTERN-008 · A migration that creates a table or function also closes it to the Data API
+- **Status:** candidate
+- **Use when:** A migration creates a table or a function in `public` (D-036).
+- **How:** In the same migration, add `ALTER TABLE "<table>" ENABLE ROW LEVEL SECURITY;` with no policy, and write each function with `SET search_path = public` (or `ALTER FUNCTION ... SET search_path = public`).
+- **Example:** api/prisma/migrations/20261202120000_rls_and_search_path/migration.sql
+- **Why:** Supabase serves `public` to the anon key; a table without row level security is readable through the Data API. The two catalog tests in `api/test/schema.spec.ts` fail otherwise.
+- **Source:** code · confidence medium
+- **Confirmed:** 2026-12-02

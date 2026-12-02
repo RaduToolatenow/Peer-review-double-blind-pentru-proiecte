@@ -61,3 +61,13 @@
 - **Evidence:** the Render service settings; AGENTS.md section 5.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-17
+
+## D-036 · Row level security on every table in public
+- **Status:** approved
+- **Date:** 2026-12-02
+- **Rule:** Every table in the `public` schema has row level security on, with no policies and without `FORCE`. The app connects as the owner of the tables, which row level security does not apply to. Our functions in `public` set `search_path = public`. The `pgboss` functions stay as pg-boss creates them.
+- **Why:** The Supabase linter (2026-12-02) flagged 22 tables with row level security off (ERROR) and 19 functions with a mutable search_path (WARN). Supabase serves `public` through its Data API to the `anon` and `authenticated` roles, and the anon key is not a secret, so anyone with it could read `users`, `session` or `email_tokens`. The app does not use the Data API.
+- **Rejected:** Policies for `anon` or `authenticated` (the app never uses them); `REVOKE` from those roles (they do not exist locally, so the migration would fail in tests and CI); an event trigger that turns row level security on for new tables (a test catches them instead); `search_path = ''` with qualified names (rewrites every function); changing the `pgboss` functions (pg-boss recreates them on upgrade, and none is `SECURITY DEFINER`).
+- **Evidence:** api/prisma/migrations/20261202120000_rls_and_search_path/migration.sql, api/test/schema.spec.ts.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-02

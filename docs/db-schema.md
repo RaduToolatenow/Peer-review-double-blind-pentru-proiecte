@@ -196,6 +196,8 @@ Tabela `login_failures` ține autentificările eșuate din ultimele 15 minute, p
 | O notificare per student, temă și eveniment, sau per student și contestație (D-024, D-027) | indexuri unice parțiale pe `notifications` |
 | Calitatea feedback-ului se notează de la 1 la 5 (D-028) | `CHECK review_ratings_rating_range` |
 | Se notează doar o evaluare trimisă care nu e de calibrare, doar de profesorul temei (D-028) | trigger `review_ratings_guard` |
+| Data API din Supabase nu citește nimic din `public` (D-036) | RLS activ pe fiecare tabel, fără politici; aplicația se conectează ca proprietarul tabelelor |
+| Funcțiile noastre caută tabelele doar în `public` (D-036) | `SET search_path = public` pe fiecare funcție |
 | `k` este cel puțin 1 | `CHECK` în migrare |
 | Termenele sunt în ordine: predare, evaluare, contestații | `CHECK` în migrare |
 | Ponderea unui criteriu este pozitivă | `CHECK` în migrare |
