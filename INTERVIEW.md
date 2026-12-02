@@ -27,7 +27,7 @@ Consemnat din ce a raportat studentul după discuție. Nu conține nimic adăuga
 
 Răspunsurile profesorului, așa cum le-a raportat studentul:
 
-- **Nota calculată:** ar folosi-o ca notă parțială; nu știe exact cât ar cântări, dar ar fi o notă.
+- **Nota calculată:** ar folosi-o ca notă parțială; nu știe exact cât ar cântări; depinde de cât de complex este proiectul.
 - **Ce ar trebui să vadă ca să aibă încredere:** seriozitate, atât la proiecte, cât și la evaluări.
 - **Nota de evaluator:** ar puncta evaluarea corectă cu 10% din nota proiectului.
 - **Exportul:** în Excel.
