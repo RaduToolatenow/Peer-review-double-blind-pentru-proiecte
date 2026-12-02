@@ -30,6 +30,7 @@ Browser ──> React (web/)
 | Allocation | `api/src/allocation/` | pure allocation rules (`allocate.ts`), the service that writes them in a locked transaction, the withdraw route (D-022) | PrismaService |
 | Grades | `api/src/grades/` | pure reliability, aggregation and explanation (`grade.ts`), the shared loader (`grading.ts`), the professor's calibration reviews, the grades route (D-025), the results page routes (D-026), disputes (D-027) the professor's feedback ratings (D-028) and the CSV export (`csv.ts`, D-029) | PrismaService |
 | Jobs | `api/src/jobs/` | starts pg-boss and runs `allocate-due` every minute (D-021) | AllocationService, PostgreSQL `pgboss` schema |
+| Messages | `api/src/i18n/` | the typed catalog of every server message in Romanian and English (`messages.ts`, `msg(key, params)` and `translate`), the request's language from `Accept-Language` (`lang.ts`, `langOf` and the `@Lang()` decorator), and the global filter that writes an error's message in that language (`i18n.filter.ts`, D-037) | every module that throws or returns a message |
 | Database access | `api/src/prisma/` | shared Prisma client | PostgreSQL |
 | Schema | `api/prisma/` | schema, migrations, seed | PostgreSQL |
 
@@ -69,4 +70,5 @@ CI is in `.github/workflows/ci.yml`. Every push to `main` deploys to Render, wit
 - New passwords are checked on the server against common ones, repeats and the email's name (D-030).
 - Every `/api` request except the health check counts toward 120 a minute per account, or per IP without a session; over it, 429 (D-031).
 - `PUBLIC_USER_SELECT` limits which user fields leave the server.
+- Code never writes a user-facing text in place: it throws or returns `msg(key, params)`, and the text is chosen from `Accept-Language` when the response is written (D-037). Emails and CSV exports stay Romanian.
 - Allocation keeps who reviews what inside the server: no route returns another reviewer's id or email (D-014, D-022).

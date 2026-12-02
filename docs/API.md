@@ -4,6 +4,8 @@ Toate rutele sunt sub `/api` și folosesc JSON, în afară de exporturile CSV (D
 
 Orice rută în afară de `/api/health` poate răspunde `429` cu `{ statusCode: 429, message: "Prea multe cereri. Așteaptă un minut și încearcă din nou." }` și antetul `Retry-After` (secunde): peste 120 de cereri pe minut de la același cont autentificat sau, fără sesiune, de la același IP (D-031).
 
+Mesajele (`message` din erori și din răspunsurile de succes, titlul și textul notificărilor) urmează antetul `Accept-Language` (D-037, C-001): în engleză când începe cu `en`, altfel în română. Mesajele din acest document sunt cele în română. De exemplu, `POST /api/auth/login` cu `Accept-Language: en` și o parolă greșită răspunde `401` cu `{ "statusCode": 401, "message": "Wrong email or password.", "error": "Unauthorized" }`. Emailurile și exporturile CSV rămân în română.
+
 ## `GET /api/health`
 
 Disponibil fără autentificare.
