@@ -95,6 +95,7 @@ The email limit counts the last 15 minutes (D-033). The admin adds professors, w
 their password from an emailed link, and deletes those without classes or sent rubrics (D-034).
 The admin also invites admins the same way, from the Administratori page (D-035).
 Every table in `public` has row level security on, so the Supabase Data API reads nothing (D-036).
+The interface and the server's messages are in Romanian or English, from an RO / EN switch (D-037).
 
 ## 2. Stack and commands
 TypeScript with NestJS 11 (D-002, D-008), React and Vite (D-001), PostgreSQL 17 with Prisma 7 (D-004).
@@ -105,7 +106,7 @@ npm ci                        # install
 npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts
 npm run typecheck             # type-check api and web
-npm test                      # 259 tests; needs PostgreSQL running
+npm test                      # 267 tests; needs PostgreSQL running
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
 npm run dev:api               # API in watch mode

@@ -22,6 +22,7 @@ Browser ──> React (web/)
 | Part | Path | Responsibility | Talks to |
 |---|---|---|---|
 | Web | `web/src/` | login page and start page | API through `web/src/api.ts` |
+| Interface language | `web/src/i18n/` | the Romanian and English dictionaries (`ro.ts`, `en.ts` typed by `ro`), `LangProvider` with the choice in `localStorage`, `useT`, and the RO / EN switch (`LangSwitch`) in the menu and on the pages without an account; `api.ts` sends the language as `Accept-Language`, and `useLoad` loads again when it changes (D-037) | every page |
 | App setup | `api/src/main.ts`, `api/src/configure-app.ts` | prefix, validation, sessions, the request limit (`rate-limit.ts`, D-031), static files | PostgreSQL session table |
 | Auth | `api/src/auth/` | login, logout, current user, session and role guard, sign-up and password reset, the new-password check (`password-policy.ts`, D-030) | PrismaService |
 | Users | `api/src/users/` | admin user list, public user shape, test accounts | PrismaService |

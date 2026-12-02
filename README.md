@@ -114,6 +114,7 @@ Gata:
 - limita de emailuri (înscriere, retrimiterea confirmării, „Am uitat parola”): cel mult 3 pentru aceeași adresă și 20 de pe același IP în 15 minute, nu într-o oră (D-033, după feedback-ul colegilor);
 - limită de cereri împotriva refresh-ului repetat: peste 120 de cereri pe minut de la un cont (sau de la un IP, fără cont) API-ul răspunde „Prea multe cereri” până trece minutul (D-031, după feedback-ul colegilor);
 - teste automate și CI;
+- interfața și mesajele serverului în română sau engleză, din comutatorul RO / EN din meniu și de pe paginile fără cont; alegerea rămâne în browser, iar emailurile și CSV-urile rămân în română (D-037);
 - deploy pe Render, cu baza de date pe Supabase; RLS activ pe fiecare tabel, ca API-ul de date din Supabase să nu citească nimic (D-036);
 - pentru profesor și admin: schițe de grile, trimiterea unei grile către o clasă, grile active cu termene, clase și echipe cu cod de intrare;
 - pentru admin: grilele fiecărui profesor, doar citire; adăugarea unui profesor, care își alege parola din linkul primit pe email, și ștergerea unui profesor fără clase și fără grile trimise (D-034); adăugarea unui administrator, tot cu link pe email, pe pagina Administratori (D-035);

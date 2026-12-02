@@ -5,9 +5,9 @@ designs:
   - id: DS-pr-login
     kind: screen
     source: web/src/LoginPage.tsx
-    screenshots: [screens/DS-pr-login.light.png, screens/DS-pr-login.dark.png, screens/DS-pr-login.file-types.light.png, screens/DS-pr-login.file-types.dark.png, screens/DS-pr-login.file-types.narrow.light.png, screens/DS-pr-login.file-types.narrow.dark.png]
+    screenshots: [screens/DS-pr-login.light.png, screens/DS-pr-login.dark.png, screens/DS-pr-login.file-types.light.png, screens/DS-pr-login.file-types.dark.png, screens/DS-pr-login.file-types.narrow.light.png, screens/DS-pr-login.file-types.narrow.dark.png, screens/DS-pr-login.en.dark.png, screens/DS-pr-login.en.light.png]
     design_ref: mocks/DS-pr-login.html
-    status: approved  # D-032: file types; D-037: RO / EN switch at the top of the card, confirmed 2026-12-02
+    status: implemented  # D-032: file types; D-037: RO / EN switch at the top of the card, built 2026-12-02
   - id: DS-pr-home
     kind: screen
     source: null   # replaced by DS-pr-my-assignments
@@ -17,73 +17,73 @@ designs:
   - id: DS-pr-menu
     kind: component
     source: web/src/Layout.tsx, web/src/Brand.tsx
-    screenshots: [screens/DS-pr-admin-professors.light.png, screens/DS-pr-admin-professors.dark.png, screens/DS-pr-menu.student.light.png, screens/DS-pr-menu.student.dark.png]
+    screenshots: [screens/DS-pr-admin-professors.light.png, screens/DS-pr-admin-professors.dark.png, screens/DS-pr-menu.student.light.png, screens/DS-pr-menu.student.dark.png, screens/DS-pr-admin-professors.narrow.light.png, screens/DS-pr-admin-professors.narrow.dark.png]
     design_ref: mocks/DS-pr-menu.html
-    status: approved   # D-026: the student menu gains Rezultate; D-035: the admin menu gains Administratori; D-037: RO / EN switch before Deconectare, confirmed 2026-12-02
+    status: implemented   # D-026: the student menu gains Rezultate; D-035: the admin menu gains Administratori; D-037: RO / EN switch before Deconectare, built 2026-12-02
   - id: DS-pr-active-rubrics
     kind: screen
     source: web/src/pages/ActiveRubricsPage.tsx
-    screenshots: [screens/DS-pr-active-rubrics.light.png, screens/DS-pr-active-rubrics.dark.png]
+    screenshots: [screens/DS-pr-active-rubrics.light.png, screens/DS-pr-active-rubrics.dark.png, screens/DS-pr-active-rubrics.en.dark.png, screens/DS-pr-active-rubrics.en.light.png]
     design_ref: mocks/DS-pr-active-rubrics.html
     status: implemented
   - id: DS-pr-active-rubric-detail
     kind: screen
     source: web/src/pages/ActiveRubricDetailPage.tsx
-    screenshots: [screens/DS-pr-active-rubric-detail.light.png, screens/DS-pr-active-rubric-detail.dark.png, screens/DS-pr-active-rubric-detail.reviewer-grade.light.png, screens/DS-pr-active-rubric-detail.reviewer-grade.dark.png, screens/DS-pr-active-rubric-detail.reviewer-grade.narrow.light.png, screens/DS-pr-active-rubric-detail.reviewer-grade.narrow.dark.png, screens/DS-pr-active-rubric-detail.csv.light.png, screens/DS-pr-active-rubric-detail.csv.dark.png, screens/DS-pr-active-rubric-detail.csv.narrow.light.png, screens/DS-pr-active-rubric-detail.csv.narrow.dark.png, screens/DS-pr-active-rubric-detail.link-only.light.png, screens/DS-pr-active-rubric-detail.link-only.dark.png, screens/DS-pr-active-rubric-detail.link-only.narrow.light.png, screens/DS-pr-active-rubric-detail.link-only.narrow.dark.png]
+    screenshots: [screens/DS-pr-active-rubric-detail.light.png, screens/DS-pr-active-rubric-detail.dark.png, screens/DS-pr-active-rubric-detail.reviewer-grade.light.png, screens/DS-pr-active-rubric-detail.reviewer-grade.dark.png, screens/DS-pr-active-rubric-detail.reviewer-grade.narrow.light.png, screens/DS-pr-active-rubric-detail.reviewer-grade.narrow.dark.png, screens/DS-pr-active-rubric-detail.csv.light.png, screens/DS-pr-active-rubric-detail.csv.dark.png, screens/DS-pr-active-rubric-detail.csv.narrow.light.png, screens/DS-pr-active-rubric-detail.csv.narrow.dark.png, screens/DS-pr-active-rubric-detail.link-only.light.png, screens/DS-pr-active-rubric-detail.link-only.dark.png, screens/DS-pr-active-rubric-detail.link-only.narrow.light.png, screens/DS-pr-active-rubric-detail.link-only.narrow.dark.png, screens/DS-pr-active-rubric-detail.en.dark.png, screens/DS-pr-active-rubric-detail.en.light.png]
     design_ref: mocks/DS-pr-active-rubric-detail.html
     status: implemented   # D-027: link to the disputes; D-028: reviewer grade column; D-029: CSV downloads; D-032: a link, a file or both
   - id: DS-pr-rubric-drafts
     kind: screen
     source: web/src/pages/RubricDraftsPage.tsx
-    screenshots: [screens/DS-pr-rubric-drafts.light.png, screens/DS-pr-rubric-drafts.dark.png]
+    screenshots: [screens/DS-pr-rubric-drafts.light.png, screens/DS-pr-rubric-drafts.dark.png, screens/DS-pr-rubric-drafts.en.dark.png, screens/DS-pr-rubric-drafts.en.light.png]
     design_ref: mocks/DS-pr-rubric-drafts.html
     status: implemented
   - id: DS-pr-rubric-editor
     kind: screen
     source: web/src/pages/RubricEditorPage.tsx
-    screenshots: [screens/DS-pr-rubric-editor.light.png, screens/DS-pr-rubric-editor.dark.png]
+    screenshots: [screens/DS-pr-rubric-editor.light.png, screens/DS-pr-rubric-editor.dark.png, screens/DS-pr-rubric-editor.en.dark.png, screens/DS-pr-rubric-editor.en.light.png]
     design_ref: mocks/DS-pr-rubric-editor.html
     status: implemented
   - id: DS-pr-send-rubric
     kind: screen
     source: web/src/pages/SendRubricPage.tsx
-    screenshots: [screens/DS-pr-send-rubric.light.png, screens/DS-pr-send-rubric.dark.png]
+    screenshots: [screens/DS-pr-send-rubric.light.png, screens/DS-pr-send-rubric.dark.png, screens/DS-pr-send-rubric.en.dark.png, screens/DS-pr-send-rubric.en.light.png]
     design_ref: mocks/DS-pr-send-rubric.html
     status: implemented
   - id: DS-pr-classes
     kind: screen
     source: web/src/pages/ClassesPage.tsx
-    screenshots: [screens/DS-pr-classes.light.png, screens/DS-pr-classes.dark.png]
+    screenshots: [screens/DS-pr-classes.light.png, screens/DS-pr-classes.dark.png, screens/DS-pr-classes.en.dark.png, screens/DS-pr-classes.en.light.png]
     design_ref: mocks/DS-pr-classes.html
     status: implemented
   - id: DS-pr-class-detail
     kind: screen
     source: web/src/pages/ClassDetailPage.tsx
-    screenshots: [screens/DS-pr-class-detail.light.png, screens/DS-pr-class-detail.dark.png]
+    screenshots: [screens/DS-pr-class-detail.light.png, screens/DS-pr-class-detail.dark.png, screens/DS-pr-class-detail.en.dark.png, screens/DS-pr-class-detail.en.light.png]
     design_ref: mocks/DS-pr-class-detail.html
     status: implemented
   - id: DS-pr-join-team
     kind: screen
     source: web/src/pages/JoinTeamPage.tsx
-    screenshots: [screens/DS-pr-join-team.light.png, screens/DS-pr-join-team.dark.png]
+    screenshots: [screens/DS-pr-join-team.light.png, screens/DS-pr-join-team.dark.png, screens/DS-pr-join-team.en.dark.png, screens/DS-pr-join-team.en.light.png]
     design_ref: mocks/DS-pr-join-team.html
     status: implemented
   - id: DS-pr-admin-professors
     kind: screen
     source: web/src/pages/ProfessorsPage.tsx
-    screenshots: [screens/DS-pr-admin-professors.light.png, screens/DS-pr-admin-professors.dark.png, screens/DS-pr-admin-professors.narrow.light.png, screens/DS-pr-admin-professors.narrow.dark.png, screens/DS-pr-admin-professors.added.light.png, screens/DS-pr-admin-professors.added.dark.png, screens/DS-pr-admin-professors.refused.light.png, screens/DS-pr-admin-professors.refused.dark.png]
+    screenshots: [screens/DS-pr-admin-professors.light.png, screens/DS-pr-admin-professors.dark.png, screens/DS-pr-admin-professors.narrow.light.png, screens/DS-pr-admin-professors.narrow.dark.png, screens/DS-pr-admin-professors.added.light.png, screens/DS-pr-admin-professors.added.dark.png, screens/DS-pr-admin-professors.refused.light.png, screens/DS-pr-admin-professors.refused.dark.png, screens/DS-pr-admin-professors.en.dark.png, screens/DS-pr-admin-professors.en.light.png]
     design_ref: mocks/DS-pr-admin-professors.html
     status: implemented   # D-034: add and delete professors
   - id: DS-pr-admin-admins
     kind: screen
     source: web/src/pages/AdminsPage.tsx
-    screenshots: [screens/DS-pr-admin-admins.light.png, screens/DS-pr-admin-admins.dark.png, screens/DS-pr-admin-admins.narrow.light.png, screens/DS-pr-admin-admins.narrow.dark.png, screens/DS-pr-admin-admins.added.light.png, screens/DS-pr-admin-admins.added.dark.png, screens/DS-pr-admin-admins.added.narrow.light.png, screens/DS-pr-admin-admins.added.narrow.dark.png, screens/DS-pr-admin-admins.refused.light.png, screens/DS-pr-admin-admins.refused.dark.png, screens/DS-pr-admin-admins.refused.narrow.light.png, screens/DS-pr-admin-admins.refused.narrow.dark.png]
+    screenshots: [screens/DS-pr-admin-admins.light.png, screens/DS-pr-admin-admins.dark.png, screens/DS-pr-admin-admins.narrow.light.png, screens/DS-pr-admin-admins.narrow.dark.png, screens/DS-pr-admin-admins.added.light.png, screens/DS-pr-admin-admins.added.dark.png, screens/DS-pr-admin-admins.added.narrow.light.png, screens/DS-pr-admin-admins.added.narrow.dark.png, screens/DS-pr-admin-admins.refused.light.png, screens/DS-pr-admin-admins.refused.dark.png, screens/DS-pr-admin-admins.refused.narrow.light.png, screens/DS-pr-admin-admins.refused.narrow.dark.png, screens/DS-pr-admin-admins.en.dark.png, screens/DS-pr-admin-admins.en.light.png]
     design_ref: mocks/DS-pr-admin-admins.html
     status: implemented   # D-035: the admin invites an admin
   - id: DS-pr-my-assignments
     kind: screen
     source: web/src/pages/MyAssignmentsPage.tsx
-    screenshots: [screens/DS-pr-my-assignments.light.png, screens/DS-pr-my-assignments.dark.png, screens/DS-pr-my-assignments.reviewer-only.light.png, screens/DS-pr-my-assignments.reviewer-only.dark.png, screens/DS-pr-my-assignments.reviews.light.png, screens/DS-pr-my-assignments.reviews.dark.png, screens/DS-pr-my-assignments.reviewer-grade.light.png, screens/DS-pr-my-assignments.reviewer-grade.dark.png, screens/DS-pr-my-assignments.reviewer-grade.narrow.light.png, screens/DS-pr-my-assignments.reviewer-grade.narrow.dark.png, screens/DS-pr-my-assignments.file-types.light.png, screens/DS-pr-my-assignments.file-types.dark.png, screens/DS-pr-my-assignments.file-types.narrow.light.png, screens/DS-pr-my-assignments.file-types.narrow.dark.png, screens/DS-pr-my-assignments.size-error.light.png, screens/DS-pr-my-assignments.size-error.dark.png, screens/DS-pr-my-assignments.neither.light.png, screens/DS-pr-my-assignments.neither.dark.png, screens/DS-pr-my-assignments.neither.narrow.light.png, screens/DS-pr-my-assignments.neither.narrow.dark.png, screens/DS-pr-my-assignments.link-only.light.png, screens/DS-pr-my-assignments.link-only.dark.png, screens/DS-pr-my-assignments.link-only.narrow.light.png, screens/DS-pr-my-assignments.link-only.narrow.dark.png, screens/DS-pr-my-assignments.keep-file.light.png, screens/DS-pr-my-assignments.keep-file.dark.png, screens/DS-pr-my-assignments.keep-file.narrow.light.png, screens/DS-pr-my-assignments.keep-file.narrow.dark.png]
+    screenshots: [screens/DS-pr-my-assignments.light.png, screens/DS-pr-my-assignments.dark.png, screens/DS-pr-my-assignments.reviewer-only.light.png, screens/DS-pr-my-assignments.reviewer-only.dark.png, screens/DS-pr-my-assignments.reviews.light.png, screens/DS-pr-my-assignments.reviews.dark.png, screens/DS-pr-my-assignments.reviewer-grade.light.png, screens/DS-pr-my-assignments.reviewer-grade.dark.png, screens/DS-pr-my-assignments.reviewer-grade.narrow.light.png, screens/DS-pr-my-assignments.reviewer-grade.narrow.dark.png, screens/DS-pr-my-assignments.file-types.light.png, screens/DS-pr-my-assignments.file-types.dark.png, screens/DS-pr-my-assignments.file-types.narrow.light.png, screens/DS-pr-my-assignments.file-types.narrow.dark.png, screens/DS-pr-my-assignments.size-error.light.png, screens/DS-pr-my-assignments.size-error.dark.png, screens/DS-pr-my-assignments.neither.light.png, screens/DS-pr-my-assignments.neither.dark.png, screens/DS-pr-my-assignments.neither.narrow.light.png, screens/DS-pr-my-assignments.neither.narrow.dark.png, screens/DS-pr-my-assignments.link-only.light.png, screens/DS-pr-my-assignments.link-only.dark.png, screens/DS-pr-my-assignments.link-only.narrow.light.png, screens/DS-pr-my-assignments.link-only.narrow.dark.png, screens/DS-pr-my-assignments.keep-file.light.png, screens/DS-pr-my-assignments.keep-file.dark.png, screens/DS-pr-my-assignments.keep-file.narrow.light.png, screens/DS-pr-my-assignments.keep-file.narrow.dark.png, screens/DS-pr-my-assignments.en.dark.png, screens/DS-pr-my-assignments.en.light.png]
     design_ref: mocks/DS-pr-my-assignments.html
     status: implemented   # D-028: the student's own reviewer grade; D-032: file types; D-032: a link, a file or both
   - id: DS-pr-style-tile
@@ -95,66 +95,66 @@ designs:
   - id: DS-pr-register
     kind: screen
     source: web/src/pages/AccountPages.tsx
-    screenshots: [screens/DS-pr-register.light.png, screens/DS-pr-register.dark.png, screens/DS-pr-register.password-check.light.png, screens/DS-pr-register.password-check.dark.png, screens/DS-pr-register.password-check.narrow.light.png, screens/DS-pr-register.password-check.narrow.dark.png]
+    screenshots: [screens/DS-pr-register.light.png, screens/DS-pr-register.dark.png, screens/DS-pr-register.password-check.light.png, screens/DS-pr-register.password-check.dark.png, screens/DS-pr-register.password-check.narrow.light.png, screens/DS-pr-register.password-check.narrow.dark.png, screens/DS-pr-register.en.dark.png, screens/DS-pr-register.en.light.png]
     design_ref: mocks/DS-pr-register.html
     status: implemented  # D-030: password hint; D-032: start page line (same Hero as DS-pr-login)
   - id: DS-pr-check-email
     kind: screen
     source: web/src/pages/AccountPages.tsx
-    screenshots: [screens/DS-pr-check-email.light.png, screens/DS-pr-check-email.dark.png]
+    screenshots: [screens/DS-pr-check-email.light.png, screens/DS-pr-check-email.dark.png, screens/DS-pr-check-email.en.dark.png, screens/DS-pr-check-email.en.light.png]
     design_ref: mocks/DS-pr-check-email.html
     status: implemented
   - id: DS-pr-verify
     kind: screen
     source: web/src/pages/AccountPages.tsx
-    screenshots: [screens/DS-pr-verify.light.png, screens/DS-pr-verify.dark.png]
+    screenshots: [screens/DS-pr-verify.light.png, screens/DS-pr-verify.dark.png, screens/DS-pr-verify.en.dark.png, screens/DS-pr-verify.en.light.png]
     design_ref: mocks/DS-pr-verify.html
     status: implemented
   - id: DS-pr-forgot
     kind: screen
     source: web/src/pages/AccountPages.tsx
-    screenshots: [screens/DS-pr-forgot.light.png, screens/DS-pr-forgot.dark.png]
+    screenshots: [screens/DS-pr-forgot.light.png, screens/DS-pr-forgot.dark.png, screens/DS-pr-forgot.en.dark.png, screens/DS-pr-forgot.en.light.png]
     design_ref: mocks/DS-pr-forgot.html
     status: implemented
   - id: DS-pr-reset
     kind: screen
     source: web/src/pages/AccountPages.tsx
-    screenshots: [screens/DS-pr-reset.light.png, screens/DS-pr-reset.dark.png, screens/DS-pr-reset.password-check.light.png, screens/DS-pr-reset.password-check.dark.png, screens/DS-pr-reset.password-check.narrow.light.png, screens/DS-pr-reset.password-check.narrow.dark.png]
+    screenshots: [screens/DS-pr-reset.light.png, screens/DS-pr-reset.dark.png, screens/DS-pr-reset.password-check.light.png, screens/DS-pr-reset.password-check.dark.png, screens/DS-pr-reset.password-check.narrow.light.png, screens/DS-pr-reset.password-check.narrow.dark.png, screens/DS-pr-reset.en.dark.png, screens/DS-pr-reset.en.light.png]
     design_ref: mocks/DS-pr-reset.html
     status: implemented  # D-030: password hint
   - id: DS-pr-review
     kind: screen
     source: web/src/pages/ReviewPage.tsx
-    screenshots: [screens/DS-pr-review.light.png, screens/DS-pr-review.dark.png, screens/DS-pr-review.sent.light.png, screens/DS-pr-review.sent.dark.png]
+    screenshots: [screens/DS-pr-review.light.png, screens/DS-pr-review.dark.png, screens/DS-pr-review.sent.light.png, screens/DS-pr-review.sent.dark.png, screens/DS-pr-review.en.dark.png, screens/DS-pr-review.en.light.png]
     design_ref: mocks/DS-pr-review.html
     status: implemented   # D-032: only what was submitted; shown in DS-pr-calibration.link-only, the same Project block
   - id: DS-pr-notifications
     kind: screen
     source: web/src/pages/NotificationsPage.tsx
-    screenshots: [screens/DS-pr-notifications.light.png, screens/DS-pr-notifications.dark.png]
+    screenshots: [screens/DS-pr-notifications.light.png, screens/DS-pr-notifications.dark.png, screens/DS-pr-notifications.en.dark.png, screens/DS-pr-notifications.en.light.png]
     design_ref: mocks/DS-pr-notifications.html
     status: implemented   # D-027: a dispute decided
   - id: DS-pr-calibration
     kind: screen
     source: web/src/pages/CalibrationPage.tsx
-    screenshots: [screens/DS-pr-calibration.light.png, screens/DS-pr-calibration.dark.png, screens/DS-pr-calibration.sent.light.png, screens/DS-pr-calibration.sent.dark.png, screens/DS-pr-calibration.link-only.light.png, screens/DS-pr-calibration.link-only.dark.png, screens/DS-pr-calibration.link-only.narrow.light.png, screens/DS-pr-calibration.link-only.narrow.dark.png]
+    screenshots: [screens/DS-pr-calibration.light.png, screens/DS-pr-calibration.dark.png, screens/DS-pr-calibration.sent.light.png, screens/DS-pr-calibration.sent.dark.png, screens/DS-pr-calibration.link-only.light.png, screens/DS-pr-calibration.link-only.dark.png, screens/DS-pr-calibration.link-only.narrow.light.png, screens/DS-pr-calibration.link-only.narrow.dark.png, screens/DS-pr-calibration.en.dark.png, screens/DS-pr-calibration.en.light.png]
     design_ref: mocks/DS-pr-calibration.html
     status: implemented   # D-032: only what was submitted, the same Project block as DS-pr-review
   - id: DS-pr-results-list
     kind: screen
     source: web/src/pages/ResultsPage.tsx
-    screenshots: [screens/DS-pr-results-list.light.png, screens/DS-pr-results-list.dark.png, screens/DS-pr-results-list.before.light.png, screens/DS-pr-results-list.before.dark.png, screens/DS-pr-results-list.empty.light.png, screens/DS-pr-results-list.empty.dark.png]
+    screenshots: [screens/DS-pr-results-list.light.png, screens/DS-pr-results-list.dark.png, screens/DS-pr-results-list.before.light.png, screens/DS-pr-results-list.before.dark.png, screens/DS-pr-results-list.empty.light.png, screens/DS-pr-results-list.empty.dark.png, screens/DS-pr-results-list.en.dark.png, screens/DS-pr-results-list.en.light.png]
     design_ref: mocks/DS-pr-results-list.html
     status: implemented
   - id: DS-pr-results
     kind: screen
     source: web/src/pages/ResultsPage.tsx
-    screenshots: [screens/DS-pr-results.light.png, screens/DS-pr-results.dark.png, screens/DS-pr-results.form.light.png, screens/DS-pr-results.form.dark.png, screens/DS-pr-results.professor.light.png, screens/DS-pr-results.professor.dark.png, screens/DS-pr-results.rating.light.png, screens/DS-pr-results.rating.dark.png, screens/DS-pr-results.rating.narrow.light.png, screens/DS-pr-results.rating.narrow.dark.png, screens/DS-pr-results.rating-closed.light.png, screens/DS-pr-results.rating-closed.dark.png, screens/DS-pr-results.rating-closed.narrow.light.png, screens/DS-pr-results.rating-closed.narrow.dark.png, screens/DS-pr-results.rating-saved.light.png]
+    screenshots: [screens/DS-pr-results.light.png, screens/DS-pr-results.dark.png, screens/DS-pr-results.form.light.png, screens/DS-pr-results.form.dark.png, screens/DS-pr-results.professor.light.png, screens/DS-pr-results.professor.dark.png, screens/DS-pr-results.rating.light.png, screens/DS-pr-results.rating.dark.png, screens/DS-pr-results.rating.narrow.light.png, screens/DS-pr-results.rating.narrow.dark.png, screens/DS-pr-results.rating-closed.light.png, screens/DS-pr-results.rating-closed.dark.png, screens/DS-pr-results.rating-closed.narrow.light.png, screens/DS-pr-results.rating-closed.narrow.dark.png, screens/DS-pr-results.rating-saved.light.png, screens/DS-pr-results.en.dark.png, screens/DS-pr-results.en.light.png, screens/DS-pr-results.student.en.dark.png, screens/DS-pr-results.student.en.light.png]
     design_ref: mocks/DS-pr-results.html
     status: implemented   # D-027: dispute column, form and history; D-028: the professor's feedback rating
   - id: DS-pr-disputes
     kind: screen
     source: web/src/pages/DisputesPage.tsx
-    screenshots: [screens/DS-pr-disputes.light.png, screens/DS-pr-disputes.dark.png]
+    screenshots: [screens/DS-pr-disputes.light.png, screens/DS-pr-disputes.dark.png, screens/DS-pr-disputes.en.dark.png, screens/DS-pr-disputes.en.light.png]
     design_ref: mocks/DS-pr-disputes.html
     status: implemented
