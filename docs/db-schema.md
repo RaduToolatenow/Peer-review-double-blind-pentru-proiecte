@@ -105,6 +105,7 @@ erDiagram
         text description
         text file_key
         text file_type
+        jsonb name_warning
     }
     reviews {
         uuid id PK
@@ -226,6 +227,10 @@ Regula este în [api/src/assignments/assignment-scope.ts](../api/src/assignments
 3. O echipă lăsată pe dinafară nu intră în alocare. Membrii ei pot evalua în continuare.
 
 Pentru altă grilă la alte echipe, profesorul trimite încă o grilă aceleiași clase, cu alte echipe alese.
+
+## Numele găsite în fișierul predat (D-038)
+
+`submissions.name_warning` (JSONB, opțional) ține numele de familie ale membrilor echipei găsite în textul fișierului curățat, și unde: `[{ "surname": "Popescu", "page": 2 }]` pentru un PDF, `{ "file": "proiect/README.md" }` pentru un fișier din ZIP, doar `surname` pentru un document întreg. `NULL` când nu s-a găsit niciunul. Se scrie la fiecare predare cu un fișier nou; o înlocuire fără fișier nou îl păstrează. Ajunge doar la echipă, în `GET /api/my/assignments` și în răspunsul predării. Căutarea e în [api/src/submissions/find-names.ts](../api/src/submissions/find-names.ts), textul în [file-text.ts](../api/src/submissions/file-text.ts).
 
 ## Alocarea (D-022)
 

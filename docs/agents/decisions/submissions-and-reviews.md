@@ -58,7 +58,7 @@
 - **Rule:** After cleaning (D-032), the server reads the text of a submitted DOCX, PPTX, ODT, ODP, PDF, and of the documents and text files inside a ZIP, and looks for the surname of every member of the team, taken from their email `firstname.lastname@...` (the part after the dot, at least 3 letters), as a whole word, ignoring case and diacritics. When it finds one, the submission is saved anyway, and a warning saying where (page N, file X in the ZIP) is kept on the submission and shown on the team's card until a new file replaces it. A PDF is read up to a page and time limit; past it the check stops without blocking the submission. Text in images or scanned pages is not read, and the warning says so. The app's texts say that file properties are cleaned, not the text.
 - **Why:** The professor interviewed on 2026-12-02 asked what happens when a student writes their name in the file. The app claimed that names disappear from uploaded files, but only file properties were cleaned. The user chose correct texts and a warning, not a refusal, since a common surname can match by chance.
 - **Rejected:** Refusing the submission; a reviewer flagging the name; removing names from the text automatically; looking for first names.
-- **Evidence:** to be filled by the build.
+- **Evidence:** api/src/submissions/find-names.ts (surnames, whole-word match), api/src/submissions/file-text.ts (the text of DOCX, PPTX, ODT, ODP, PDF through pdfjs-dist with 200 pages and 10 seconds, and ZIP entries), api/src/submissions/submissions.service.ts (`store`, `myAssignments`), api/prisma/migrations/20261202200000_submission_name_warning/, web/src/pages/MyAssignmentsPage.tsx (`NameWarning`), web/src/i18n/ro.ts and en.ts (`hero.points`, `myAssignments.authorRemoved`, `anonymity`, `nameFound`), api/test/find-names.spec.ts, api/test/submissions-api.spec.ts.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-02
 
@@ -68,6 +68,6 @@
 - **Rule:** The student's menu has "De evaluat" (`/de-evaluat`), which lists, per assignment, the student's reviews with their state and the review deadline, and the reviewer grade once it is shown (D-028). "Temele mele" shows only the team's submission. An assignment where the student only reviews (Q-011) appears only in "De evaluat".
 - **Why:** The professor interviewed on 2026-12-02 found that the reviews mixed into the submission card are easy to confuse. The user chose a separate page.
 - **Rejected:** Two cards per assignment on one page; two tabs on "Temele mele".
-- **Evidence:** to be filled by the build.
+- **Evidence:** api/src/submissions/submissions.service.ts (`myReviews`, `myAssignments`, `studentAssignments`), api/src/submissions/submissions.controller.ts (`GET /api/my/reviews`), web/src/pages/ToReviewPage.tsx, web/src/pages/MyAssignmentsPage.tsx, web/src/Layout.tsx, web/src/App.tsx, api/test/reviews-api.spec.ts, api/test/allocation-api.spec.ts, api/test/reviewer-grades-api.spec.ts, api/test/submissions-api.spec.ts.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-02
