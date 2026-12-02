@@ -343,6 +343,15 @@ const messages = {
     ro: 'Evaluarea ta de calibrare nu se notează.',
     en: 'Your calibration review is not rated.',
   },
+  'results.shortReason': {
+    ro: 'Scrie un motiv de cel puțin 20 de caractere.',
+    en: 'Write a reason of at least 20 characters.',
+  },
+  'results.notExcludable': {
+    ro: 'Doar o evaluare trimisă de un student se poate exclude, nu calibrarea ta.',
+    en: 'Only a review sent by a student can be excluded, not your calibration.',
+  },
+  'results.alreadyExcluded': { ro: 'Evaluarea a fost deja exclusă.', en: 'This review has already been excluded.' },
   'disputes.notFound': { ro: 'Nu am găsit contestația.', en: 'Dispute not found.' },
   'disputes.wrongLevel': {
     ro: 'Alege nivelul corect pentru acest criteriu.',

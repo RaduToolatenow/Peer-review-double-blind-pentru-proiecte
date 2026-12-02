@@ -35,6 +35,9 @@ export async function loadGrading(prisma: PrismaService, where: { id: string; cr
               id: true,
               reviewerId: true,
               isCalibration: true,
+              // D-039: the professor's exclusion; never who excluded, which is always the professor.
+              excludedAt: true,
+              exclusionReason: true,
               rating: { select: { rating: true } },
               scores: {
                 select: { criterionId: true, feedback: true, level: { select: { score: true, descriptor: true } } },
@@ -95,6 +98,7 @@ export async function loadReviewerGrades(prisma: PrismaService, grading: Grading
           levels: Object.fromEntries(r.scores.map((score) => [score.criterionId, score.level.score])),
           upheld: Object.fromEntries(r.disputes.flatMap((d) => (d.newLevel ? [[d.criterionId, d.newLevel.score]] : []))),
           rating: r.rating?.rating ?? null,
+          excluded: r.excludedAt !== null,
         })),
     ),
     ...unsent.map((r) => ({
@@ -109,12 +113,16 @@ export async function loadReviewerGrades(prisma: PrismaService, grading: Grading
   return reviewerGrades(criteria, reviews, own);
 }
 
-/** A sent review as the grade functions see it: an upheld dispute's new level replaces the reviewer's (D-027). */
+/**
+ * A sent review as the grade functions see it: an upheld dispute's new level replaces the
+ * reviewer's (D-027); an excluded one is marked so it counts nowhere (D-039).
+ */
 export function sentReview(
   submissionId: string,
   review: {
     reviewerId: string;
     isCalibration: boolean;
+    excludedAt: Date | null;
     scores: { criterionId: string; level: { score: number } }[];
     disputes: { criterionId: string; newLevel: { score: number } | null }[];
   },
@@ -124,6 +132,7 @@ export function sentReview(
     submissionId,
     reviewerId: review.reviewerId,
     calibration: review.isCalibration,
+    excluded: review.excludedAt !== null,
     levels: Object.fromEntries(review.scores.map((score) => [score.criterionId, upheld.get(score.criterionId) ?? score.level.score])),
   };
 }

@@ -7,7 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { checkScores, INVALID_REVIEW, ReviewDto } from '../reviews/review.dto';
 import { submissionView } from '../submissions/submissions.service';
 import { csvDecimal, toCsv } from './csv';
-import { aggregate } from './grade';
+import { aggregate, disagreement } from './grade';
 import { loadGrading, loadReviewerGrades, round2 } from './grading';
 
 const NOT_FOUND = msg('grades.submissionNotFound');
@@ -134,6 +134,10 @@ export class GradesService {
         calibrated: s.reviews.some((r) => r.isCalibration),
         disputes: disputeCounts(s.reviews.flatMap((r) => r.disputes)),
       })),
+      // D-039: the teams whose reviewers disagree, so the page lists them first, marked.
+      disagreements: submissions
+        .filter((s) => disagreement(criteria, reviews.filter((r) => r.submissionId === s.id)))
+        .map((s) => s.teamId),
       // D-014: numbered in the order of their random ids, which says nothing about who they are.
       reviewers: [...reviewerGrades.keys()]
         .sort()

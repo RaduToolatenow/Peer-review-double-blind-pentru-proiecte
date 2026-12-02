@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, ParseUUIDPipe, Po
 import { AuthenticatedRequest, Roles, SessionGuard } from '../auth/session.guard';
 import { Role } from '../generated/prisma/enums';
 import { DisputeDto } from './dispute.dto';
+import { ExclusionDto } from './exclusion.dto';
 import { RatingDto } from './rating.dto';
 import { ResultsService } from './results.service';
 
@@ -52,5 +53,19 @@ export class ResultsController {
     @Body() dto: RatingDto,
   ) {
     return this.results.rate(request.user.id, id, teamId, number, dto);
+  }
+
+  /** D-039: the professor excludes a team's sent peer review from the grade, by its number. */
+  @Post('assignments/:id/teams/:teamId/reviews/:number/exclusion')
+  @HttpCode(200)
+  @Roles(Role.PROFESSOR, Role.ADMIN)
+  exclude(
+    @Req() request: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('teamId', ParseUUIDPipe) teamId: string,
+    @Param('number', ParseIntPipe) number: number,
+    @Body() dto: ExclusionDto,
+  ) {
+    return this.results.exclude(request.user.id, id, teamId, number, dto);
   }
 }

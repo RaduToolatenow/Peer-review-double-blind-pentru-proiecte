@@ -18,6 +18,8 @@ export interface SentReview {
   /** The professor's calibration review, counted at reliability 1 and used as the reference. */
   calibration: boolean;
   levels: Record<string, number>;
+  /** D-039: excluded by the professor; it counts in no grade, no reliability and no reference. */
+  excluded?: boolean;
 }
 
 export interface ReviewerReliability {
@@ -45,11 +47,17 @@ function bySubmission(reviews: SentReview[]): Map<string, SentReview[]> {
   return groups;
 }
 
+/** D-039: the reviews that count, without those the professor excluded. */
+function notExcluded(reviews: SentReview[]): SentReview[] {
+  return reviews.filter((r) => !r.excluded);
+}
+
 /**
  * Each peer reviewer's reliability: 1 − the weighted mean of |level − reference| ÷ range, where the
  * reference is the professor's level on a calibrated submission, otherwise the other peers' median.
  */
-export function reliabilities(criteria: GradeCriterion[], reviews: SentReview[]): Map<string, ReviewerReliability> {
+export function reliabilities(criteria: GradeCriterion[], sent: SentReview[]): Map<string, ReviewerReliability> {
+  const reviews = notExcluded(sent);
   const groups = bySubmission(reviews);
   const sums = new Map<string, { deviation: number; weight: number }>();
   const result = new Map<string, ReviewerReliability>();
@@ -108,10 +116,11 @@ export function explain(
   sent: SentReview[],
   reliability: Map<string, ReviewerReliability>,
 ): Explanation {
-  const weights = sent.map((r) => (r.calibration ? 1 : (reliability.get(r.reviewerId)?.reliability ?? 1)));
+  // D-039: an excluded review stays in the list, at weight 0.
+  const weights = sent.map((r) => (r.excluded ? 0 : r.calibration ? 1 : (reliability.get(r.reviewerId)?.reliability ?? 1)));
   const readers = weights.reduce((sum, w) => sum + w, 0);
   const totalWeight = criteria.reduce((sum, c) => sum + c.weight, 0);
-  if (sent.length === 0 || totalWeight === 0) {
+  if (notExcluded(sent).length === 0 || totalWeight === 0) {
     return { weights, criteria: criteria.map((c) => ({ id: c.id, mean: null, scaled: null })), grade: null };
   }
   let score = 0;
@@ -135,6 +144,24 @@ export function aggregate(
   return new Map(submissionIds.map((id) => [id, explain(criteria, groups.get(id) ?? [], reliability).grade]));
 }
 
+/** D-039: two levels at least half of the criterion's scale apart. */
+export const DISAGREE_FROM = 0.5;
+
+/**
+ * D-039: whether one submission's reviewers disagree: on at least one criterion, the highest and
+ * lowest level of its sent, not excluded peer reviews are at least half of the criterion's scale
+ * apart. The professor's calibration does not count.
+ */
+export function disagreement(criteria: GradeCriterion[], sent: SentReview[]): boolean {
+  const peers = notExcluded(sent).filter((r) => !r.calibration);
+  return criteria.some((criterion) => {
+    const levels = peers.map((r) => r.levels[criterion.id]);
+    if (levels.length < 2) return false;
+    // The same tolerance as the flag, so exactly half is not missed by a rounding error.
+    return (Math.max(...levels) - Math.min(...levels)) / (criterion.highest - criterion.lowest) >= DISAGREE_FROM - 1e-9;
+  });
+}
+
 /**
  * D-028: one of a reviewer's own peer reviews, as the reviewer grade sees it: the levels they gave
  * (never replaced by a dispute), the levels of upheld disputes, and the professor's 1–5 rating.
@@ -150,16 +177,20 @@ export interface OwnReview {
   rating: number | null;
   /** False for an unsent review that does not count yet (before the review deadline). */
   counts?: boolean;
+  /** D-039: a sent review the professor excluded; it counts 1. */
+  excluded?: boolean;
 }
 
 export interface ReviewGrade {
   id: string;
   sent: boolean;
-  /** 0–1, or null without a reference or when unsent. */
+  /** 0–1, or null without a reference, when unsent or when excluded. */
   accuracy: number | null;
   rating: number | null;
   grade: number | null;
   counted: boolean;
+  /** D-039: present, and true, only on a review the professor excluded. */
+  excluded?: true;
 }
 
 export interface ReviewerGrade {
@@ -183,11 +214,12 @@ function onTen(score: number): number {
  * D-028: each reviewer's grade, the mean of their reviews' grades. A sent review's accuracy is
  * 1 − its weighted deviation from the D-025 reference, where an upheld dispute's level is the
  * reference for its criterion; its grade mixes accuracy and the professor's rating 70/30, uses
- * whichever of the two exists alone, and is left out with neither. A counted unsent review is 1.
+ * whichever of the two exists alone, and is left out with neither. A counted unsent review is 1,
+ * and so is a review the professor excluded (D-039), which is no one's reference either.
  * `sent` holds every sent review as the grades see them (D-027 levels), for the references.
  */
 export function reviewerGrades(criteria: GradeCriterion[], sent: SentReview[], own: OwnReview[]): Map<string, ReviewerGrade> {
-  const groups = bySubmission(sent);
+  const groups = bySubmission(notExcluded(sent));
   const result = new Map<string, ReviewerGrade>();
   // The unrounded review grades, for the mean.
   const raw = new Map<ReviewGrade, number>();
@@ -200,6 +232,12 @@ export function reviewerGrades(criteria: GradeCriterion[], sent: SentReview[], o
       const unsent: ReviewGrade = { id: review.id, sent: false, accuracy: null, rating: null, grade: counted ? 1 : null, counted };
       entry.reviews.push(unsent);
       if (counted) raw.set(unsent, 1);
+      continue;
+    }
+    if (review.excluded) {
+      const excluded: ReviewGrade = { id: review.id, sent: true, accuracy: null, rating: review.rating, grade: 1, counted: true, excluded: true };
+      entry.reviews.push(excluded);
+      raw.set(excluded, 1);
       continue;
     }
     const others = (groups.get(review.submissionId) ?? []).filter((r) => r.reviewerId !== review.reviewerId);

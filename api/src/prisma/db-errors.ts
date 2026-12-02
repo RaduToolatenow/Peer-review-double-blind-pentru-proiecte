@@ -71,3 +71,18 @@ export function isRatingOutOfRange(error: unknown): boolean {
 export function isUnratableReview(error: unknown): boolean {
   return messageOf(error).includes('review rating needs a sent peer review');
 }
+
+/** D-039: an exclusion's reason shorter than 20 characters after trimming. */
+export function isShortExclusionReason(error: unknown): boolean {
+  return messageOf(error).includes('reviews_exclusion_reason_length');
+}
+
+/** D-039: only a sent peer review is excluded, never the professor's calibration review. */
+export function isUnexcludableReview(error: unknown): boolean {
+  return messageOf(error).includes('review exclusion needs a sent peer review');
+}
+
+/** D-039: an exclusion never changes. */
+export function isAlreadyExcluded(error: unknown): boolean {
+  return messageOf(error).includes('review is already excluded');
+}

@@ -1,9 +1,17 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { teamIsEvaluated } from '../assignments/assignment-scope';
 import { msg } from '../i18n/messages';
-import { isRatingOutOfRange, isUnratableReview, isUniqueViolation } from '../prisma/db-errors';
+import {
+  isAlreadyExcluded,
+  isRatingOutOfRange,
+  isShortExclusionReason,
+  isUnexcludableReview,
+  isUnratableReview,
+  isUniqueViolation,
+} from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { DisputeDto } from './dispute.dto';
+import { ExclusionDto } from './exclusion.dto';
 import { explain } from './grade';
 import { Grading, loadGrading, round2 } from './grading';
 import { RatingDto } from './rating.dto';
@@ -23,7 +31,8 @@ function isShortArgument(error: unknown): boolean {
 /**
  * D-026: every step of one submission's grade, the reviewers only as numbers in the order of
  * their review ids; the professor's calibration is one of them, unlabelled. D-027: each level
- * row carries its dispute's history, never who filed it.
+ * row carries its dispute's history, never who filed it. D-039: an excluded review keeps its
+ * number, with the professor's reason and date, never who wrote it.
  */
 function view({ assignment, criteria, reviews, reliability }: Grading, submission: GradedSubmission) {
   const sent = reviews.filter((r) => r.submissionId === submission.id);
@@ -38,7 +47,14 @@ function view({ assignment, criteria, reviews, reliability }: Grading, submissio
     disputeDeadline: assignment.disputeDeadline,
     canDispute: now >= assignment.reviewDeadline && now < assignment.disputeDeadline,
     grade: explained.grade,
-    reviewers: explained.weights.map((weight, index) => ({ number: index + 1, weight: round2(weight) })),
+    reviewers: explained.weights.map((weight, index) => {
+      const review = submission.reviews[index];
+      return {
+        number: index + 1,
+        weight: round2(weight),
+        excluded: review.excludedAt ? { reason: review.exclusionReason!, at: review.excludedAt } : null,
+      };
+    }),
     criteria: criteria.map((criterion, c) => {
       const step = explained.criteria[c];
       return {
@@ -204,6 +220,36 @@ export class ResultsService {
       }
       if (isUnratableReview(error)) {
         throw new ConflictException(msg('results.calibrationNotRated'));
+      }
+      throw error;
+    }
+    return this.forProfessor(userId, assignmentId, teamId);
+  }
+
+  /**
+   * D-039: the professor excludes a team's sent peer review, chosen by its number, once, with a
+   * reason the team sees. The database refuses a calibration, a second exclusion and a short reason.
+   */
+  async exclude(userId: string, assignmentId: string, teamId: string, number: number, dto: ExclusionDto) {
+    const grading = await this.professorGrading(userId, assignmentId);
+    const review = this.teamSubmission(grading, teamId).reviews[number - 1];
+    if (!review) {
+      throw new NotFoundException(msg('reviews.notFound'));
+    }
+    try {
+      await this.prisma.review.update({
+        where: { id: review.id },
+        data: { excludedAt: new Date(), excludedById: userId, exclusionReason: dto.reason.trim() },
+      });
+    } catch (error) {
+      if (isShortExclusionReason(error)) {
+        throw new BadRequestException(msg('results.shortReason'));
+      }
+      if (isUnexcludableReview(error)) {
+        throw new ConflictException(msg('results.notExcludable'));
+      }
+      if (isAlreadyExcluded(error)) {
+        throw new ConflictException(msg('results.alreadyExcluded'));
       }
       throw error;
     }
