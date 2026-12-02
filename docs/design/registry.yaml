@@ -5,7 +5,7 @@ designs:
   - id: DS-pr-login
     kind: screen
     source: web/src/LoginPage.tsx
-    screenshots: [screens/DS-pr-login.light.png, screens/DS-pr-login.dark.png, screens/DS-pr-login.file-types.light.png, screens/DS-pr-login.file-types.dark.png, screens/DS-pr-login.file-types.narrow.light.png, screens/DS-pr-login.file-types.narrow.dark.png, screens/DS-pr-login.en.dark.png, screens/DS-pr-login.en.light.png]
+    screenshots: [screens/DS-pr-login.light.png, screens/DS-pr-login.dark.png, screens/DS-pr-login.file-types.light.png, screens/DS-pr-login.file-types.dark.png, screens/DS-pr-login.file-types.narrow.light.png, screens/DS-pr-login.file-types.narrow.dark.png, screens/DS-pr-login.en.dark.png, screens/DS-pr-login.en.light.png, screens/DS-pr-login.en.narrow.light.png, screens/DS-pr-login.en.narrow.dark.png]
     design_ref: mocks/DS-pr-login.html
     status: implemented  # D-032: file types; D-037: RO / EN switch at the top of the card, built 2026-12-02
   - id: DS-pr-home
@@ -77,7 +77,7 @@ designs:
   - id: DS-pr-admin-admins
     kind: screen
     source: web/src/pages/AdminsPage.tsx
-    screenshots: [screens/DS-pr-admin-admins.light.png, screens/DS-pr-admin-admins.dark.png, screens/DS-pr-admin-admins.narrow.light.png, screens/DS-pr-admin-admins.narrow.dark.png, screens/DS-pr-admin-admins.added.light.png, screens/DS-pr-admin-admins.added.dark.png, screens/DS-pr-admin-admins.added.narrow.light.png, screens/DS-pr-admin-admins.added.narrow.dark.png, screens/DS-pr-admin-admins.refused.light.png, screens/DS-pr-admin-admins.refused.dark.png, screens/DS-pr-admin-admins.refused.narrow.light.png, screens/DS-pr-admin-admins.refused.narrow.dark.png, screens/DS-pr-admin-admins.en.dark.png, screens/DS-pr-admin-admins.en.light.png]
+    screenshots: [screens/DS-pr-admin-admins.light.png, screens/DS-pr-admin-admins.dark.png, screens/DS-pr-admin-admins.narrow.light.png, screens/DS-pr-admin-admins.narrow.dark.png, screens/DS-pr-admin-admins.added.light.png, screens/DS-pr-admin-admins.added.dark.png, screens/DS-pr-admin-admins.added.narrow.light.png, screens/DS-pr-admin-admins.added.narrow.dark.png, screens/DS-pr-admin-admins.refused.light.png, screens/DS-pr-admin-admins.refused.dark.png, screens/DS-pr-admin-admins.refused.narrow.light.png, screens/DS-pr-admin-admins.refused.narrow.dark.png, screens/DS-pr-admin-admins.en.dark.png, screens/DS-pr-admin-admins.en.light.png, screens/DS-pr-admin-admins.en.narrow.light.png, screens/DS-pr-admin-admins.en.narrow.dark.png]
     design_ref: mocks/DS-pr-admin-admins.html
     status: implemented   # D-035: the admin invites an admin
   - id: DS-pr-my-assignments
@@ -95,7 +95,7 @@ designs:
   - id: DS-pr-register
     kind: screen
     source: web/src/pages/AccountPages.tsx
-    screenshots: [screens/DS-pr-register.light.png, screens/DS-pr-register.dark.png, screens/DS-pr-register.password-check.light.png, screens/DS-pr-register.password-check.dark.png, screens/DS-pr-register.password-check.narrow.light.png, screens/DS-pr-register.password-check.narrow.dark.png, screens/DS-pr-register.en.dark.png, screens/DS-pr-register.en.light.png]
+    screenshots: [screens/DS-pr-register.light.png, screens/DS-pr-register.dark.png, screens/DS-pr-register.password-check.light.png, screens/DS-pr-register.password-check.dark.png, screens/DS-pr-register.password-check.narrow.light.png, screens/DS-pr-register.password-check.narrow.dark.png, screens/DS-pr-register.en.dark.png, screens/DS-pr-register.en.light.png, screens/DS-pr-register.en.narrow.light.png, screens/DS-pr-register.en.narrow.dark.png]
     design_ref: mocks/DS-pr-register.html
     status: implemented  # D-030: password hint; D-032: start page line (same Hero as DS-pr-login)
   - id: DS-pr-check-email

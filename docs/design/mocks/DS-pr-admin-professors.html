@@ -46,16 +46,17 @@
         </p>
 
         <div class="table-wrap">
-          <table class="data">
+          <!-- On a narrow screen each row is a block with the column name beside the value (table.data.stack in styles.css). -->
+          <table class="data stack">
             <thead><tr><th>Profesor</th><th>Email</th><th>Schițe</th><th>Grile active</th><th>Acțiuni</th></tr></thead>
             <tbody>
               <tr>
-                <td><a href="#">Cont test profesor</a></td><td>profesor@peer-review.test</td><td>2</td><td>1</td>
-                <td><button class="secondary" type="button" aria-label="Șterge Cont test profesor">Șterge</button></td>
+                <td data-label="Profesor"><a href="#">Cont test profesor</a></td><td data-label="Email">profesor@peer-review.test</td><td data-label="Schițe">2</td><td data-label="Grile active">1</td>
+                <td data-label="Acțiuni"><button class="secondary" type="button" aria-label="Șterge Cont test profesor">Șterge</button></td>
               </tr>
               <tr>
-                <td><a href="#">Ana Popescu</a></td><td>ana.popescu@ulbsibiu.ro</td><td>0</td><td>0</td>
-                <td><button class="secondary" type="button" aria-label="Șterge Ana Popescu">Șterge</button></td>
+                <td data-label="Profesor"><a href="#">Ana Popescu</a></td><td data-label="Email">ana.popescu@ulbsibiu.ro</td><td data-label="Schițe">0</td><td data-label="Grile active">0</td>
+                <td data-label="Acțiuni"><button class="secondary" type="button" aria-label="Șterge Ana Popescu">Șterge</button></td>
               </tr>
             </tbody>
           </table>

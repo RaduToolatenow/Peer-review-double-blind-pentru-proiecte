@@ -50,11 +50,12 @@
         <p class="error" role="alert">! Există deja un cont cu acest email.</p>
 
         <div class="table-wrap">
-          <table class="data">
+          <!-- On a narrow screen each row is a block with the column name beside the value (table.data.stack in styles.css). -->
+          <table class="data stack">
             <thead><tr><th>Administrator</th><th>Email</th></tr></thead>
             <tbody>
-              <tr><td>Cont test admin</td><td>admin@peer-review.test</td></tr>
-              <tr><td>Ion Ionescu</td><td>ion.ionescu@ulbsibiu.ro</td></tr>
+              <tr><td data-label="Administrator">Cont test admin</td><td data-label="Email">admin@peer-review.test</td></tr>
+              <tr><td data-label="Administrator">Ion Ionescu</td><td data-label="Email">ion.ionescu@ulbsibiu.ro</td></tr>
             </tbody>
           </table>
         </div>

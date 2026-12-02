@@ -105,7 +105,7 @@ export function ProfessorsPage() {
               <p className="muted">{t.professors.empty}</p>
             ) : (
               <div className="table-wrap">
-                <table className="data">
+                <table className="data stack">
                   <thead>
                     <tr>
                       <th>{t.professors.professor}</th>
@@ -118,13 +118,13 @@ export function ProfessorsPage() {
                   <tbody>
                     {professors.map((p) => (
                       <tr key={p.id}>
-                        <td>
+                        <td data-label={t.professors.professor}>
                           <Link to={`/profesori/${p.id}`}>{p.fullName}</Link>
                         </td>
-                        <td>{p.email}</td>
-                        <td>{p.draftCount}</td>
-                        <td>{p.activeCount}</td>
-                        <td>
+                        <td data-label={t.common.email}>{p.email}</td>
+                        <td data-label={t.professors.drafts}>{p.draftCount}</td>
+                        <td data-label={t.professors.active}>{p.activeCount}</td>
+                        <td data-label={t.professors.actions}>
                           <button
                             className="secondary"
                             type="button"

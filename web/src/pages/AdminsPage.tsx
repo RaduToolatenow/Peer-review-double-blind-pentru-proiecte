@@ -81,7 +81,7 @@ export function AdminsPage() {
               </p>
             )}
             <div className="table-wrap">
-              <table className="data">
+              <table className="data stack">
                 <thead>
                   <tr>
                     <th>{t.admins.admin}</th>
@@ -91,8 +91,8 @@ export function AdminsPage() {
                 <tbody>
                   {admins.map((admin) => (
                     <tr key={admin.id}>
-                      <td>{admin.fullName}</td>
-                      <td>{admin.email}</td>
+                      <td data-label={t.admins.admin}>{admin.fullName}</td>
+                      <td data-label={t.common.email}>{admin.email}</td>
                     </tr>
                   ))}
                 </tbody>
