@@ -135,6 +135,20 @@ describe('database constraints', () => {
     expect(tables).toEqual([]);
   });
 
+  it('has an index starting with the columns of every foreign key in public', async () => {
+    const uncovered = await ctx.prisma.$queryRaw<{ name: string }[]>`
+      SELECT c."conname" AS name FROM pg_constraint c
+      WHERE c."contype" = 'f' AND c."connamespace" = 'public'::regnamespace
+        AND NOT EXISTS (
+          SELECT 1 FROM pg_index i
+          WHERE i."indrelid" = c."conrelid"
+            AND (i."indkey"::int2[])[0:cardinality(c."conkey") - 1] @> c."conkey"
+            AND c."conkey" @> (i."indkey"::int2[])[0:cardinality(c."conkey") - 1]
+        )`;
+
+    expect(uncovered).toEqual([]);
+  });
+
   it('sets search_path on every function in public (D-036)', async () => {
     const functions = await ctx.prisma.$queryRaw<{ name: string }[]>`
       SELECT "proname" AS name FROM pg_proc
