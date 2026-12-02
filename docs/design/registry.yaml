@@ -19,7 +19,7 @@ designs:
     source: web/src/Layout.tsx, web/src/Brand.tsx
     screenshots: [screens/DS-pr-admin-professors.light.png, screens/DS-pr-admin-professors.dark.png, screens/DS-pr-menu.student.light.png, screens/DS-pr-menu.student.dark.png, screens/DS-pr-admin-professors.narrow.light.png, screens/DS-pr-admin-professors.narrow.dark.png]
     design_ref: mocks/DS-pr-menu.html
-    status: draft   # D-040: student menu gains De evaluat, to confirm
+    status: approved   # D-040: student menu gains De evaluat, confirmed 2026-12-02
   - id: DS-pr-active-rubrics
     kind: screen
     source: web/src/pages/ActiveRubricsPage.tsx
@@ -31,7 +31,7 @@ designs:
     source: web/src/pages/ActiveRubricDetailPage.tsx
     screenshots: [screens/DS-pr-active-rubric-detail.light.png, screens/DS-pr-active-rubric-detail.dark.png, screens/DS-pr-active-rubric-detail.reviewer-grade.light.png, screens/DS-pr-active-rubric-detail.reviewer-grade.dark.png, screens/DS-pr-active-rubric-detail.reviewer-grade.narrow.light.png, screens/DS-pr-active-rubric-detail.reviewer-grade.narrow.dark.png, screens/DS-pr-active-rubric-detail.csv.light.png, screens/DS-pr-active-rubric-detail.csv.dark.png, screens/DS-pr-active-rubric-detail.csv.narrow.light.png, screens/DS-pr-active-rubric-detail.csv.narrow.dark.png, screens/DS-pr-active-rubric-detail.link-only.light.png, screens/DS-pr-active-rubric-detail.link-only.dark.png, screens/DS-pr-active-rubric-detail.link-only.narrow.light.png, screens/DS-pr-active-rubric-detail.link-only.narrow.dark.png, screens/DS-pr-active-rubric-detail.en.dark.png, screens/DS-pr-active-rubric-detail.en.light.png]
     design_ref: mocks/DS-pr-active-rubric-detail.html
-    status: draft   # D-039: disagreement mark and order, to confirm
+    status: approved   # D-039: disagreement mark and order, confirmed 2026-12-02
   - id: DS-pr-rubric-drafts
     kind: screen
     source: web/src/pages/RubricDraftsPage.tsx
@@ -85,7 +85,7 @@ designs:
     source: web/src/pages/MyAssignmentsPage.tsx
     screenshots: [screens/DS-pr-my-assignments.light.png, screens/DS-pr-my-assignments.dark.png, screens/DS-pr-my-assignments.reviewer-only.light.png, screens/DS-pr-my-assignments.reviewer-only.dark.png, screens/DS-pr-my-assignments.reviews.light.png, screens/DS-pr-my-assignments.reviews.dark.png, screens/DS-pr-my-assignments.reviewer-grade.light.png, screens/DS-pr-my-assignments.reviewer-grade.dark.png, screens/DS-pr-my-assignments.reviewer-grade.narrow.light.png, screens/DS-pr-my-assignments.reviewer-grade.narrow.dark.png, screens/DS-pr-my-assignments.file-types.light.png, screens/DS-pr-my-assignments.file-types.dark.png, screens/DS-pr-my-assignments.file-types.narrow.light.png, screens/DS-pr-my-assignments.file-types.narrow.dark.png, screens/DS-pr-my-assignments.size-error.light.png, screens/DS-pr-my-assignments.size-error.dark.png, screens/DS-pr-my-assignments.neither.light.png, screens/DS-pr-my-assignments.neither.dark.png, screens/DS-pr-my-assignments.neither.narrow.light.png, screens/DS-pr-my-assignments.neither.narrow.dark.png, screens/DS-pr-my-assignments.link-only.light.png, screens/DS-pr-my-assignments.link-only.dark.png, screens/DS-pr-my-assignments.link-only.narrow.light.png, screens/DS-pr-my-assignments.link-only.narrow.dark.png, screens/DS-pr-my-assignments.keep-file.light.png, screens/DS-pr-my-assignments.keep-file.dark.png, screens/DS-pr-my-assignments.keep-file.narrow.light.png, screens/DS-pr-my-assignments.keep-file.narrow.dark.png, screens/DS-pr-my-assignments.en.dark.png, screens/DS-pr-my-assignments.en.light.png]
     design_ref: mocks/DS-pr-my-assignments.html
-    status: draft   # D-038: name warning and exact cleaning text; D-040: reviews moved to De evaluat, to confirm
+    status: approved   # D-038: name warning and exact cleaning text; D-040: reviews moved to De evaluat, confirmed 2026-12-02
   - id: DS-pr-style-tile
     kind: foundation
     source: web/src/styles.css
@@ -151,7 +151,7 @@ designs:
     source: web/src/pages/ResultsPage.tsx
     screenshots: [screens/DS-pr-results.light.png, screens/DS-pr-results.dark.png, screens/DS-pr-results.form.light.png, screens/DS-pr-results.form.dark.png, screens/DS-pr-results.professor.light.png, screens/DS-pr-results.professor.dark.png, screens/DS-pr-results.rating.light.png, screens/DS-pr-results.rating.dark.png, screens/DS-pr-results.rating.narrow.light.png, screens/DS-pr-results.rating.narrow.dark.png, screens/DS-pr-results.rating-closed.light.png, screens/DS-pr-results.rating-closed.dark.png, screens/DS-pr-results.rating-closed.narrow.light.png, screens/DS-pr-results.rating-closed.narrow.dark.png, screens/DS-pr-results.rating-saved.light.png, screens/DS-pr-results.en.dark.png, screens/DS-pr-results.en.light.png, screens/DS-pr-results.student.en.dark.png, screens/DS-pr-results.student.en.light.png]
     design_ref: mocks/DS-pr-results.html
-    status: draft   # D-039: exclude a review, to confirm
+    status: approved   # D-039: exclude a review, confirmed 2026-12-02
   - id: DS-pr-disputes
     kind: screen
     source: web/src/pages/DisputesPage.tsx
@@ -163,4 +163,4 @@ designs:
     source: null
     screenshots: []
     design_ref: mocks/DS-pr-to-review.html
-    status: draft   # D-040: the student's reviews on their own page, to confirm
+    status: approved   # D-040: the student's reviews on their own page, confirmed 2026-12-02

@@ -10,7 +10,7 @@
 - [x] Schelet cu autentificare și roluri
 - [x] CI cu teste și `ledger-lint.py`
 - [x] README și listă de task-uri
-- [ ] Discuția cu cadrul didactic și `INTERVIEW.md` început
+- [x] Discuția cu cadrul didactic și `INTERVIEW.md` început (2 dec.; cum ar folosi rezultatele rămâne de consemnat, Q-003)
 - [x] Deploy pe un URL public cu HTTPS (D-009)
 - [ ] Repo public și push (push-ul e făcut; repo-ul e încă privat)
 - [ ] Clarificat cu profesorul materialul pilotului (Q-002)

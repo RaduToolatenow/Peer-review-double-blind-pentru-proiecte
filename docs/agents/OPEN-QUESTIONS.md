@@ -42,6 +42,7 @@
 - **Status:** open
 - **Blocks:** INTERVIEW.md and the personal variable on results use.
 - **Who answers:** the student, after the interview
+- **Known (2026-12-02):** the interview took place (INTERVIEW.md); the professor's concerns were recorded, but what they said about using the results was not reported.
 
 ## Q-004 · What are the pilot rubric and the value of k?
 - **Status:** open
