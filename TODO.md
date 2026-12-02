@@ -62,5 +62,5 @@
   - [x] Protecție anti-spam la refresh repetat: 120 de cereri pe minut per cont sau IP, apoi 429 (D-031, Q-013)
   - [x] Limita de emailuri pe 15 minute în loc de o oră (D-033)
 - [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (41 de decizii; `AI_LOG.md` are o ciornă de 12 intrări de verificat; `SUBMISSION.md` nu există încă)
-- [x] Minim 25 de commit-uri pe minim 8 zile diferite (pe 2 dec., pe `origin/main`: 193 de commit-uri, pe 10 zile)
+- [x] Minim 25 de commit-uri pe minim 8 zile diferite (pe 2 dec., pe `origin/main`: 202 de commit-uri, pe 10 zile)
 - [ ] Video demo de 3–5 minute
