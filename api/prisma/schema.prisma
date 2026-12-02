@@ -98,6 +98,8 @@ model EmailToken {
   user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   assignment Assignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
 
+  @@index([userId])
+  @@index([assignmentId])
   @@map("email_tokens")
 }
 
@@ -155,6 +157,9 @@ model Assignment {
   notifications Notification[]
 
   @@unique([id, classId])
+  @@index([rubricId])
+  @@index([classId])
+  @@index([createdById])
   @@map("assignments")
 }
 
@@ -169,6 +174,7 @@ model AssignmentReviewer {
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([assignmentId, userId])
+  @@index([userId])
   @@map("assignment_reviewers")
 }
 
@@ -182,6 +188,7 @@ model AssignmentWithdrawal {
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([assignmentId, userId])
+  @@index([userId])
   @@map("assignment_withdrawals")
 }
 
@@ -196,6 +203,7 @@ model Class {
   teams       Team[]
   assignments Assignment[]
 
+  @@index([createdById])
   @@map("classes")
 }
 
@@ -210,6 +218,8 @@ model AssignmentTeam {
   team       Team       @relation(fields: [teamId, classId], references: [id, classId], onDelete: Cascade)
 
   @@id([assignmentId, teamId])
+  @@index([assignmentId, classId])
+  @@index([teamId, classId])
   @@map("assignment_teams")
 }
 
@@ -227,6 +237,7 @@ model Rubric {
   criteria    RubricCriterion[]
   assignments Assignment[]
 
+  @@index([createdById])
   @@map("rubrics")
 }
 
@@ -293,6 +304,8 @@ model TeamMember {
 
   @@id([teamId, userId])
   @@unique([classId, userId])
+  @@index([teamId, classId])
+  @@index([userId])
   @@map("team_members")
 }
 
@@ -313,6 +326,7 @@ model Submission {
   reviews    Review[]
 
   @@unique([assignmentId, teamId])
+  @@index([teamId])
   @@map("submissions")
 }
 
@@ -331,6 +345,7 @@ model Review {
   rating     ReviewRating?
 
   @@unique([submissionId, reviewerId])
+  @@index([reviewerId])
   @@map("reviews")
 }
 
@@ -347,6 +362,7 @@ model ReviewScore {
   level     CriterionLevel  @relation(fields: [levelId, criterionId], references: [id, criterionId])
 
   @@id([reviewId, criterionId])
+  @@index([criterionId, levelId])
   @@map("review_scores")
 }
 
@@ -374,6 +390,9 @@ model Dispute {
   notifications Notification[]
 
   @@unique([reviewId, criterionId])
+  @@index([criterionId, newLevelId])
+  @@index([authorId])
+  @@index([decidedById])
   @@map("disputes")
 }
 
@@ -388,6 +407,7 @@ model ReviewRating {
   review  Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
   ratedBy User   @relation(fields: [ratedById], references: [id])
 
+  @@index([ratedById])
   @@map("review_ratings")
 }
 
@@ -409,5 +429,7 @@ model Notification {
 
   // Unique per (user, assignment, kind) without a dispute and per (user, dispute) with one:
   // two partial unique indexes in the migration SQL, which Prisma cannot express.
+  @@index([assignmentId])
+  @@index([disputeId])
   @@map("notifications")
 }
