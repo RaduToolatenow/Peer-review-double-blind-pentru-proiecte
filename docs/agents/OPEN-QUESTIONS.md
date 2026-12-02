@@ -11,7 +11,7 @@
 ## Index
 - Q-001 · Fastify or NestJS for the API? · _answered_
 - Q-002 · What can the pilot review, given that colleagues' P1 projects are due the same day as this one?
-- Q-003 · Which professor or teaching assistant is interviewed, and what would make them use the results?
+- Q-003 · Which professor or teaching assistant is interviewed, and what would make them use the results? · _answered_
 - Q-004 · What are the pilot rubric and the value of k?
 - Q-005 · What are the aggregation and reliability methods? · _answered_
 - Q-006 · Where is the app deployed? · _answered_
@@ -39,10 +39,12 @@
 - **Who answers:** the course professor
 
 ## Q-003 · Which professor or teaching assistant is interviewed, and what would make them use the results?
-- **Status:** open
+- **Status:** answered 2026-12-02
 - **Blocks:** INTERVIEW.md and the personal variable on results use.
 - **Who answers:** the student, after the interview
 - **Known (2026-12-02):** the interview took place (INTERVIEW.md); the professor's concerns were recorded, but what they said about using the results was not reported.
+- **User answers (2026-12-02):** a professor, not named. The computed grade would be a partial grade, weight not decided; trust needs seriousness in both projects and reviews; a correct review would count for 10% of the project grade; the export goes to Excel; the lack of seriousness of students would stop them using the results.
+- **Answer:** recorded in INTERVIEW.md. The app does not combine the reviewer grade into the project grade; doing so (10%) would be a new decision, not built.
 
 ## Q-004 · What are the pilot rubric and the value of k?
 - **Status:** open

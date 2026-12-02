@@ -45,7 +45,7 @@
 - [x] Profesorul exclude o evaluare din notă, cu motiv; evaluarea exclusă are nota 1 la evaluator (D-039, D-025, D-028)
 - [x] Proiectele unde evaluatorii nu se înțeleg (cel puțin jumătate de scală) apar primele, marcate (D-039)
 - [x] Pagina „De evaluat” pentru student; „Temele mele” doar cu predarea echipei (D-040)
-- [ ] Consemnat în `INTERVIEW.md` cum ar folosi profesorul rezultatele (Q-003)
+- [x] Consemnat în `INTERVIEW.md` cum ar folosi profesorul rezultatele (Q-003)
 - [ ] De hotărât pentru o evaluare exclusă: dacă mai intră în „Evaluări primite”, dacă mai poate fi contestată și notată (D-039 nu spune)
 
 ## Opțional

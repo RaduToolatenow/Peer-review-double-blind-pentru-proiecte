@@ -23,6 +23,12 @@ Consemnat din ce a raportat studentul după discuție. Nu conține nimic adăuga
 - **D-039:** profesorul poate exclude o evaluare din notă, cu un motiv; proiectele unde evaluatorii nu se înțeleg (cel puțin jumătate de scală la un criteriu) apar primele, marcate, ca profesorul să știe unde să calibreze.
 - **D-040:** evaluările studentului au pagina lor, „De evaluat”; „Temele mele” rămâne doar cu predarea echipei.
 
-## Neconsemnat
+## Cum ar folosi rezultatele
 
-Ce a spus profesorul despre cum ar folosi rezultatele nu a fost raportat; Q-003 rămâne deschisă pentru acest punct.
+Răspunsurile profesorului, așa cum le-a raportat studentul:
+
+- **Nota calculată:** ar folosi-o ca notă parțială; nu știe exact cât ar cântări, dar ar fi o notă.
+- **Ce ar trebui să vadă ca să aibă încredere:** seriozitate, atât la proiecte, cât și la evaluări.
+- **Nota de evaluator:** ar puncta evaluarea corectă cu 10% din nota proiectului.
+- **Exportul:** în Excel.
+- **Ce l-ar face să nu folosească rezultatele:** lipsa de seriozitate a studenților.
