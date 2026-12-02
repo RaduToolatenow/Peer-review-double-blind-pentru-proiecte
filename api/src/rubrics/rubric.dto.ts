@@ -13,6 +13,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { msg } from '../i18n/messages';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
@@ -32,14 +33,14 @@ export interface CriterionInput {
 
 export class RubricDto {
   @Transform(trim)
-  @IsString({ message: 'Introdu titlul grilei.' })
-  @IsNotEmpty({ message: 'Introdu titlul grilei.' })
-  @MaxLength(200, { message: 'Titlul grilei are cel mult 200 de caractere.' })
+  @IsString({ message: msg('rubrics.enterTitle') })
+  @IsNotEmpty({ message: msg('rubrics.enterTitle') })
+  @MaxLength(200, { message: msg('rubrics.titleMax') })
   title!: string;
 
   // Each criterion is checked by checkCriteria, which names the criterion in its messages.
-  @IsArray({ message: 'Criteriile lipsesc.' })
-  @ArrayMaxSize(MAX_CRITERIA, { message: `O grilă are cel mult ${MAX_CRITERIA} de criterii.` })
+  @IsArray({ message: msg('rubrics.criteriaMissing') })
+  @ArrayMaxSize(MAX_CRITERIA, { message: msg('rubrics.criteriaMax', { max: MAX_CRITERIA }) })
   criteria!: CriterionInput[];
 }
 
@@ -57,28 +58,28 @@ export function checkCriteria(criteria: unknown[]): CriterionInput[] {
     const n = index + 1;
     const criterion = (raw ?? {}) as Partial<CriterionInput>;
     if (!isText(criterion.title, 200)) {
-      throw new BadRequestException(`Criteriul ${n}: introdu denumirea (cel mult 200 de caractere).`);
+      throw new BadRequestException(msg('rubrics.criterionTitle', { n }));
     }
     if (!isIntBetween(criterion.weight, 1, 100)) {
-      throw new BadRequestException(`Criteriul ${n}: ponderea este un număr întreg între 1 și 100.`);
+      throw new BadRequestException(msg('rubrics.criterionWeight', { n }));
     }
     const levels = Array.isArray(criterion.levels) ? criterion.levels : [];
     if (levels.length < 2) {
-      throw new BadRequestException(`Fiecare criteriu are cel puțin 2 niveluri. Verifică criteriul ${n}.`);
+      throw new BadRequestException(msg('rubrics.levelsMin', { n }));
     }
     if (levels.length > MAX_LEVELS) {
-      throw new BadRequestException(`Un criteriu are cel mult ${MAX_LEVELS} niveluri. Verifică criteriul ${n}.`);
+      throw new BadRequestException(msg('rubrics.levelsMax', { n, max: MAX_LEVELS }));
     }
     for (const level of levels) {
       if (!isIntBetween(level?.score, 0, 100)) {
-        throw new BadRequestException(`Criteriul ${n}: nota unui nivel este un număr întreg între 0 și 100.`);
+        throw new BadRequestException(msg('rubrics.levelScore', { n }));
       }
       if (!isText(level?.descriptor, 2000)) {
-        throw new BadRequestException(`Criteriul ${n}: descrie fiecare nivel (cel mult 2000 de caractere).`);
+        throw new BadRequestException(msg('rubrics.levelDescriptor', { n }));
       }
     }
     if (new Set(levels.map((level) => level.score)).size !== levels.length) {
-      throw new BadRequestException(`Nivelurile unui criteriu au note diferite. Verifică criteriul ${n}.`);
+      throw new BadRequestException(msg('rubrics.levelScoresDiffer', { n }));
     }
     return {
       title: criterion.title.trim(),
@@ -89,39 +90,39 @@ export function checkCriteria(criteria: unknown[]): CriterionInput[] {
 }
 
 export class SendRubricDto {
-  @IsUUID('all', { message: 'Alege clasa.' })
+  @IsUUID('all', { message: msg('rubrics.chooseClass') })
   classId!: string;
 
   @Transform(trim)
-  @IsString({ message: 'Introdu titlul temei.' })
-  @IsNotEmpty({ message: 'Introdu titlul temei.' })
-  @MaxLength(200, { message: 'Titlul temei are cel mult 200 de caractere.' })
+  @IsString({ message: msg('assignments.enterTitle') })
+  @IsNotEmpty({ message: msg('assignments.enterTitle') })
+  @MaxLength(200, { message: msg('assignments.titleMax') })
   title!: string;
 
   @IsOptional()
   @Transform(trim)
-  @IsString({ message: 'Descrierea este text.' })
-  @MaxLength(5000, { message: 'Descrierea are cel mult 5000 de caractere.' })
+  @IsString({ message: msg('assignments.descriptionText') })
+  @MaxLength(5000, { message: msg('assignments.descriptionMax') })
   description?: string;
 
-  @IsInt({ message: 'Fiecare proiect primește cel puțin o evaluare (k ≥ 1).' })
-  @Min(1, { message: 'Fiecare proiect primește cel puțin o evaluare (k ≥ 1).' })
+  @IsInt({ message: msg('rubrics.k') })
+  @Min(1, { message: msg('rubrics.k') })
   k!: number;
 
-  @IsISO8601({ strict: true }, { message: 'Introdu termenul de predare.' })
+  @IsISO8601({ strict: true }, { message: msg('assignments.enterSubmissionDeadline') })
   submissionDeadline!: string;
 
-  @IsISO8601({ strict: true }, { message: 'Introdu termenul de evaluare.' })
+  @IsISO8601({ strict: true }, { message: msg('assignments.enterReviewDeadline') })
   reviewDeadline!: string;
 
-  @IsISO8601({ strict: true }, { message: 'Introdu termenul de contestații.' })
+  @IsISO8601({ strict: true }, { message: msg('assignments.enterDisputeDeadline') })
   disputeDeadline!: string;
 
-  @IsIn(['ALL', 'SELECTED'], { message: 'Alege cui se aplică grila.' })
+  @IsIn(['ALL', 'SELECTED'], { message: msg('rubrics.chooseAppliesTo') })
   appliesTo!: 'ALL' | 'SELECTED';
 
   @IsOptional()
-  @IsArray({ message: 'Alege echipele.' })
-  @IsUUID('all', { each: true, message: 'Alege echipele.' })
+  @IsArray({ message: msg('rubrics.chooseTeams') })
+  @IsUUID('all', { each: true, message: msg('rubrics.chooseTeams') })
   teamIds?: string[];
 }

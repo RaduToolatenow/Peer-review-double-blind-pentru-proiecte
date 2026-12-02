@@ -1,7 +1,8 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { AssignmentsService } from '../assignments/assignments.service';
-import { checkNewDeadlines, DEADLINE_KEYS, formatRo } from '../assignments/deadlines';
+import { checkNewDeadlines, DEADLINE_KEYS } from '../assignments/deadlines';
 import { RubricScope } from '../generated/prisma/enums';
+import { msg } from '../i18n/messages';
 import {
   archiveAllowedFrom,
   isArchivedRubric,
@@ -12,7 +13,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { checkCriteria, CriterionInput, RubricDto, SendRubricDto } from './rubric.dto';
 import { RUBRIC_WITH_CRITERIA, rubricSummary, rubricView } from './rubric-view';
 
-const LOCKED = 'Grila a fost trimisă și nu se mai modifică. Fă o copie.';
+const LOCKED = msg('rubrics.locked');
 
 function criteriaCreate(criteria: CriterionInput[]) {
   return criteria.map((criterion, index) => ({
@@ -99,7 +100,7 @@ export class RubricsService {
       await this.prisma.rubric.delete({ where: { id } });
     } catch (error) {
       if (isForeignKeyViolation(error) || isLockedRubric(error)) {
-        throw new ConflictException('Grila a fost trimisă și nu se poate șterge.');
+        throw new ConflictException(msg('rubrics.sentCannotDelete'));
       }
       throw error;
     }
@@ -108,13 +109,13 @@ export class RubricsService {
   async archive(userId: string, id: string) {
     const rubric = await this.findOwn(userId, id);
     if (!rubric.lockedAt) {
-      throw new ConflictException('Doar o grilă trimisă se arhivează. O schiță se șterge.');
+      throw new ConflictException(msg('rubrics.archiveOnlySent'));
     }
     try {
       await this.prisma.rubric.update({ where: { id }, data: { archivedAt: new Date() } });
     } catch (error) {
       const from = archiveAllowedFrom(error);
-      if (from) throw new ConflictException(`Grila poate fi arhivată după ${formatRo(from)}.`);
+      if (from) throw new ConflictException(msg('rubrics.archiveAfter', { at: from.toISOString() }));
       throw error;
     }
     return this.get(userId, id);
@@ -128,10 +129,10 @@ export class RubricsService {
       include: { teams: { select: { id: true } } },
     });
     if (!klass) {
-      throw new NotFoundException('Nu am găsit clasa.');
+      throw new NotFoundException(msg('classes.notFound'));
     }
     if (rubric.criteria.length === 0) {
-      throw new BadRequestException('Grila trebuie să aibă cel puțin un criteriu.');
+      throw new BadRequestException(msg('rubrics.noCriteria'));
     }
     const deadlines = {
       submissionDeadline: new Date(dto.submissionDeadline),
@@ -143,11 +144,11 @@ export class RubricsService {
     const teamIds = dto.appliesTo === RubricScope.SELECTED ? [...new Set(dto.teamIds ?? [])] : [];
     if (dto.appliesTo === RubricScope.SELECTED) {
       if (teamIds.length === 0) {
-        throw new BadRequestException('Alege cel puțin o echipă.');
+        throw new BadRequestException(msg('rubrics.chooseTeam'));
       }
       const classTeams = new Set(klass.teams.map((t) => t.id));
       if (!teamIds.every((teamId) => classTeams.has(teamId))) {
-        throw new BadRequestException('Alege doar echipe din clasa căreia îi trimiți grila.');
+        throw new BadRequestException(msg('rubrics.teamsOfClass'));
       }
     }
 
@@ -172,7 +173,7 @@ export class RubricsService {
       });
       return this.assignments.detail(userId, assignment.id);
     } catch (error) {
-      if (isArchivedRubric(error)) throw new ConflictException('Grila este arhivată și nu mai poate fi trimisă.');
+      if (isArchivedRubric(error)) throw new ConflictException(msg('rubrics.archived'));
       throw error;
     }
   }
@@ -183,7 +184,7 @@ export class RubricsService {
       include: RUBRIC_WITH_CRITERIA,
     });
     if (!rubric) {
-      throw new NotFoundException('Nu am găsit grila.');
+      throw new NotFoundException(msg('rubrics.notFound'));
     }
     return rubric;
   }

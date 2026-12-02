@@ -1,9 +1,10 @@
 import { ForbiddenException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
+import { msg } from '../i18n/messages';
 import { PrismaService } from '../prisma/prisma.service';
 import { PublicUser } from '../users/public-user';
 import { hashForUnknownUser, verifyPassword } from './password';
 
-const BAD_CREDENTIALS = 'Email sau parolă greșite.';
+const BAD_CREDENTIALS = msg('auth.badCredentials');
 
 // Attempt limit (D-017): failures in the window block login until the window has passed
 // since the latest failure.
@@ -31,7 +32,7 @@ export class AuthService {
     await this.prisma.loginFailure.deleteMany({ where: { email, ip } });
     // D-020: only a confirmed account logs in. Said only after the right password.
     if (!user.emailVerifiedAt) {
-      throw new ForbiddenException('Confirmă-ți emailul înainte să intri. Linkul e în emailul de la înscriere.');
+      throw new ForbiddenException(msg('auth.confirmEmailFirst'));
     }
     return { id: user.id, email: user.email, fullName: user.fullName, role: user.role };
   }
@@ -61,11 +62,10 @@ export class AuthService {
 
     const latest = Math.max(...latestBlocking.map((date) => date.getTime()));
     const minutes = Math.max(1, Math.ceil((latest + WINDOW_MS - Date.now()) / 60_000));
-    const wait = minutes === 1 ? 'un minut' : `${minutes} minute`;
     throw new HttpException(
       {
         statusCode: HttpStatus.TOO_MANY_REQUESTS,
-        message: `Prea multe încercări nereușite. Încearcă din nou peste ${wait}.`,
+        message: msg('auth.tooManyAttempts', { minutes }),
         error: 'Too Many Requests',
       },
       HttpStatus.TOO_MANY_REQUESTS,

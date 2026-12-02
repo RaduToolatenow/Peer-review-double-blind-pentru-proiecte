@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { teamIsEvaluated } from '../assignments/assignment-scope';
 import { NotificationKind, ReviewStatus } from '../generated/prisma/enums';
+import { Lang } from '../i18n/lang';
 import { appUrl, MAILER, Mailer } from '../mail/mailer';
 import { notificationEmail, notificationMessage } from '../mail/messages';
 import { PrismaService } from '../prisma/prisma.service';
@@ -125,7 +126,8 @@ export class NotificationsService {
       select: { id: true, userId: true, kind: true, assignmentId: true, user: { select: { email: true } } },
     });
     for (const row of pending) {
-      const [view] = await this.views(row.userId, { id: row.id });
+      // D-037: emails stay Romanian.
+      const [view] = await this.views(row.userId, 'ro', { id: row.id });
       try {
         const page = row.kind === NotificationKind.DISPUTE_DECIDED ? `rezultate/${row.assignmentId}` : '';
         await this.mailer.send(notificationEmail(row.user.email, view, `${appUrl()}/${page}`));
@@ -137,9 +139,9 @@ export class NotificationsService {
     }
   }
 
-  /** A student's notifications, newest first, with how many are unread. */
-  async list(userId: string) {
-    const notifications = await this.views(userId);
+  /** A student's notifications, newest first, with how many are unread, in their language (D-037). */
+  async list(userId: string, lang: Lang) {
+    const notifications = await this.views(userId, lang);
     return { unread: notifications.filter((n) => !n.read).length, notifications };
   }
 
@@ -148,7 +150,7 @@ export class NotificationsService {
   }
 
   /** Notifications as shown: their text is built now, from the assignment and the student's reviews. */
-  private async views(userId: string, where: { id?: string } = {}) {
+  private async views(userId: string, lang: Lang, where: { id?: string } = {}) {
     const [rows, reviews] = await Promise.all([
       this.prisma.notification.findMany({
         where: { userId, ...where },
@@ -165,15 +167,18 @@ export class NotificationsService {
     ]);
     return rows.map((n) => {
       const mine = reviews.filter((r) => r.submission.assignmentId === n.assignmentId);
-      const message = notificationMessage({
-        kind: n.kind,
-        assignmentTitle: n.assignment.title,
-        submissionDeadline: n.assignment.submissionDeadline,
-        reviewDeadline: n.assignment.reviewDeadline,
-        reviewCount: mine.length,
-        unsentCount: mine.filter((r) => r.status === ReviewStatus.ALLOCATED).length,
-        dispute: n.dispute ? { criterionTitle: n.dispute.criterion.title, upheld: n.dispute.status === 'UPHELD' } : undefined,
-      });
+      const message = notificationMessage(
+        {
+          kind: n.kind,
+          assignmentTitle: n.assignment.title,
+          submissionDeadline: n.assignment.submissionDeadline,
+          reviewDeadline: n.assignment.reviewDeadline,
+          reviewCount: mine.length,
+          unsentCount: mine.filter((r) => r.status === ReviewStatus.ALLOCATED).length,
+          dispute: n.dispute ? { criterionTitle: n.dispute.criterion.title, upheld: n.dispute.status === 'UPHELD' } : undefined,
+        },
+        lang,
+      );
       return {
         id: n.id,
         kind: n.kind,

@@ -17,22 +17,22 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { AuthenticatedRequest, Roles, SessionGuard } from '../auth/session.guard';
 import { Role } from '../generated/prisma/enums';
+import { langOf } from '../i18n/lang';
+import { msg, translate } from '../i18n/messages';
 import { MAX_ZIP_BYTES } from './file-type';
 import { SubmissionDto, UploadedFileData } from './submission.dto';
 import { SubmissionsService } from './submissions.service';
 
-/** Multer's own message is English; answer with the Romanian one. Multer stops at the ZIP limit (D-032). */
+/** Multer's own message is generic; answer with ours, in the request's language (D-037). Multer stops at the ZIP limit (D-032). */
 @Catch(PayloadTooLargeException)
 class FileTooLargeFilter implements ExceptionFilter {
   catch(_: PayloadTooLargeException, host: ArgumentsHost): void {
-    host
-      .switchToHttp()
-      .getResponse<Response>()
-      .status(413)
-      .json({ statusCode: 413, message: 'Arhiva ZIP are cel mult 20 MB, celelalte fișiere cel mult 10 MB.', error: 'Payload Too Large' });
+    const http = host.switchToHttp();
+    const message = translate(msg('submissions.uploadTooLarge'), langOf(http.getRequest<Request>()));
+    http.getResponse<Response>().status(413).json({ statusCode: 413, message, error: 'Payload Too Large' });
   }
 }
 

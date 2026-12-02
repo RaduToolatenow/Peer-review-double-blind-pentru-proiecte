@@ -1,12 +1,13 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { AllocationService } from '../allocation/allocation.service';
+import { msg } from '../i18n/messages';
 import { isForeignKeyViolation, isUniqueViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { ClassDto, TeamDto, UpdateTeamDto } from './class.dto';
 import { newJoinCode } from './join-code';
 
-const DUPLICATE_TEAM = 'Există deja o echipă cu acest nume în clasă.';
-const UNKNOWN_CODE = 'Codul nu există. Verifică-l sau cere-i profesorului unul nou.';
+const DUPLICATE_TEAM = msg('classes.duplicateTeam');
+const UNKNOWN_CODE = msg('classes.unknownCode');
 
 interface StoredTeam {
   id: string;
@@ -65,7 +66,7 @@ export class ClassesService {
       },
     });
     if (!klass) {
-      throw new NotFoundException('Nu am găsit clasa.');
+      throw new NotFoundException(msg('classes.notFound'));
     }
     return {
       id: klass.id,
@@ -87,7 +88,7 @@ export class ClassesService {
       await this.prisma.class.delete({ where: { id } });
     } catch (error) {
       if (isForeignKeyViolation(error)) {
-        throw new ConflictException('Clasei i-ai trimis deja o grilă, așa că nu se poate șterge.');
+        throw new ConflictException(msg('classes.rubricSent'));
       }
       throw error;
     }
@@ -126,7 +127,7 @@ export class ClassesService {
     await this.findOwnTeam(userId, teamId);
     // Deleting a team would cascade to its submissions and the reviews of them.
     if ((await this.prisma.submission.count({ where: { teamId } })) > 0) {
-      throw new ConflictException('Echipa are deja o predare și nu se poate șterge.');
+      throw new ConflictException(msg('classes.teamHasSubmission'));
     }
     await this.prisma.team.delete({ where: { id: teamId } });
   }
@@ -154,7 +155,7 @@ export class ClassesService {
     try {
       await this.prisma.teamMember.create({ data: { teamId: team.id, classId: team.classId, userId } });
     } catch (error) {
-      if (isUniqueViolation(error)) throw new ConflictException('Ești deja într-o echipă din această clasă.');
+      if (isUniqueViolation(error)) throw new ConflictException(msg('classes.alreadyInTeam'));
       throw error;
     }
     // Allocated assignments of the class take the new member in as a reviewer (D-022).
@@ -165,7 +166,7 @@ export class ClassesService {
   private async findOwnTeam(userId: string, teamId: string) {
     const team = await this.prisma.team.findFirst({ where: { id: teamId, class: { createdById: userId } } });
     if (!team) {
-      throw new NotFoundException('Nu am găsit echipa.');
+      throw new NotFoundException(msg('classes.teamNotFound'));
     }
     return team;
   }

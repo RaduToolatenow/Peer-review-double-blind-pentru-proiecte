@@ -1,8 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
 import { IsArray, isUUID } from 'class-validator';
+import { msg } from '../i18n/messages';
 
 /** The one message for any incomplete or invalid answer; the database holds the rules (D-023). */
-export const INVALID_REVIEW = 'Alege un nivel și scrie cel puțin 20 de caractere la fiecare criteriu.';
+export const INVALID_REVIEW = msg('reviews.invalid');
 
 export interface ScoreInput {
   criterionId: string;

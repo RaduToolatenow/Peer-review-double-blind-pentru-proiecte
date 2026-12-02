@@ -3,6 +3,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import connectPgSimple from 'connect-pg-simple';
 import session from 'express-session';
 import { requireEnv } from './env';
+import { I18nFilter } from './i18n/i18n.filter';
 import { RateLimiter, rateLimit } from './rate-limit';
 
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
@@ -20,6 +21,8 @@ export function configureApp(app: NestExpressApplication) {
 
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  // D-037: error messages in the language of Accept-Language.
+  app.useGlobalFilters(new I18nFilter());
 
   const PgStore = connectPgSimple(session);
   const store = new PgStore({ conString: requireEnv('DATABASE_URL'), tableName: 'session' });

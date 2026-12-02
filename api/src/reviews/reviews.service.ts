@@ -1,13 +1,14 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { lock } from '../allocation/allocation.service';
 import { ReviewStatus } from '../generated/prisma/enums';
+import { msg } from '../i18n/messages';
 import { isInvalidReview, isSentReview } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { submissionView } from '../submissions/submissions.service';
 import { checkScores, INVALID_REVIEW, ReviewDto } from './review.dto';
 
-const NOT_FOUND = 'Nu am găsit evaluarea.';
-const ALREADY_SENT = 'Ai trimis deja această evaluare; nu se mai poate schimba.';
+const NOT_FOUND = msg('reviews.notFound');
+const ALREADY_SENT = msg('reviews.alreadySent');
 
 /**
  * A reviewer's own reviews (D-023). Only the submission and the rubric leave this service,
@@ -95,7 +96,7 @@ export class ReviewsService {
           throw new ConflictException(ALREADY_SENT);
         }
         if (new Date() >= assignment.reviewDeadline) {
-          throw new ConflictException('Termenul de evaluare a trecut.');
+          throw new ConflictException(msg('reviews.deadlinePassed'));
         }
         await tx.reviewScore.createMany({ data: scores.map((s) => ({ reviewId, ...s })) });
         await tx.review.update({

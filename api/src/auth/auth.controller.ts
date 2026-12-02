@@ -1,11 +1,18 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { Lang } from '../i18n/lang';
+import { translate } from '../i18n/messages';
 import { PublicUser } from '../users/public-user';
 import { EmailDto, RegisterDto, ResetPasswordDto, TokenDto } from './account.dto';
 import { AccountService } from './account.service';
 import { AuthService } from './auth.service';
 import { LoginDto } from './login.dto';
 import { AuthenticatedRequest, SessionGuard } from './session.guard';
+
+/** D-037: a success body's message in the request's language. */
+function inLang<T extends { message: string }>(body: T, lang: Lang): T {
+  return { ...body, message: translate(body.message, lang) };
+}
 
 @Controller('auth')
 export class AuthController {
@@ -16,32 +23,32 @@ export class AuthController {
 
   @Post('register')
   @HttpCode(202)
-  register(@Body() body: RegisterDto, @Req() request: Request) {
-    return this.accounts.register(body.email, body.password, body.joinCode, request.ip ?? '');
+  async register(@Body() body: RegisterDto, @Req() request: Request, @Lang() lang: Lang) {
+    return inLang(await this.accounts.register(body.email, body.password, body.joinCode, request.ip ?? ''), lang);
   }
 
   @Post('verify')
   @HttpCode(200)
-  verify(@Body() body: TokenDto) {
-    return this.accounts.verify(body.token);
+  async verify(@Body() body: TokenDto, @Lang() lang: Lang) {
+    return inLang(await this.accounts.verify(body.token), lang);
   }
 
   @Post('resend-verification')
   @HttpCode(202)
-  resendVerification(@Body() body: EmailDto, @Req() request: Request) {
-    return this.accounts.resendVerification(body.email, request.ip ?? '');
+  async resendVerification(@Body() body: EmailDto, @Req() request: Request, @Lang() lang: Lang) {
+    return inLang(await this.accounts.resendVerification(body.email, request.ip ?? ''), lang);
   }
 
   @Post('forgot-password')
   @HttpCode(202)
-  forgotPassword(@Body() body: EmailDto, @Req() request: Request) {
-    return this.accounts.forgotPassword(body.email, request.ip ?? '');
+  async forgotPassword(@Body() body: EmailDto, @Req() request: Request, @Lang() lang: Lang) {
+    return inLang(await this.accounts.forgotPassword(body.email, request.ip ?? ''), lang);
   }
 
   @Post('reset-password')
   @HttpCode(200)
-  resetPassword(@Body() body: ResetPasswordDto) {
-    return this.accounts.resetPassword(body.token, body.password);
+  async resetPassword(@Body() body: ResetPasswordDto, @Lang() lang: Lang) {
+    return inLang(await this.accounts.resetPassword(body.token, body.password), lang);
   }
 
   @Post('login')

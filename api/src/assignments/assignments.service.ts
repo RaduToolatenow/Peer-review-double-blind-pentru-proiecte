@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ReviewStatus, RubricScope } from '../generated/prisma/enums';
+import { msg } from '../i18n/messages';
 import { appUrl } from '../mail/mailer';
 import { PrismaService } from '../prisma/prisma.service';
 import { RUBRIC_WITH_CRITERIA, rubricView } from '../rubrics/rubric-view';
@@ -83,7 +84,7 @@ export class AssignmentsService {
       },
     });
     if (!assignment) {
-      throw new NotFoundException('Nu am găsit grila activă.');
+      throw new NotFoundException(msg('rubrics.activeNotFound'));
     }
 
     const chosenTeamIds = assignment.chosenTeams.map((t) => t.teamId);
@@ -115,7 +116,7 @@ export class AssignmentsService {
   async update(userId: string, id: string, dto: UpdateAssignmentDto) {
     const current = await this.prisma.assignment.findFirst({ where: { id, createdById: userId } });
     if (!current) {
-      throw new NotFoundException('Nu am găsit grila activă.');
+      throw new NotFoundException(msg('rubrics.activeNotFound'));
     }
     const changed = DEADLINE_KEYS.filter((key) => dto[key] !== undefined);
     const now = new Date();

@@ -11,6 +11,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { AllocationService } from '../allocation/allocation.service';
+import { msg } from '../i18n/messages';
 import { Email } from '../mail/mailer';
 import { EmailTokenPurpose, Role } from '../generated/prisma/enums';
 import { appUrl, Mailer, MAILER } from '../mail/mailer';
@@ -32,10 +33,10 @@ const MAX_EMAILS_PER_ADDRESS = 3;
 const MAX_EMAILS_PER_IP = 20;
 
 export const SENT_CONFIRMATION =
-  'Ți-am trimis un email. Deschide linkul din el ca să-ți confirmi contul. Verifică și folderul Spam.';
+  msg('auth.sentConfirmation');
 const SENT_RESET =
-  'Dacă există un cont cu această adresă, ți-am trimis un link pentru o parolă nouă. Verifică și folderul Spam.';
-const INVALID_LINK = 'Linkul nu mai este valid. Cere unul nou din pagina de autentificare.';
+  msg('auth.sentReset');
+const INVALID_LINK = msg('auth.invalidLink');
 
 const sha256 = (token: string) => createHash('sha256').update(token).digest('hex');
 
@@ -59,7 +60,7 @@ export class AccountService {
       ? await this.prisma.assignment.findUnique({ where: { joinCode }, select: { id: true } })
       : null;
     if (joinCode && !assignment) {
-      throw new NotFoundException('Linkul temei nu mai este valid. Cere-i profesorului linkul corect.');
+      throw new NotFoundException(msg('auth.unknownJoinLink'));
     }
     await this.limitEmails(email, ip);
     // Hashed for every address, so a confirmed account takes as long as a new one.
@@ -103,7 +104,7 @@ export class AccountService {
         (await this.prisma.assignment.findUnique({ where: { id: stored.assignmentId }, select: { title: true } }))
           ?.title ?? null;
     }
-    return { message: 'Contul este confirmat. Acum te poți autentifica.', assignmentTitle };
+    return { message: msg('auth.accountConfirmed'), assignmentTitle };
   }
 
   async resendVerification(email: string, ip: string) {
@@ -149,7 +150,7 @@ export class AccountService {
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new ConflictException('Există deja un cont cu acest email.');
+        throw new ConflictException(msg('auth.accountExists'));
       }
       throw error;
     }
@@ -178,7 +179,7 @@ export class AccountService {
     });
     await this.prisma.$executeRaw`DELETE FROM "session" WHERE "sess"->>'userId' = ${user.id}`;
     await this.prisma.loginFailure.deleteMany({ where: { email: user.email } });
-    return { message: 'Parola a fost schimbată. Acum te poți autentifica.' };
+    return { message: msg('auth.passwordChanged') };
   }
 
   private async newToken(userId: string, purpose: EmailTokenPurpose, validMs: number, assignmentId?: string | null) {
@@ -224,7 +225,7 @@ export class AccountService {
       await this.mailer.send(email);
     } catch (error) {
       this.logger.error(`Email "${email.subject}" not sent: ${(error as Error).message}`);
-      throw new ServiceUnavailableException('Nu am putut trimite emailul acum. Încearcă din nou peste câteva minute.');
+      throw new ServiceUnavailableException(msg('auth.emailNotSent'));
     }
   }
 
@@ -240,7 +241,7 @@ export class AccountService {
       throw new HttpException(
         {
           statusCode: HttpStatus.TOO_MANY_REQUESTS,
-          message: 'Prea multe emailuri cerute. Încearcă din nou peste 15 minute.',
+          message: msg('auth.tooManyEmails'),
           error: 'Too Many Requests',
         },
         HttpStatus.TOO_MANY_REQUESTS,

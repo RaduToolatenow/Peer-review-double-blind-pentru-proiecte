@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
+import { msg } from '../i18n/messages';
 
 export interface Deadlines {
   submissionDeadline: Date;
@@ -6,30 +7,15 @@ export interface Deadlines {
   disputeDeadline: Date;
 }
 
-const LABELS: Record<keyof Deadlines, string> = {
-  submissionDeadline: 'predare',
-  reviewDeadline: 'evaluare',
-  disputeDeadline: 'contestații',
-};
-
-export const DEADLINE_KEYS = Object.keys(LABELS) as (keyof Deadlines)[];
-
-/** Romanian date and time in the professor's time zone, for messages. */
-export function formatRo(date: Date): string {
-  return new Intl.DateTimeFormat('ro-RO', {
-    timeZone: 'Europe/Bucharest',
-    dateStyle: 'long',
-    timeStyle: 'short',
-  }).format(date);
-}
+export const DEADLINE_KEYS: (keyof Deadlines)[] = ['submissionDeadline', 'reviewDeadline', 'disputeDeadline'];
 
 /** New deadlines are in the future and in order: submission, review, disputes. */
 export function checkNewDeadlines(deadlines: Deadlines, changed: readonly (keyof Deadlines)[], now: Date): void {
   if (changed.some((key) => deadlines[key] <= now)) {
-    throw new BadRequestException('Termenele trebuie să fie în viitor.');
+    throw new BadRequestException(msg('assignments.deadlinesInFuture'));
   }
   if (!(deadlines.submissionDeadline < deadlines.reviewDeadline && deadlines.reviewDeadline < deadlines.disputeDeadline)) {
-    throw new BadRequestException('Termenele sunt în ordinea: predare, evaluare, contestații.');
+    throw new BadRequestException(msg('assignments.deadlinesOrder'));
   }
 }
 
@@ -37,6 +23,6 @@ export function checkNewDeadlines(deadlines: Deadlines, changed: readonly (keyof
 export function checkDeadlinesStillOpen(current: Deadlines, changed: readonly (keyof Deadlines)[], now: Date): void {
   const passed = changed.find((key) => current[key] <= now);
   if (passed) {
-    throw new ConflictException(`Termenul de ${LABELS[passed]} a trecut și nu se mai poate schimba.`);
+    throw new ConflictException(msg('assignments.deadlinePassed', { deadline: passed }));
   }
 }

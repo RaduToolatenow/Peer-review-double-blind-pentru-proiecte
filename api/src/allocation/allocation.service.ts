@@ -2,12 +2,13 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { teamIsEvaluated } from '../assignments/assignment-scope';
 import { Prisma } from '../generated/prisma/client';
 import { ReviewStatus } from '../generated/prisma/enums';
+import { msg } from '../i18n/messages';
 import { PrismaService } from '../prisma/prisma.service';
 import { addLateReviewer, allocate, AllocationState, Change, reassign } from './allocate';
 
 type Tx = Prisma.TransactionClient;
 
-const NOT_FOUND = 'Nu am găsit tema.';
+const NOT_FOUND = msg('assignments.notFound');
 
 /**
  * Writes the allocation (D-022). Every change runs in one transaction that first locks the
@@ -50,7 +51,7 @@ export class AllocationService {
     });
     if (already) return { withdrawn: true };
     if (new Date() >= assignment.reviewDeadline) {
-      throw new ConflictException('Termenul de evaluare a trecut, deci nu te mai poți retrage.');
+      throw new ConflictException(msg('allocation.cannotWithdraw'));
     }
 
     await this.prisma.$transaction(async (tx) => {
@@ -94,7 +95,7 @@ export class AllocationService {
       where: { reviewerId: userId, status: ReviewStatus.SUBMITTED, submission: { teamId } },
     });
     if (submitted > 0) {
-      throw new ConflictException('Ai evaluat deja proiectul acestei echipe, deci nu te poți alătura ei.');
+      throw new ConflictException(msg('allocation.reviewedTeam'));
     }
   }
 

@@ -1,6 +1,7 @@
+import { msg } from '../i18n/messages';
 import { COMMON_PASSWORDS } from './common-passwords';
 
-export const WEAK_PASSWORD = 'Alege o parolă mai greu de ghicit: nu una des folosită și nu numele din adresa ta de email.';
+export const WEAK_PASSWORD = msg('auth.weakPassword');
 
 const COMMON = new Set(COMMON_PASSWORDS.split('\n'));
 

@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
+import { msg } from '../i18n/messages';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 /** D-032: an empty link field means no link. */
@@ -9,15 +10,15 @@ const trimOrNone = ({ value }: { value: unknown }) => (typeof value === 'string'
 export class SubmissionDto {
   @IsOptional()
   @Transform(trimOrNone)
-  @IsString({ message: 'Linkul începe cu http:// sau https://.' })
-  @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Linkul începe cu http:// sau https://.' })
-  @MaxLength(2000, { message: 'Linkul are cel mult 2000 de caractere.' })
+  @IsString({ message: msg('submissions.linkFormat') })
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: msg('submissions.linkFormat') })
+  @MaxLength(2000, { message: msg('submissions.linkMax') })
   link?: string;
 
   @IsOptional()
   @Transform(trim)
-  @IsString({ message: 'Descrierea este text.' })
-  @MaxLength(2000, { message: 'Descrierea are cel mult 2000 de caractere.' })
+  @IsString({ message: msg('assignments.descriptionText') })
+  @MaxLength(2000, { message: msg('submissions.descriptionMax') })
   description?: string;
 }
 

@@ -10,6 +10,7 @@ import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import 'express-session';
 import { Role } from '../generated/prisma/enums';
+import { msg } from '../i18n/messages';
 import { PrismaService } from '../prisma/prisma.service';
 import { PUBLIC_USER_SELECT, PublicUser } from '../users/public-user';
 
@@ -39,19 +40,19 @@ export class SessionGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const userId = request.session.userId;
     if (!userId) {
-      throw new UnauthorizedException('Autentifică-te pentru a continua.');
+      throw new UnauthorizedException(msg('auth.signIn'));
     }
 
     // Read on every request, so a changed role or a deleted account applies at once.
     const user = await this.prisma.user.findUnique({ where: { id: userId }, select: PUBLIC_USER_SELECT });
     if (!user) {
-      throw new UnauthorizedException('Autentifică-te pentru a continua.');
+      throw new UnauthorizedException(msg('auth.signIn'));
     }
     request.user = user;
 
     const allowedRoles = this.reflector.get<Role[] | undefined>(ROLES_KEY, context.getHandler());
     if (allowedRoles && !allowedRoles.includes(user.role)) {
-      throw new ForbiddenException('Nu ai acces la această pagină.');
+      throw new ForbiddenException(msg('auth.noAccess'));
     }
     return true;
   }

@@ -1,12 +1,13 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { lock } from '../allocation/allocation.service';
 import { DisputeStatus } from '../generated/prisma/enums';
+import { msg } from '../i18n/messages';
 import { isForeignKeyViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { DecisionDto } from './dispute.dto';
 
-const NOT_FOUND = 'Nu am găsit contestația.';
-const WRONG_LEVEL = 'Alege nivelul corect pentru acest criteriu.';
+const NOT_FOUND = msg('disputes.notFound');
+const WRONG_LEVEL = msg('disputes.wrongLevel');
 
 const DISPUTE_SELECT = {
   id: true,
@@ -74,7 +75,7 @@ export class DisputesService {
           throw new NotFoundException(NOT_FOUND);
         }
         if (dispute.status !== DisputeStatus.OPEN) {
-          throw new ConflictException('Contestația a fost deja hotărâtă.');
+          throw new ConflictException(msg('disputes.alreadyDecided'));
         }
         await tx.dispute.update({
           where: { id: disputeId },
@@ -92,7 +93,7 @@ export class DisputesService {
         throw new BadRequestException(WRONG_LEVEL);
       }
       if (error instanceof Error && error.message.includes('disputes_decision_state')) {
-        throw new BadRequestException('Scrie o decizie de cel puțin 20 de caractere.');
+        throw new BadRequestException(msg('disputes.shortDecision'));
       }
       throw error;
     }
@@ -103,7 +104,7 @@ export class DisputesService {
   private async ownAssignment(userId: string, assignmentId: string) {
     const found = await this.prisma.assignment.findFirst({ where: { id: assignmentId, createdById: userId }, select: { id: true } });
     if (!found) {
-      throw new NotFoundException('Nu am găsit grila activă.');
+      throw new NotFoundException(msg('rubrics.activeNotFound'));
     }
   }
 

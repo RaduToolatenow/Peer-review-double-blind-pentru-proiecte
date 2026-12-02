@@ -1,10 +1,11 @@
 import { Controller, Get, HttpCode, NotFoundException, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { AllocationService } from '../allocation/allocation.service';
 import { Role } from '../generated/prisma/enums';
+import { msg } from '../i18n/messages';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedRequest, Roles, SessionGuard } from './session.guard';
 
-const UNKNOWN = 'Linkul temei nu mai este valid. Cere-i profesorului linkul corect.';
+const UNKNOWN = msg('auth.unknownJoinLink');
 
 /** An assignment's sign-up link, /inscriere/<code> (D-010, D-020). */
 @Controller('join')

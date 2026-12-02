@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { teamIsEvaluated } from '../assignments/assignment-scope';
+import { msg } from '../i18n/messages';
 import { isRatingOutOfRange, isUnratableReview, isUniqueViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { DisputeDto } from './dispute.dto';
@@ -7,10 +8,10 @@ import { explain } from './grade';
 import { Grading, loadGrading, round2 } from './grading';
 import { RatingDto } from './rating.dto';
 
-const NOT_FOUND = 'Nu am găsit rezultatele.';
-const WINDOW = 'Contestațiile se pot trimite între termenul de evaluare și termenul de contestații.';
-const SHORT_ARGUMENT = 'Scrie un argument de cel puțin 20 de caractere.';
-const RATING_WINDOW = 'Calitatea feedback-ului se notează între alocare și termenul de contestații.';
+const NOT_FOUND = msg('results.notFound');
+const WINDOW = msg('results.disputeWindow');
+const SHORT_ARGUMENT = msg('results.shortArgument');
+const RATING_WINDOW = msg('results.ratingWindow');
 
 type GradedSubmission = Grading['submissions'][number];
 
@@ -124,7 +125,7 @@ export class ResultsService {
     const { grading, submission } = await this.findForMember(userId, assignmentId);
     const results = view(grading, submission);
     if (results.provisional) {
-      throw new ConflictException('Rezultatele apar după termenul de evaluare.');
+      throw new ConflictException(msg('results.afterReviewDeadline'));
     }
     return results;
   }
@@ -141,7 +142,7 @@ export class ResultsService {
     const criterion = grading.criteria.find((c) => c.position === dto.criterion);
     const review = submission.reviews[dto.reviewer - 1];
     if (!criterion || !review) {
-      throw new NotFoundException('Nu am găsit evaluarea sau criteriul.');
+      throw new NotFoundException(msg('results.reviewOrCriterionNotFound'));
     }
     try {
       await this.prisma.dispute.create({
@@ -149,7 +150,7 @@ export class ResultsService {
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new ConflictException('Ai contestat deja acest criteriu al acestei evaluări.');
+        throw new ConflictException(msg('results.alreadyDisputed'));
       }
       if (isShortArgument(error)) {
         throw new BadRequestException(SHORT_ARGUMENT);
@@ -166,7 +167,7 @@ export class ResultsService {
   async forProfessor(userId: string, assignmentId: string, teamId: string) {
     const grading = await this.professorGrading(userId, assignmentId);
     if (grading.assignment.allocatedAt === null) {
-      throw new ConflictException('Rezultatele apar după alocarea evaluatorilor.');
+      throw new ConflictException(msg('results.afterAllocation'));
     }
     const submission = this.teamSubmission(grading, teamId);
     const results = view(grading, submission);
@@ -192,17 +193,17 @@ export class ResultsService {
     }
     const review = this.teamSubmission(grading, teamId).reviews[number - 1];
     if (!review) {
-      throw new NotFoundException('Nu am găsit evaluarea.');
+      throw new NotFoundException(msg('reviews.notFound'));
     }
     const data = { rating: dto.rating, ratedById: userId, ratedAt: new Date() };
     try {
       await this.prisma.reviewRating.upsert({ where: { reviewId: review.id }, create: { reviewId: review.id, ...data }, update: data });
     } catch (error) {
       if (isRatingOutOfRange(error)) {
-        throw new BadRequestException('Alege o notă de la 1 la 5.');
+        throw new BadRequestException(msg('results.chooseRating'));
       }
       if (isUnratableReview(error)) {
-        throw new ConflictException('Evaluarea ta de calibrare nu se notează.');
+        throw new ConflictException(msg('results.calibrationNotRated'));
       }
       throw error;
     }
@@ -212,7 +213,7 @@ export class ResultsService {
   private async professorGrading(userId: string, assignmentId: string) {
     const grading = await loadGrading(this.prisma, { id: assignmentId, createdById: userId });
     if (!grading) {
-      throw new NotFoundException('Nu am găsit grila activă.');
+      throw new NotFoundException(msg('rubrics.activeNotFound'));
     }
     return grading;
   }

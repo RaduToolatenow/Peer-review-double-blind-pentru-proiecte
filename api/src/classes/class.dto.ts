@@ -1,49 +1,50 @@
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { msg } from '../i18n/messages';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
 export class ClassDto {
   @Transform(trim)
-  @IsString({ message: 'Introdu numele clasei.' })
-  @IsNotEmpty({ message: 'Introdu numele clasei.' })
-  @MaxLength(200, { message: 'Numele clasei are cel mult 200 de caractere.' })
+  @IsString({ message: msg('classes.enterName') })
+  @IsNotEmpty({ message: msg('classes.enterName') })
+  @MaxLength(200, { message: msg('classes.nameMax') })
   name!: string;
 }
 
 export class TeamDto {
   @Transform(trim)
-  @IsString({ message: 'Introdu numele echipei.' })
-  @IsNotEmpty({ message: 'Introdu numele echipei.' })
-  @MaxLength(200, { message: 'Numele echipei are cel mult 200 de caractere.' })
+  @IsString({ message: msg('classes.enterTeamName') })
+  @IsNotEmpty({ message: msg('classes.enterTeamName') })
+  @MaxLength(200, { message: msg('classes.teamNameMax') })
   name!: string;
 
   @IsOptional()
   @Transform(trim)
-  @IsString({ message: 'Membrii se scriu ca text.' })
-  @MaxLength(1000, { message: 'Lista de membri are cel mult 1000 de caractere.' })
+  @IsString({ message: msg('classes.membersText') })
+  @MaxLength(1000, { message: msg('classes.membersMax') })
   memberNames?: string;
 }
 
 export class UpdateTeamDto {
   @IsOptional()
   @Transform(trim)
-  @IsString({ message: 'Introdu numele echipei.' })
-  @IsNotEmpty({ message: 'Introdu numele echipei.' })
-  @MaxLength(200, { message: 'Numele echipei are cel mult 200 de caractere.' })
+  @IsString({ message: msg('classes.enterTeamName') })
+  @IsNotEmpty({ message: msg('classes.enterTeamName') })
+  @MaxLength(200, { message: msg('classes.teamNameMax') })
   name?: string;
 
   @IsOptional()
   @Transform(trim)
-  @IsString({ message: 'Membrii se scriu ca text.' })
-  @MaxLength(1000, { message: 'Lista de membri are cel mult 1000 de caractere.' })
+  @IsString({ message: msg('classes.membersText') })
+  @MaxLength(1000, { message: msg('classes.membersMax') })
   memberNames?: string;
 }
 
 export class JoinTeamDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
-  @IsString({ message: 'Introdu codul echipei.' })
-  @IsNotEmpty({ message: 'Introdu codul echipei.' })
-  @MaxLength(20, { message: 'Codul nu există. Verifică-l sau cere-i profesorului unul nou.' })
+  @IsString({ message: msg('classes.enterCode') })
+  @IsNotEmpty({ message: msg('classes.enterCode') })
+  @MaxLength(20, { message: msg('classes.unknownCode') })
   code!: string;
 }

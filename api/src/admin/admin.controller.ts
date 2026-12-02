@@ -16,6 +16,7 @@ import { Request } from 'express';
 import { AccountService } from '../auth/account.service';
 import { Roles, SessionGuard } from '../auth/session.guard';
 import { Role } from '../generated/prisma/enums';
+import { msg } from '../i18n/messages';
 import { isForeignKeyViolation } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { RUBRIC_WITH_CRITERIA, rubricStatus, rubricSummary, rubricView } from '../rubrics/rubric-view';
@@ -71,7 +72,7 @@ export class AdminController {
   async deleteProfessor(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     const professor = await this.prisma.user.findFirst({ where: { id, role: Role.PROFESSOR }, select: { id: true } });
     if (!professor) {
-      throw new NotFoundException('Nu am găsit profesorul.');
+      throw new NotFoundException(msg('admin.professorNotFound'));
     }
     try {
       await this.prisma.$transaction([
@@ -80,7 +81,7 @@ export class AdminController {
       ]);
     } catch (error) {
       if (isForeignKeyViolation(error)) {
-        throw new ConflictException('Profesorul are clase sau grile trimise unei clase, așa că nu poate fi șters.');
+        throw new ConflictException(msg('admin.professorInUse'));
       }
       throw error;
     }
@@ -103,7 +104,7 @@ export class AdminController {
   async rubric(@Param('id', ParseUUIDPipe) id: string) {
     const rubric = await this.prisma.rubric.findUnique({ where: { id }, include: RUBRIC_WITH_CRITERIA });
     if (!rubric) {
-      throw new NotFoundException('Nu am găsit grila.');
+      throw new NotFoundException(msg('rubrics.notFound'));
     }
     return rubricView(rubric);
   }

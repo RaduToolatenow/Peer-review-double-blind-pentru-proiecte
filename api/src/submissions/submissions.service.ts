@@ -13,6 +13,7 @@ import { teamIsEvaluated } from '../assignments/assignment-scope';
 import { phaseAt } from '../assignments/assignments.service';
 import { DisputeStatus } from '../generated/prisma/enums';
 import { loadGrading, loadReviewerGrades } from '../grades/grading';
+import { msg } from '../i18n/messages';
 import { isMissingLinkAndFile } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { cleanOffice } from './clean-office';
@@ -23,7 +24,7 @@ import { FILE_STORE, FileStore } from './file-store';
 import { CONTENT_TYPES, detectFileType, FileType, MAX_BYTES } from './file-type';
 import { SubmissionDto, UploadedFileData } from './submission.dto';
 
-const NOT_FOUND = 'Nu am găsit tema.';
+const NOT_FOUND = msg('assignments.notFound');
 
 interface StoredSubmission {
   id: string;
@@ -161,11 +162,11 @@ export class SubmissionsService {
     }
     const scope = { rubricAppliesTo: assignment.rubricAppliesTo, chosenTeamIds: assignment.chosenTeams.map((t) => t.teamId) };
     if (!teamIsEvaluated(scope, membership.teamId)) {
-      throw new ForbiddenException('Echipa ta nu este evaluată la această temă.');
+      throw new ForbiddenException(msg('submissions.teamNotEvaluated'));
     }
     // The submission deadline is enforced here, on the server.
     if (new Date() >= assignment.submissionDeadline) {
-      throw new ConflictException('Termenul de predare a trecut.');
+      throw new ConflictException(msg('submissions.deadlinePassed'));
     }
     // D-032: the file is optional; without a new one, a replacement keeps the file already stored.
     const stored = file && file.size > 0 ? await this.store(file) : null;
@@ -191,7 +192,7 @@ export class SubmissionsService {
         await this.files.delete(stored.fileKey);
       }
       if (isMissingLinkAndFile(error)) {
-        throw new ConflictException('Pune linkul proiectului, fișierul sau amândouă.');
+        throw new ConflictException(msg('submissions.linkOrFile'));
       }
       throw error;
     }
@@ -217,7 +218,7 @@ export class SubmissionsService {
     // D-032: a submission with only a link has no file.
     const data = allowed && submission.fileKey ? await this.files.get(submission.fileKey) : null;
     if (!submission || !data) {
-      throw new NotFoundException('Nu am găsit fișierul.');
+      throw new NotFoundException(msg('submissions.fileNotFound'));
     }
     const fileType = submission.fileType as FileType;
     return {
@@ -232,10 +233,10 @@ export class SubmissionsService {
     const fileType = detectFileType(file.buffer);
     // D-032: up to 20 MB arrives (the ZIP limit); anything else stops at 10 MB.
     if (fileType !== 'zip' && file.size > MAX_BYTES) {
-      throw new HttpException({ statusCode: 413, message: 'Fișierul are cel mult 10 MB.', error: 'Payload Too Large' }, 413);
+      throw new HttpException({ statusCode: 413, message: msg('submissions.fileTooLarge'), error: 'Payload Too Large' }, 413);
     }
     if (!fileType) {
-      throw new BadRequestException('Fișierul trebuie să fie PDF, DOCX, PPTX, ODT, ODP sau ZIP.');
+      throw new BadRequestException(msg('submissions.fileType'));
     }
     const cleaned = await this.clean(fileType, file.buffer);
     const fileKey = `${randomUUID()}.${fileType}`;
@@ -261,7 +262,7 @@ export class SubmissionsService {
       if (error instanceof ZipTooLargeError) {
         throw new BadRequestException(error.message);
       }
-      throw new BadRequestException('Fișierul nu poate fi citit. Salvează-l din nou și reîncearcă.');
+      throw new BadRequestException(msg('submissions.unreadable'));
     }
   }
 }

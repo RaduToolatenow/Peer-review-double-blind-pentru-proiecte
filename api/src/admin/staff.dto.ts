@@ -1,9 +1,10 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { msg } from '../i18n/messages';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 const email = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value);
-const EMAIL_MESSAGE = 'Introdu o adresă de email validă.';
+const EMAIL_MESSAGE = msg('auth.validEmail');
 
 /** D-034, D-035: a professor or admin the admin adds; any email domain, unlike a student's sign-up (D-010). */
 export class StaffDto {
@@ -14,8 +15,8 @@ export class StaffDto {
   email!: string;
 
   @Transform(trim)
-  @IsString({ message: 'Introdu numele complet.' })
-  @IsNotEmpty({ message: 'Introdu numele complet.' })
-  @MaxLength(100, { message: 'Numele are cel mult 100 de caractere.' })
+  @IsString({ message: msg('admin.enterFullName') })
+  @IsNotEmpty({ message: msg('admin.enterFullName') })
+  @MaxLength(100, { message: msg('admin.fullNameMax') })
   fullName!: string;
 }

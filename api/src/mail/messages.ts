@@ -1,3 +1,5 @@
+import type { Lang } from '../i18n/lang';
+import { msg, translate } from '../i18n/messages';
 import { Email } from './mailer';
 
 const SIGNATURE = '\n\nPeer review · evaluare între colegi\nDacă nu tu ai cerut acest email, îl poți ignora.';
@@ -35,17 +37,6 @@ export function inviteEmail(to: string, link: string, role: 'profesor' | 'admini
   };
 }
 
-const display = new Intl.DateTimeFormat('ro-RO', {
-  timeZone: 'Europe/Bucharest',
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-
-const reviews = (n: number) => (n === 1 ? '1 proiect' : `${n} proiecte`);
-const unsent = (n: number) => (n === 1 ? '1 evaluare netrimisă' : `${n} evaluări netrimise`);
-
 /** What a notification needs to be told; counts are taken when it is shown (D-024). */
 export interface NotificationContext {
   kind: 'REVIEWS_ALLOCATED' | 'REVIEW_REMINDER' | 'SUBMISSION_REMINDER' | 'DISPUTE_DECIDED';
@@ -58,31 +49,45 @@ export interface NotificationContext {
   dispute?: { criterionTitle: string; upheld: boolean };
 }
 
-/** The title and text of a notification, the same in the app and in the email. Never a team or a name (D-014). */
-export function notificationMessage(n: NotificationContext): { title: string; text: string } {
-  const title = `„${n.assignmentTitle}”`;
+/**
+ * The title and text of a notification, the same in the app and in the email, in Romanian or
+ * English (D-037; emails use Romanian). Never a team or a name (D-014).
+ */
+export function notificationMessage(n: NotificationContext, lang: Lang = 'ro'): { title: string; text: string } {
+  const title = n.assignmentTitle;
   switch (n.kind) {
     case 'REVIEWS_ALLOCATED':
       return {
-        title: 'Ai proiecte de evaluat',
-        text: `La ${title} ai primit ${reviews(n.reviewCount)} de evaluat, până pe ${display.format(n.reviewDeadline)}.`,
+        title: translate(msg('notifications.reviewsAllocated.title'), lang),
+        text: translate(
+          msg('notifications.reviewsAllocated.text', { title, at: n.reviewDeadline.toISOString(), count: n.reviewCount }),
+          lang,
+        ),
       };
     case 'REVIEW_REMINDER':
       return {
-        title: 'Mai ai evaluări de trimis',
-        text: `Termenul de evaluare la ${title} e pe ${display.format(n.reviewDeadline)}. Mai ai ${unsent(n.unsentCount)}.`,
+        title: translate(msg('notifications.reviewReminder.title'), lang),
+        text: translate(
+          msg('notifications.reviewReminder.text', { title, at: n.reviewDeadline.toISOString(), count: n.unsentCount }),
+          lang,
+        ),
       };
     case 'SUBMISSION_REMINDER':
       return {
-        title: 'Predarea se închide mâine',
-        text: `Echipa ta nu a predat încă la ${title}. Termenul de predare e pe ${display.format(n.submissionDeadline)}.`,
+        title: translate(msg('notifications.submissionReminder.title'), lang),
+        text: translate(msg('notifications.submissionReminder.text', { title, at: n.submissionDeadline.toISOString() }), lang),
       };
     case 'DISPUTE_DECIDED':
       return {
-        title: 'Contestația a primit răspuns',
-        text: `La ${title}, contestația echipei tale pentru criteriul „${n.dispute?.criterionTitle ?? ''}” a fost ${
-          n.dispute?.upheld ? 'admisă; nota a fost recalculată' : 'respinsă'
-        }. Vezi decizia pe pagina de rezultate.`,
+        title: translate(msg('notifications.disputeDecided.title'), lang),
+        text: translate(
+          msg('notifications.disputeDecided.text', {
+            title,
+            criterion: n.dispute?.criterionTitle ?? '',
+            upheld: n.dispute?.upheld ?? false,
+          }),
+          lang,
+        ),
       };
   }
 }

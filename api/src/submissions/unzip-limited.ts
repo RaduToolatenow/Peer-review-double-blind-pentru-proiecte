@@ -1,6 +1,7 @@
 import { unzipSync, Unzipped, UnzipFileInfo } from 'fflate';
+import { msg } from '../i18n/messages';
 
-export const ZIP_TOO_LARGE = 'Arhiva ZIP e prea mare după dezarhivare (cel mult 200 MB și 20.000 de fișiere).';
+export const ZIP_TOO_LARGE = msg('submissions.zipTooLarge');
 export const MAX_UNPACKED_BYTES = 200 * 1024 * 1024;
 const MAX_ENTRIES = 20_000;
 

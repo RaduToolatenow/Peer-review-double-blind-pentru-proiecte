@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { lock } from '../allocation/allocation.service';
 import { DisputeStatus, ReviewStatus } from '../generated/prisma/enums';
+import { msg } from '../i18n/messages';
 import { isInvalidReview, isSentReview } from '../prisma/db-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { checkScores, INVALID_REVIEW, ReviewDto } from '../reviews/review.dto';
@@ -9,8 +10,8 @@ import { csvDecimal, toCsv } from './csv';
 import { aggregate } from './grade';
 import { loadGrading, loadReviewerGrades, round2 } from './grading';
 
-const NOT_FOUND = 'Nu am găsit predarea.';
-const ALREADY_SENT = 'Ai trimis deja această evaluare; nu se mai poate schimba.';
+const NOT_FOUND = msg('grades.submissionNotFound');
+const ALREADY_SENT = msg('reviews.alreadySent');
 
 const CRITERIA = {
   orderBy: { position: 'asc' },
@@ -80,10 +81,10 @@ export class GradesService {
         // PATTERN-004: one review per submission and reviewer, checked under the assignment's lock.
         const assignment = await lock(tx, assignmentId);
         if (assignment.allocatedAt === null) {
-          throw new ConflictException('Calibrarea începe după alocarea evaluatorilor.');
+          throw new ConflictException(msg('grades.calibrationAfterAllocation'));
         }
         if (new Date() >= assignment.reviewDeadline) {
-          throw new ConflictException('Termenul de evaluare a trecut.');
+          throw new ConflictException(msg('reviews.deadlinePassed'));
         }
         if (await tx.review.findUnique({ where: { submissionId_reviewerId: { submissionId, reviewerId: userId } } })) {
           throw new ConflictException(ALREADY_SENT);
@@ -111,7 +112,7 @@ export class GradesService {
   async grades(userId: string, assignmentId: string) {
     const grading = await loadGrading(this.prisma, { id: assignmentId, createdById: userId });
     if (!grading) {
-      throw new NotFoundException('Nu am găsit grila activă.');
+      throw new NotFoundException(msg('rubrics.activeNotFound'));
     }
     const { assignment, criteria, submissions, reviews, reliability } = grading;
     const provisional = new Date() < assignment.reviewDeadline;
@@ -190,7 +191,7 @@ export class GradesService {
   private async allocatedGrades(userId: string, assignmentId: string) {
     const grades = await this.grades(userId, assignmentId);
     if (!grades.allocated) {
-      throw new ConflictException('Exportul e disponibil după alocarea evaluatorilor.');
+      throw new ConflictException(msg('grades.exportAfterAllocation'));
     }
     return grades;
   }

@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
-
-const TOO_MANY = 'Prea multe cereri. Așteaptă un minut și încearcă din nou.';
+import { langOf } from './i18n/lang';
+import { msg, translate } from './i18n/messages';
 
 /**
  * D-031: requests per key in fixed windows, kept in memory. A restart forgets the counts,
@@ -51,6 +51,6 @@ export function rateLimit(limiter: RateLimiter) {
       return;
     }
     response.setHeader('Retry-After', String(wait));
-    response.status(429).json({ statusCode: 429, message: TOO_MANY });
+    response.status(429).json({ statusCode: 429, message: translate(msg('auth.tooManyRequests'), langOf(request)) });
   };
 }
