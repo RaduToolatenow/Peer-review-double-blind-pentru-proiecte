@@ -184,6 +184,8 @@ export interface Grades {
     reviewsSent: number;
     reviewerGrade: number | null;
   }[];
+  /** D-039: the teams whose reviewers disagree; absent before allocation. */
+  disagreements?: string[];
 }
 
 /** D-026: one line of the student's results list. */
@@ -207,7 +209,7 @@ export interface Results {
   disputeDeadline: string;
   canDispute: boolean;
   grade: number | null;
-  reviewers: { number: number; weight: number }[];
+  reviewers: { number: number; weight: number; excluded: Exclusion | null }[];
   criteria: {
     position: number;
     title: string;
@@ -223,7 +225,13 @@ export interface Results {
 /** D-028: the professor's view adds the feedback rating of each review; their calibration is not rateable. */
 export interface TeamResults extends Omit<Results, 'reviewers'> {
   canRate: boolean;
-  reviewers: { number: number; weight: number; rating: number | null; rateable: boolean }[];
+  reviewers: { number: number; weight: number; excluded: Exclusion | null; rating: number | null; rateable: boolean }[];
+}
+
+/** D-039: the professor's exclusion of a review, as its team sees it; never who wrote the review. */
+export interface Exclusion {
+  reason: string;
+  at: string;
 }
 
 export type DisputeStatus = 'OPEN' | 'UPHELD' | 'REJECTED';
@@ -425,6 +433,8 @@ export const api = {
   teamResults: (id: string, teamId: string) => request<TeamResults>('GET', `/assignments/${id}/teams/${teamId}/results`),
   rateReview: (id: string, teamId: string, number: number, rating: number) =>
     request<TeamResults>('PUT', `/assignments/${id}/teams/${teamId}/reviews/${number}/rating`, { rating }),
+  excludeReview: (id: string, teamId: string, number: number, reason: string) =>
+    request<TeamResults>('POST', `/assignments/${id}/teams/${teamId}/reviews/${number}/exclusion`, { reason }),
   myResults: () => request<ResultSummary[]>('GET', '/my/results'),
   myResult: (id: string) => request<Results>('GET', `/my/results/${id}`),
   fileDispute: (id: string, reviewer: number, criterion: number, argument: string) =>

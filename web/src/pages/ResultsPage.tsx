@@ -117,6 +117,13 @@ export function TeamResultsPage() {
     }
   }
 
+  /** D-039: excludes a review from the grade; a refusal is shown in the form. */
+  async function exclude(number: number, reason: string) {
+    setNotice('');
+    setError('');
+    state.setData(await api.excludeReview(id, teamId, number, reason));
+  }
+
   return (
     <Loaded state={state}>
       {(results) => (
@@ -126,7 +133,7 @@ export function TeamResultsPage() {
               ← {results.title}
             </Link>
           </p>
-          <ResultsView results={results} rating={{ results, onRate: rate, notice, error }} />
+          <ResultsView results={results} rating={{ results, onRate: rate, onExclude: exclude, notice, error }} />
         </>
       )}
     </Loaded>
@@ -137,18 +144,48 @@ export function TeamResultsPage() {
 interface Rating {
   results: TeamResults;
   onRate: (number: number, rating: number) => Promise<void>;
+  /** D-039: excludes a sent peer review from the grade, with the reason. */
+  onExclude: (number: number, reason: string) => Promise<void>;
   notice: string;
   error: string;
 }
 
-/** A 1–5 select that saves on change while ratings are open, otherwise the rating as text. */
-function RatingCell({ reviewer, rating }: { reviewer: TeamResults['reviewers'][number]; rating: Rating }) {
+/**
+ * A 1–5 select that saves on change while ratings are open, otherwise the rating as text; next to
+ * it the button that excludes the review (D-039). An excluded review shows only when it was excluded.
+ */
+function RatingCell({
+  reviewer,
+  rating,
+  onExclude,
+}: {
+  reviewer: TeamResults['reviewers'][number];
+  rating: Rating;
+  onExclude: () => void;
+}) {
   const t = useT();
   if (!reviewer.rateable) {
     return <td className="muted">{t.results.yourCalibration}</td>;
   }
+  if (reviewer.excluded) {
+    return (
+      <td>
+        <span className="badge warning">{t.results.excluded}</span>{' '}
+        <span className="muted">{t.results.excludedOn(formatShort(reviewer.excluded.at))}</span>
+      </td>
+    );
+  }
+  const excludeButton = (
+    <button className="secondary" type="button" aria-label={t.results.excludeLabel(reviewer.number)} onClick={onExclude}>
+      {t.results.excludeButton}
+    </button>
+  );
   if (!rating.results.canRate) {
-    return <td>{reviewer.rating === null ? t.common.notRated : t.common.outOf5(reviewer.rating)}</td>;
+    return (
+      <td>
+        {reviewer.rating === null ? t.common.notRated : t.common.outOf5(reviewer.rating)} {excludeButton}
+      </td>
+    );
   }
   return (
     <td>
@@ -166,7 +203,8 @@ function RatingCell({ reviewer, rating }: { reviewer: TeamResults['reviewers'][n
             {value}
           </option>
         ))}
-      </select>
+      </select>{' '}
+      {excludeButton}
     </td>
   );
 }
@@ -179,7 +217,9 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
   const t = useT();
   const totalWeight = r.criteria.reduce((sum, c) => sum + c.weight, 0);
   const [disputing, setDisputing] = useState<{ criterion: number; reviewer: number } | null>(null);
+  const [excluding, setExcluding] = useState<number | null>(null);
   const canDispute = onDispute !== undefined && r.canDispute;
+  const anyExcluded = r.reviewers.some((reviewer) => reviewer.excluded !== null);
   return (
     <>
       <h1>{r.title}</h1>
@@ -220,8 +260,27 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
                   {r.reviewers.map((reviewer, index) => (
                     <tr key={reviewer.number}>
                       <td>{t.common.reviewerN(reviewer.number)}</td>
-                      <td>{decimal(reviewer.weight)}</td>
-                      {rating && <RatingCell reviewer={rating.results.reviewers[index]} rating={rating} />}
+                      {/* D-039: an excluded review keeps its number, with the reason for the team. */}
+                      <td>
+                        {!reviewer.excluded ? (
+                          decimal(reviewer.weight)
+                        ) : rating ? (
+                          '—'
+                        ) : (
+                          <>
+                            <span className="badge warning">{t.results.excludedByProfessor}</span>
+                            <br />
+                            <span className="muted">{reviewer.excluded.reason}</span>
+                          </>
+                        )}
+                      </td>
+                      {rating && (
+                        <RatingCell
+                          reviewer={rating.results.reviewers[index]}
+                          rating={rating}
+                          onExclude={() => setExcluding(reviewer.number)}
+                        />
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -233,11 +292,22 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
                 totalWeight,
                 decimal(r.grade),
               )}
+              {anyExcluded && t.results.excludedNote}
             </p>
             {rating && (
               <>
                 {rating.notice && <p role="status">{rating.notice}</p>}
                 {rating.error && <ErrorText message={rating.error} />}
+                {excluding !== null && (
+                  <ExclusionForm
+                    reviewer={excluding}
+                    onCancel={() => setExcluding(null)}
+                    onSend={async (reason) => {
+                      await rating.onExclude(excluding, reason);
+                      setExcluding(null);
+                    }}
+                  />
+                )}
                 <p className="muted">
                   {rating.results.canRate
                     ? t.results.canRate(formatShort(r.disputeDeadline))
@@ -380,6 +450,54 @@ function DisputeForm({
       <div className="actions">
         <button className="primary inline" type="submit" disabled={sending}>
           {sending ? t.common.sending : t.results.submitDispute}
+        </button>
+        <button className="secondary" type="button" onClick={onCancel} disabled={sending}>
+          {t.common.cancel}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** D-039: the professor's reason for excluding one review, sent once; it mirrors the dispute form. */
+function ExclusionForm({
+  reviewer,
+  onSend,
+  onCancel,
+}: {
+  reviewer: number;
+  onSend: (reason: string) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const t = useT();
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setSending(true);
+    try {
+      await onSend(reason);
+    } catch (failure) {
+      setError((failure as Error).message);
+      setSending(false);
+    }
+  }
+
+  return (
+    <form className="section" onSubmit={submit} noValidate>
+      <h3>{t.results.excludeTitle(reviewer)}</h3>
+      <div className="field">
+        <label htmlFor="exclusion-reason">{t.results.reasonLabel}</label>
+        <textarea id="exclusion-reason" value={reason} autoFocus onChange={(event) => setReason(event.target.value)} />
+      </div>
+      <p className="muted">{t.results.excludeConsequences}</p>
+      {error && <ErrorText message={error} />}
+      <div className="actions">
+        <button className="primary inline" type="submit" disabled={sending}>
+          {sending ? t.common.sending : t.results.excludeButton}
         </button>
         <button className="secondary" type="button" onClick={onCancel} disabled={sending}>
           {t.common.cancel}

@@ -461,6 +461,9 @@ export const en: Messages = {
       "Reliability = 1 − the mean deviation from your calibration or, where you haven't calibrated, from the median of the other reviewers. It does not drop below 0.2; below 0.6 the reviewer is flagged. With nothing to compare, it stays 1. Reviewers appear only as numbers.",
     reviewerGradeNote:
       "Reviewer grade: the mean of the grades of their reviews, each 1 + 9 × (70% accuracy + 30% feedback quality as you rated it), or from accuracy alone if you haven't rated it; a review not sent by the review deadline has grade 1. With nothing to measure, “—”. The student sees the grade after the dispute deadline.",
+    disagree: 'Reviewers disagree',
+    disagreeNote:
+      "“Reviewers disagree”: on at least one criterion, two reviews are at least half of the scale apart. These projects are listed first; your calibration shows which review is closer. From the team's results you can exclude a review.",
   },
   results: {
     title: 'Results',
@@ -508,5 +511,15 @@ export const en: Messages = {
     pending: 'pending',
     decided: (upheld, date) => `${upheld ? 'upheld' : 'rejected'} on ${date}`,
     disputeFacts: (n, date, outcome) => `Reviewer ${n} · filed on ${date} · ${outcome}`,
+    excludedByProfessor: 'Excluded by the professor',
+    excludedNote: '. A review excluded by the professor does not count in the grade.',
+    excluded: 'Excluded',
+    excludedOn: (date) => `on ${date}`,
+    excludeButton: 'Exclude the review',
+    excludeLabel: (n) => `Exclude Reviewer ${n}'s review`,
+    excludeTitle: (n) => `Exclude Reviewer ${n}'s review from the grade`,
+    reasonLabel: 'Reason (at least 20 characters; the team sees it)',
+    excludeConsequences:
+      "The review no longer counts in the grade or in reliability, and it gets 1 in the student's reviewer grade. The team sees only the reviewer's number. An exclusion cannot be undone.",
   },
 };

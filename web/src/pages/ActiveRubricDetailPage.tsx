@@ -45,6 +45,9 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
   const disputes = useLoad(() => api.disputes(a.id), [a.id]);
   const graded = grades.data?.allocated ? grades.data : null;
   const gradeOf = new Map(graded?.submissions.map((s) => [s.teamId, s]) ?? []);
+  // D-039: teams whose reviewers disagree come first, otherwise in the usual order.
+  const disagree = new Set(graded?.disagreements ?? []);
+  const teams = [...a.teams.filter((team) => disagree.has(team.id)), ...a.teams.filter((team) => !disagree.has(team.id))];
   const passed = (key: keyof Deadlines) => new Date(a[key]).getTime() <= now;
   const archivable = new Date(a.archivableFrom).getTime() <= now;
 
@@ -187,7 +190,7 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
               </tr>
             </thead>
             <tbody>
-              {a.teams.map((team) => {
+              {teams.map((team) => {
                 const grade = gradeOf.get(team.id);
                 return (
                   <tr key={team.id}>
@@ -224,9 +227,17 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
                         </td>
                         <td>
                           {grade && team.submissionId ? (
-                            <Link to={`/grile-active/${a.id}/calibrare/${team.submissionId}`}>
-                              {grade.calibrated ? t.activeDetail.calibrated : t.activeDetail.calibrate}
-                            </Link>
+                            <>
+                              {disagree.has(team.id) && (
+                                <>
+                                  <span className="badge warning">{t.activeDetail.disagree}</span>
+                                  <br />
+                                </>
+                              )}
+                              <Link to={`/grile-active/${a.id}/calibrare/${team.submissionId}`}>
+                                {grade.calibrated ? t.activeDetail.calibrated : t.activeDetail.calibrate}
+                              </Link>
+                            </>
                           ) : (
                             '—'
                           )}
@@ -241,6 +252,7 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
         </div>
         {a.teams.length === 0 && <p className="muted">{t.common.noTeamsYet}</p>}
         {grades.error && <ErrorText message={grades.error} />}
+        {graded && <p className="muted">{t.activeDetail.disagreeNote}</p>}
         <p className="muted">
           {t.activeDetail.whoReviewed}
           {graded && t.activeDetail.calibrationNote}

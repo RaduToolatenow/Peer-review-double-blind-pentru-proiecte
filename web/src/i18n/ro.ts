@@ -470,6 +470,9 @@ export const ro = {
       'Fiabilitatea = 1 − abaterea medie față de calibrarea ta sau, unde nu ai calibrat, față de mediana celorlalți evaluatori. Nu scade sub 0,2; sub 0,6 evaluatorul e semnalat. Fără nimic de comparat, rămâne 1. Evaluatorii apar doar ca numere.',
     reviewerGradeNote:
       'Nota de evaluator: media notelor evaluărilor lui, fiecare 1 + 9 × (70% acuratețe + 30% calitatea feedback-ului notată de tine), sau doar din acuratețe dacă nu ai notat-o; o evaluare netrimisă după termenul de evaluare are nota 1. Fără nimic de măsurat, „—”. Studentul își vede nota după termenul de contestații.',
+    disagree: 'Evaluatorii nu se înțeleg',
+    disagreeNote:
+      '„Evaluatorii nu se înțeleg”: la cel puțin un criteriu, două evaluări sunt la cel puțin jumătate de scală distanță. Aceste proiecte apar primele; calibrarea ta arată care evaluare e mai aproape. Din rezultatele echipei poți exclude o evaluare.',
   },
   results: {
     title: 'Rezultate',
@@ -519,6 +522,16 @@ export const ro = {
     pending: 'în așteptare',
     decided: (upheld: boolean, date: string) => `${upheld ? 'admisă' : 'respinsă'} pe ${date}`,
     disputeFacts: (n: number, date: string, outcome: string) => `Evaluatorul ${n} · trimisă pe ${date} · ${outcome}`,
+    excludedByProfessor: 'Exclusă de profesor',
+    excludedNote: '. O evaluare exclusă de profesor nu intră în notă.',
+    excluded: 'Exclusă',
+    excludedOn: (date: string) => `pe ${date}`,
+    excludeButton: 'Exclude evaluarea',
+    excludeLabel: (n: number) => `Exclude evaluarea Evaluatorului ${n}`,
+    excludeTitle: (n: number) => `Exclude evaluarea Evaluatorului ${n} din notă`,
+    reasonLabel: 'Motivul (cel puțin 20 de caractere; echipa îl vede)',
+    excludeConsequences:
+      'Evaluarea nu mai intră în notă și în fiabilitate, iar în nota de evaluator a studentului primește 1. Echipa vede doar numărul evaluatorului. Excluderea nu se poate anula.',
   },
 };
 
