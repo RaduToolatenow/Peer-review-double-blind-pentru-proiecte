@@ -126,4 +126,21 @@ describe('database constraints', () => {
     await ctx.prisma.review.update({ where: { id: calibration.id }, data: { status: ReviewStatus.SUBMITTED, submittedAt: new Date() } });
     await expect(rate({ reviewId: calibration.id })).rejects.toThrow(/review rating needs a sent peer review/);
   });
+
+  it('has row level security on every table in public, so the Supabase Data API reads nothing (D-036)', async () => {
+    const tables = await ctx.prisma.$queryRaw<{ name: string }[]>`
+      SELECT "relname" AS name FROM pg_class
+      WHERE "relnamespace" = 'public'::regnamespace AND "relkind" IN ('r', 'p') AND NOT "relrowsecurity"`;
+
+    expect(tables).toEqual([]);
+  });
+
+  it('sets search_path on every function in public (D-036)', async () => {
+    const functions = await ctx.prisma.$queryRaw<{ name: string }[]>`
+      SELECT "proname" AS name FROM pg_proc
+      WHERE "pronamespace" = 'public'::regnamespace
+        AND NOT EXISTS (SELECT 1 FROM unnest(coalesce("proconfig", '{}')) AS setting WHERE setting LIKE 'search_path=%')`;
+
+    expect(functions).toEqual([]);
+  });
 });
