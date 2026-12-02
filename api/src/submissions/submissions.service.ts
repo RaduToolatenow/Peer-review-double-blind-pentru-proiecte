@@ -11,6 +11,7 @@ import {
 import { lock } from '../allocation/allocation.service';
 import { teamIsEvaluated } from '../assignments/assignment-scope';
 import { phaseAt } from '../assignments/assignments.service';
+import { Prisma } from '../generated/prisma/client';
 import { DisputeStatus } from '../generated/prisma/enums';
 import { loadGrading, loadReviewerGrades } from '../grades/grading';
 import { msg } from '../i18n/messages';
@@ -20,6 +21,7 @@ import { cleanOffice } from './clean-office';
 import { cleanOpenDocument } from './clean-opendocument';
 import { cleanPdf } from './clean-pdf';
 import { cleanZip, ZipTooLargeError } from './clean-zip';
+import { findNamesInFile, NameMatch, surnamesOf } from './find-names';
 import { FILE_STORE, FileStore } from './file-store';
 import { CONTENT_TYPES, detectFileType, FileType, MAX_BYTES } from './file-type';
 import { SubmissionDto, UploadedFileData } from './submission.dto';
@@ -58,30 +60,21 @@ export class SubmissionsService {
   ) {}
 
   /**
-   * The assignments of a student's classes, with their team's submission when the team is
-   * evaluated, and those they joined through the link. A student whose team is not evaluated, or
-   * who joined through the link, sees the assignment as a reviewer only (`teamName` null, D-022, Q-011).
+   * The assignments a student reviews in (D-022): those of their classes, and those they joined
+   * through the link. `teamName` is null where the student's team is not evaluated or they joined
+   * through the link: there they only review (Q-011).
    */
-  async myAssignments(userId: string) {
-    const [memberships, linked, withdrawals, reviews] = await Promise.all([
+  private async studentAssignments(userId: string) {
+    const [memberships, linked] = await Promise.all([
       this.prisma.teamMember.findMany({
         where: { userId },
         select: { classId: true, teamId: true, team: { select: { name: true } } },
       }),
       this.prisma.assignmentReviewer.findMany({ where: { userId }, select: { assignmentId: true } }),
-      this.prisma.assignmentWithdrawal.findMany({ where: { userId }, select: { assignmentId: true } }),
-      // D-023: numbered in a stable order that says nothing about the team.
-      this.prisma.review.findMany({
-        where: { reviewerId: userId },
-        orderBy: { id: 'asc' },
-        select: { id: true, status: true, submission: { select: { assignmentId: true } } },
-      }),
     ]);
     const teamByClass = new Map(memberships.map((m) => [m.classId, m]));
-    const linkedIds = new Set(linked.map((l) => l.assignmentId));
-    const withdrawnIds = new Set(withdrawals.map((w) => w.assignmentId));
     const assignments = await this.prisma.assignment.findMany({
-      where: { OR: [{ classId: { in: [...teamByClass.keys()] } }, { id: { in: [...linkedIds] } }] },
+      where: { OR: [{ classId: { in: [...teamByClass.keys()] } }, { id: { in: linked.map((l) => l.assignmentId) } }] },
       include: {
         class: { select: { name: true } },
         chosenTeams: { select: { teamId: true } },
@@ -89,6 +82,59 @@ export class SubmissionsService {
       },
       orderBy: { submissionDeadline: 'asc' },
     });
+    return assignments.map((a) => {
+      const membership = teamByClass.get(a.classId);
+      const evaluated =
+        membership !== undefined &&
+        teamIsEvaluated({ rubricAppliesTo: a.rubricAppliesTo, chosenTeamIds: a.chosenTeams.map((t) => t.teamId) }, membership.teamId);
+      return { ...a, teamName: evaluated ? membership.team.name : null };
+    });
+  }
+
+  /** D-023: the student's reviews, numbered per assignment in a stable order that says nothing about the team. */
+  private myReviewRows(userId: string) {
+    return this.prisma.review.findMany({
+      where: { reviewerId: userId },
+      orderBy: { id: 'asc' },
+      select: { id: true, status: true, submission: { select: { assignmentId: true } } },
+    });
+  }
+
+  /**
+   * "Temele mele" (D-040): only the assignments where the student's team is evaluated, with the
+   * team's submission and its name warning (D-038), which only the team sees.
+   */
+  async myAssignments(userId: string) {
+    const [assignments, reviews] = await Promise.all([this.studentAssignments(userId), this.myReviewRows(userId)]);
+    const now = new Date();
+    return assignments
+      .filter((a) => a.teamName !== null)
+      .map((a) => ({
+        id: a.id,
+        title: a.title,
+        description: a.description,
+        className: a.class.name,
+        teamName: a.teamName,
+        submissionDeadline: a.submissionDeadline,
+        reviewDeadline: a.reviewDeadline,
+        disputeDeadline: a.disputeDeadline,
+        phase: phaseAt(a, now),
+        submission: a.submissions[0] ? { ...submissionView(a.submissions[0]), nameWarning: a.submissions[0].nameWarning } : null,
+        hasReviews: reviews.some((r) => r.submission.assignmentId === a.id),
+      }));
+  }
+
+  /**
+   * "De evaluat" (D-040): every assignment the student reviews in, newest first, with their reviews
+   * by number, the withdrawal (D-022) and the reviewer grade (D-028); reviewer-only ones too (Q-011).
+   */
+  async myReviews(userId: string) {
+    const [assignments, reviews, withdrawals] = await Promise.all([
+      this.studentAssignments(userId),
+      this.myReviewRows(userId),
+      this.prisma.assignmentWithdrawal.findMany({ where: { userId }, select: { assignmentId: true } }),
+    ]);
+    const withdrawnIds = new Set(withdrawals.map((w) => w.assignmentId));
     const now = new Date();
     const reviewerGrades = new Map(
       await Promise.all(
@@ -97,23 +143,17 @@ export class SubmissionsService {
           .map(async (a) => [a.id, await this.reviewerGrade(userId, a.id)] as const),
       ),
     );
-    return assignments.map((a) => {
-      const membership = teamByClass.get(a.classId);
-      const evaluated =
-        membership !== undefined &&
-        teamIsEvaluated({ rubricAppliesTo: a.rubricAppliesTo, chosenTeamIds: a.chosenTeams.map((t) => t.teamId) }, membership.teamId);
+    return assignments.reverse().map((a) => {
       const withdrawn = withdrawnIds.has(a.id);
       return {
         id: a.id,
         title: a.title,
-        description: a.description,
         className: a.class.name,
-        teamName: evaluated ? membership.team.name : null,
+        teamName: a.teamName,
         submissionDeadline: a.submissionDeadline,
         reviewDeadline: a.reviewDeadline,
         disputeDeadline: a.disputeDeadline,
         phase: phaseAt(a, now),
-        submission: evaluated && a.submissions[0] ? submissionView(a.submissions[0]) : null,
         withdrawn,
         canWithdraw: !withdrawn && now < a.reviewDeadline,
         reviews: reviews
@@ -169,7 +209,8 @@ export class SubmissionsService {
       throw new ConflictException(msg('submissions.deadlinePassed'));
     }
     // D-032: the file is optional; without a new one, a replacement keeps the file already stored.
-    const stored = file && file.size > 0 ? await this.store(file) : null;
+    // D-038: a new file also replaces the name warning; without one, the warning stays with the kept file.
+    const stored = file && file.size > 0 ? await this.store(file, await this.teamSurnames(membership.teamId)) : null;
 
     const where = { assignmentId_teamId: { assignmentId, teamId: membership.teamId } };
     const data = { link: dto.link ?? null, description: dto.description || null, ...stored };
@@ -228,8 +269,20 @@ export class SubmissionsService {
     };
   }
 
-  /** Checks, cleans and stores an uploaded file (D-032); returns its key and type. */
-  private async store(file: UploadedFileData): Promise<{ fileKey: string; fileType: FileType }> {
+  /** D-038: the surnames of a team's members, from their emails. */
+  private async teamSurnames(teamId: string): Promise<string[]> {
+    const members = await this.prisma.teamMember.findMany({ where: { teamId }, select: { user: { select: { email: true } } } });
+    return surnamesOf(members.map((m) => m.user.email));
+  }
+
+  /**
+   * Checks, cleans and stores an uploaded file (D-032); returns its key, its type and the team's
+   * surnames found in its text (D-038), or the database's NULL when none is.
+   */
+  private async store(
+    file: UploadedFileData,
+    surnames: string[],
+  ): Promise<{ fileKey: string; fileType: FileType; nameWarning: NameMatch[] | typeof Prisma.DbNull }> {
     const fileType = detectFileType(file.buffer);
     // D-032: up to 20 MB arrives (the ZIP limit); anything else stops at 10 MB.
     if (fileType !== 'zip' && file.size > MAX_BYTES) {
@@ -239,9 +292,10 @@ export class SubmissionsService {
       throw new BadRequestException(msg('submissions.fileType'));
     }
     const cleaned = await this.clean(fileType, file.buffer);
+    const names = await findNamesInFile(cleaned, surnames);
     const fileKey = `${randomUUID()}.${fileType}`;
     await this.files.put(fileKey, cleaned, CONTENT_TYPES[fileType]);
-    return { fileKey, fileType };
+    return { fileKey, fileType, nameWarning: names.length > 0 ? names : Prisma.DbNull };
   }
 
   private async clean(fileType: FileType, file: Buffer): Promise<Buffer> {

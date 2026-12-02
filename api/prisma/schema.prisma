@@ -319,6 +319,8 @@ model Submission {
   // D-016, D-032: the cleaned file's key in the file store and its type; both null when only a link was submitted.
   fileKey      String?  @map("file_key")
   fileType     String?  @map("file_type")
+  // D-038: the members' surnames found in the file and where ([{ surname, page? | file? }]); null when none. Only the team sees it.
+  nameWarning  Json?    @map("name_warning")
   submittedAt  DateTime @default(now()) @map("submitted_at") @db.Timestamptz
   updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 

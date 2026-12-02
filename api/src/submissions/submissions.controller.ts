@@ -47,6 +47,13 @@ export class SubmissionsController {
     return this.submissions.myAssignments(request.user.id);
   }
 
+  /** D-040: "De evaluat", the student's reviews per assignment. `my/reviews/:id` is in ReviewsController. */
+  @Get('my/reviews')
+  @Roles(Role.STUDENT)
+  myReviews(@Req() request: AuthenticatedRequest) {
+    return this.submissions.myReviews(request.user.id);
+  }
+
   @Put('my/assignments/:id/submission')
   @Roles(Role.STUDENT)
   @UseFilters(FileTooLargeFilter)
