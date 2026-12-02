@@ -6,20 +6,35 @@
     <title>DS-pr-menu</title>
     <link rel="stylesheet" href="../../../web/src/tokens.css" />
     <link rel="stylesheet" href="../../../web/src/styles.css" />
+    <style>
+      /* D-037: the RO / EN switch, drawn from the .nav pills; goes into web/src/styles.css when built. */
+      .lang { display: inline-flex; gap: var(--space-1); padding: var(--space-1); background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-pill); }
+      .lang button { min-height: calc(var(--control-height) - var(--space-2)); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-text); font: inherit; font-weight: var(--font-weight-medium); cursor: pointer; }
+      .lang button[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary); font-weight: var(--font-weight-bold); }
+      .header-end { display: inline-flex; align-items: center; gap: var(--space-2); }
+      .card-top { display: flex; justify-content: flex-end; margin-bottom: var(--space-2); }
+    </style>
   </head>
   <body>
     <div class="page">
       <header class="header">
         <p class="brand">Peer review</p>
-        <button class="secondary" type="button">Deconectare</button>
+        <nav class="nav" aria-label="Meniu">
+          <a href="#" aria-current="page">Grile active</a>
+          <a href="#">Schițe de grile</a>
+          <a href="#">Clase profesor</a>
+          <a href="#">Profesori</a>
+          <a href="#">Administratori</a>
+        </nav>
+        <!-- D-037: the language switch sits before Deconectare; the current language is a filled pill. -->
+        <span class="header-end">
+          <span class="lang" role="group" aria-label="Limba / Language">
+            <button type="button" aria-pressed="true" lang="ro" title="Română">RO</button>
+            <button type="button" aria-pressed="false" lang="en" title="English">EN</button>
+          </span>
+          <button class="secondary" type="button">Deconectare</button>
+        </span>
       </header>
-      <nav class="nav" aria-label="Meniu">
-        <a href="#" aria-current="page">Grile active</a>
-        <a href="#">Schițe de grile</a>
-        <a href="#">Clase profesor</a>
-        <a href="#">Profesori</a>
-        <a href="#">Administratori</a>
-      </nav>
       <!-- D-024: the student's menu; the count is of unread notifications and is left out at 0. -->
       <nav class="nav" aria-label="Meniu student">
         <a href="#">Temele mele</a>
@@ -28,7 +43,8 @@
       </nav>
       <main>
         <p class="muted">Meniul comun pentru profesor și admin. „Profesori” și „Administratori” (D-035) apar doar pentru admin. Studentul are „Temele mele”, „Rezultate” (D-026) și „Notificări”, cu numărul celor necitite.
-          Pagina curentă e subliniată și îngroșată, nu doar colorată. Pe ecran îngust, linkurile trec pe rândul următor.</p>
+          Pagina curentă e subliniată și îngroșată, nu doar colorată. Pe ecran îngust, linkurile trec pe rândul următor.
+          Comutatorul RO / EN (D-037) stă lângă „Deconectare”; limba curentă e pastila plină. În engleză, aceeași pagină arată „Active rubrics”, „Log out” și așa mai departe.</p>
       </main>
     </div>
   </body>

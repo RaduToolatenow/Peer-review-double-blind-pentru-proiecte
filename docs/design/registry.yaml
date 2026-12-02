@@ -7,7 +7,7 @@ designs:
     source: web/src/LoginPage.tsx
     screenshots: [screens/DS-pr-login.light.png, screens/DS-pr-login.dark.png, screens/DS-pr-login.file-types.light.png, screens/DS-pr-login.file-types.dark.png, screens/DS-pr-login.file-types.narrow.light.png, screens/DS-pr-login.file-types.narrow.dark.png]
     design_ref: mocks/DS-pr-login.html
-    status: implemented  # D-032: file types
+    status: approved  # D-032: file types; D-037: RO / EN switch at the top of the card, confirmed 2026-12-02
   - id: DS-pr-home
     kind: screen
     source: null   # replaced by DS-pr-my-assignments
@@ -19,7 +19,7 @@ designs:
     source: web/src/Layout.tsx, web/src/Brand.tsx
     screenshots: [screens/DS-pr-admin-professors.light.png, screens/DS-pr-admin-professors.dark.png, screens/DS-pr-menu.student.light.png, screens/DS-pr-menu.student.dark.png]
     design_ref: mocks/DS-pr-menu.html
-    status: implemented   # D-026: the student menu gains Rezultate; D-035: the admin menu gains Administratori
+    status: approved   # D-026: the student menu gains Rezultate; D-035: the admin menu gains Administratori; D-037: RO / EN switch before Deconectare, confirmed 2026-12-02
   - id: DS-pr-active-rubrics
     kind: screen
     source: web/src/pages/ActiveRubricsPage.tsx
