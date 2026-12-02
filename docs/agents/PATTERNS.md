@@ -14,7 +14,8 @@
 - PATTERN-006 · Address a review by its number on the results page, never by id · candidate
 - PATTERN-007 · Read, then update or create, when a CHECK spans columns the update keeps · candidate
 - PATTERN-008 · A migration that creates a table or function also closes it to the Data API · approved
-- PATTERN-009 · Every text through the dictionaries, never written in place · candidate
+- PATTERN-009 · Every text through the dictionaries, never written in place · approved
+- PATTERN-010 · A table that must fit a phone stacks its rows · candidate
 
 ---
 
@@ -89,10 +90,18 @@
 - **Confirmed:** 2026-12-02
 
 ## PATTERN-009 · Every text through the dictionaries, never written in place
-- **Status:** candidate
+- **Status:** approved
 - **Use when:** A screen shows a text, or the server sends a message to the user (D-037).
 - **How:** In `web/`, add the key to `web/src/i18n/ro.ts` and `en.ts` and show it with `const t = useT()`. In `api/`, add the key to `api/src/i18n/messages.ts` with `ro` and `en`, and throw or return `msg('<key>', params)`; the global filter writes the text in the request's language. A text with a number or a date is a function of its parameters.
 - **Example:** api: api/src/rubrics/rubric.dto.ts (`msg('rubrics.criterionWeight', { n })`), api/src/i18n/messages.ts; web: web/src/pages/ClassesPage.tsx (`const t = useT()`, `t.classes.teams(n)`), keys in web/src/i18n/ro.ts and en.ts.
 - **Why:** TypeScript refuses a key missing in one language, so no screen shows a text left untranslated.
-- **Source:** user · confidence medium
+- **Source:** user · confidence high
 - **Confirmed:** 2026-12-02
+
+## PATTERN-010 · A table that must fit a phone stacks its rows
+- **Status:** candidate
+- **Use when:** A `table.data` has long values, such as emails, or more columns than fit 390 px.
+- **How:** Add the class `stack` to the table and `data-label={<the column's dictionary text>}` to every `td`. Below 48rem the header is hidden and each row becomes a block with the column name beside the value (`web/src/styles.css`).
+- **Example:** web/src/pages/ProfessorsPage.tsx, web/src/pages/AdminsPage.tsx
+- **Why:** A sideways-scrolling table hides columns on a phone, and breaking long words in a narrow column makes them unreadable.
+- **Source:** code · confidence medium
