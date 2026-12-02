@@ -39,6 +39,21 @@
 - [x] RLS pe tabelele din `public`, după lintul Supabase (D-036)
 - [x] Comutator de limbă română / engleză (D-037)
 
+## Din interviul cu profesorul (2 dec.)
+
+Deciziile și mock-urile sunt aprobate; construcția a fost oprită înainte de primul commit de cod.
+
+- [ ] Texte corecte despre ce se șterge din fișiere și avertisment când în textul fișierului apare numele de familie al unui membru al echipei (D-038)
+- [ ] Profesorul exclude o evaluare din notă, cu motiv; evaluarea exclusă are nota 1 la evaluator (D-039, D-025, D-028)
+- [ ] Proiectele unde evaluatorii nu se înțeleg (cel puțin jumătate de scală) apar primele, marcate (D-039)
+- [ ] Pagina „De evaluat” pentru student; „Temele mele” doar cu predarea echipei (D-040)
+- [ ] Consemnat în `INTERVIEW.md` cum ar folosi profesorul rezultatele (Q-003)
+
+## Opțional
+
+- [ ] Relația din schema Prisma pentru cheia compusă din `disputes`, ca Prisma să nu propună înlocuirea ei (Q-014)
+- [ ] Tabelele de pe paginile profesorului (note, evaluatori, rezultate) ca blocuri pe telefon (PATTERN-010)
+
 ## S3: finalizare
 
 - [ ] Pilot real: minim 8 predări, fiecare cu minim 2 evaluări; `PILOT.md`
@@ -46,6 +61,6 @@
   - [x] Verificarea securității parolelor: parole des folosite, repetate sau cu numele din adresă refuzate (D-030, Q-012)
   - [x] Protecție anti-spam la refresh repetat: 120 de cereri pe minut per cont sau IP, apoi 429 (D-031, Q-013)
   - [x] Limita de emailuri pe 15 minute în loc de o oră (D-033)
-- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (37 de decizii; `AI_LOG.md` și `SUBMISSION.md` nu există încă)
+- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (40 de decizii; `AI_LOG.md` și `SUBMISSION.md` nu există încă)
 - [ ] Minim 25 de commit-uri pe minim 8 zile diferite (pe 2 dec., pe `origin/main`: 172 de commit-uri, pe 10 zile)
 - [ ] Video demo de 3–5 minute
