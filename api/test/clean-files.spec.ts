@@ -262,7 +262,7 @@ describe('cleanZip (D-032)', () => {
     expect(zipEntries(await cleanZip(zip)).map((e) => e.name).sort()).toEqual(['README.md', 'src/a.js']);
   });
 
-  it('refuses an archive over 20,000 entries or 200 MB unpacked, without unpacking it', async () => {
+  it('refuses an archive over 20,000 entries or 100 MB unpacked, without unpacking it', async () => {
     const many: Record<string, Uint8Array> = {};
     for (let i = 0; i <= 20_000; i += 1) many[`f${i}.txt`] = new Uint8Array(0);
     await expect(cleanZip(Buffer.from(zipSync(many)))).rejects.toThrow(ZIP_TOO_LARGE);
@@ -291,8 +291,17 @@ function claimSize(file: Buffer, name: string, size: number): Buffer {
   return forged;
 }
 
+describe('the unpack limit of 100 MB (D-032, D-044)', () => {
+  it('refuses a ZIP, a DOCX or an ODT whose directory claims 101 MB unpacked', async () => {
+    const over = 101 * 1024 * 1024;
+    await expect(cleanZip(claimSize(Buffer.from(zipSync({ 'src/a.js': strToU8('x') })), 'src/a.js', over))).rejects.toThrow(ZIP_TOO_LARGE);
+    expect(() => cleanOffice(claimSize(docxWithAuthor(), 'word/document.xml', over))).toThrow(ZIP_TOO_LARGE);
+    expect(() => cleanOpenDocument(claimSize(openDocumentWithAuthor('text'), 'content.xml', over))).toThrow(ZIP_TOO_LARGE);
+  });
+});
+
 describe('fixes from the code review of 2026-11-26', () => {
-  it('refuses a DOCX, PPTX, ODT or ODP that unpacks to over 200 MB, on its own or inside a ZIP (D-032)', async () => {
+  it('refuses a DOCX, PPTX, ODT or ODP that unpacks to over 100 MB, on its own or inside a ZIP (D-032)', async () => {
     const huge = 250 * 1024 * 1024;
     const docx = claimSize(docxWithAuthor(), 'word/document.xml', huge);
     expect(() => cleanOffice(docx)).toThrow(ZIP_TOO_LARGE);

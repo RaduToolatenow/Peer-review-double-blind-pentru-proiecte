@@ -5,6 +5,7 @@ import { PDFDocument, StandardFonts } from 'pdf-lib';
 import request from 'supertest';
 import { Role } from '../src/generated/prisma/enums';
 import { submissionView } from '../src/submissions/submissions.service';
+import { UploadQueue } from '../src/submissions/upload-queue';
 import {
   clearDatabase,
   createAssignment,
@@ -329,12 +330,12 @@ describe('submissions API (D-016)', () => {
     for (let i = 0; i <= 20_000; i += 1) many[`f${i}.txt`] = new Uint8Array(0);
 
     const res = await submit(student, assignment.id, Buffer.from(zipSync(many)), 'proiect.zip').expect(400);
-    expect(res.body.message).toBe('Arhiva ZIP e prea mare după dezarhivare (cel mult 200 MB și 20.000 de fișiere).');
+    expect(res.body.message).toBe('Arhiva ZIP e prea mare după dezarhivare (cel mult 100 MB și 20.000 de fișiere).');
     expect(await ctx.prisma.submission.count()).toBe(0);
     // Building 20,001 entries is slow on the CI runner; the server refuses them fast.
   }, 30_000);
 
-  it('refuses a DOCX that unpacks to over 200 MB and stores nothing (D-032, code review)', async () => {
+  it('refuses a DOCX that unpacks to over 100 MB and stores nothing (D-032, code review)', async () => {
     const { student, assignment } = await setup();
     const file = Buffer.from(docx());
     let end = file.length - 22;
@@ -347,7 +348,7 @@ describe('submissions API (D-016)', () => {
     }
 
     const res = await submit(student, assignment.id, file, 'proiect.docx').expect(400);
-    expect(res.body.message).toBe('Arhiva ZIP e prea mare după dezarhivare (cel mult 200 MB și 20.000 de fișiere).');
+    expect(res.body.message).toBe('Arhiva ZIP e prea mare după dezarhivare (cel mult 100 MB și 20.000 de fișiere).');
     expect(await ctx.prisma.submission.count()).toBe(0);
   });
 
@@ -420,6 +421,55 @@ describe('submissions API (D-016)', () => {
       for (const body of seen) {
         expect(JSON.stringify(body)).not.toContain('nameWarning');
         expect(JSON.stringify(body)).not.toContain('Popescu');
+      }
+    });
+  });
+
+  describe('one upload at a time (D-044)', () => {
+    const queue = () => ctx.app.get(UploadQueue);
+    const done = (req: request.Test) => new Promise<request.Response>((resolve, reject) => req.end((e, r) => (e ? reject(e) : resolve(r))));
+
+    it("waits while another account's upload runs, then submits; a refused file frees the slot too", async () => {
+      const { student, assignment } = await setup();
+      await queue().acquire('alt-cont');
+      let finished = false;
+      const pending = done(submit(student, assignment.id, await pdf())).then((r) => ((finished = true), r));
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(finished).toBe(false);
+
+      queue().release('alt-cont');
+      expect((await pending).status).toBe(200);
+      await submit(student, assignment.id, Buffer.from('nu e un fișier cunoscut'), 'x.pdf').expect(400);
+      await submit(student, assignment.id, await pdf()).expect(200);
+    });
+
+    it('refuses a second upload from the same account at once with 429, in both languages', async () => {
+      const { student, me, assignment } = await setup();
+      await queue().acquire(me.id);
+      try {
+        const ro = await submit(student, assignment.id, await pdf()).expect(429);
+        expect(ro.body.message).toBe('Ai deja un fișier în curs de încărcare. Așteaptă să se termine.');
+        const en = await submit(student, assignment.id, await pdf()).set('Accept-Language', 'en').expect(429);
+        expect(en.body.message).toBe('You already have a file uploading. Wait for it to finish.');
+      } finally {
+        queue().release(me.id);
+      }
+    });
+
+    it('answers 503 with Retry-After when 10 uploads already wait', async () => {
+      const { student, assignment } = await setup();
+      await queue().acquire('ruleaza');
+      const waiting = Array.from({ length: 10 }, (_, i) => queue().acquire(`asteapta-${i}`));
+      try {
+        const res = await submit(student, assignment.id, await pdf()).expect(503);
+        expect(res.headers['retry-after']).toBe('60');
+        expect(res.body.message).toBe('Serverul primește alte fișiere acum. Încearcă din nou peste un minut.');
+      } finally {
+        queue().release('ruleaza');
+        for (let i = 0; i < 10; i += 1) {
+          await waiting[i];
+          queue().release(`asteapta-${i}`);
+        }
       }
     });
   });
