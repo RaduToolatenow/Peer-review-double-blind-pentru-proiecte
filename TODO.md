@@ -65,6 +65,6 @@
   - [x] Verificarea securității parolelor: parole des folosite, repetate sau cu numele din adresă refuzate (D-030, Q-012)
   - [x] Protecție anti-spam la refresh repetat: 120 de cereri pe minut per cont sau IP, apoi 429 (D-031, Q-013)
   - [x] Limita de emailuri pe 15 minute în loc de o oră (D-033)
-- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (42 de decizii; `AI_LOG.md` are 13 intrări, verificate; `SUBMISSION.md` scris; rămân pilotul și video-ul în el)
-- [x] Minim 25 de commit-uri pe minim 8 zile diferite (pe 3 dec., pe `origin/main`: 204 commit-uri, pe 11 zile)
+- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (42 de decizii; `AI_LOG.md` are 14 intrări (a 14-a de verificat); `SUBMISSION.md` scris; rămân pilotul și video-ul în el)
+- [x] Minim 25 de commit-uri pe minim 8 zile diferite (pe 3 dec., pe `origin/main`: 211 commit-uri, pe 11 zile)
 - [ ] Video demo de 3–5 minute

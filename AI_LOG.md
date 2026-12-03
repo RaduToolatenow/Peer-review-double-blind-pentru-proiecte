@@ -79,3 +79,9 @@ Unealta: Claude Code (Claude Opus 5.5), cu regulile din `AGENTS.md`: orice deciz
 - **Ce a făcut AI-ul:** a desenat întâi ecranele schimbate, apoi testele, apoi codul: procentul ales de profesor pe pagina temei și nota finală ca funcție pură, calculată la citire și nesalvată (D-041); evaluarea exclusă numărată separat la „Evaluări primite” și în coloana „Excluse” din `note.csv`, fără contestații noi și fără notă pentru feedback, cu triggerele din baza de date care le refuză (D-039).
 - **Ce am decis eu:** procentul îl alege profesorul, între 0 și 50, implicit 0, modificabil oricând; nota finală o vede doar studentul, după termenul de contestații, nu profesorul și nici CSV-ul (D-014); am respins un 10% fix. Am aprobat coloana „Excluse” în `note.csv`.
 - **Verificare:** 304 teste; capturi pentru ecranele schimbate, light și dark.
+
+## 14. Profesorul suprascrie nota (3 dec.)
+- **Ce am cerut:** suprascrierea notei de către profesor, pe care fișa o cere și pe care `SUBMISSION.md` o trecea ca lipsă.
+- **Ce a făcut AI-ul:** m-a întrebat ce se suprascrie, cine vede motivul, când se poate și ce se întâmplă cu contestațiile; a scris planul și D-042, apoi testele, un tabel în care rândurile doar se adaugă și triggerele care impun regulile în baza de date, mock-urile și interfața. A observat că două teste existente s-ar fi stricat și a ales o formă a răspunsului care le păstrează, cerându-mi confirmarea.
+- **Ce am decis eu:** se suprascrie nota echipei, după termenul de evaluare, cu motiv pe care echipa îl vede; nota se poate schimba sau anula, iar istoricul îl văd profesorul și echipa; contestațiile continuă; nota profesorului intră în `note.csv` și în nota finală. Am confirmat mock-urile înainte de cod.
+- **Verificare:** 315 teste; formularul încercat în aplicație; capturi light, dark, pe telefon și în engleză; ruta nouă verificată pe aplicația live după deploy.
