@@ -108,6 +108,40 @@ describe('sign-up and email confirmation (D-010, D-020)', () => {
     await http().post('/api/auth/login').send({ email: 'confirmat@ulbsibiu.ro', password: PASSWORD }).expect(200);
   });
 
+  describe.each([
+    ['professor', '/api/admin/professors', Role.PROFESSOR],
+    ['admin', '/api/admin/admins', Role.ADMIN],
+  ])('an invited %s who has not set a password yet (D-034, D-035)', (_, route, role) => {
+    const INVITED = 'invitat.nou@ulbsibiu.ro';
+    const OTHER = 'parola-altcuiva-123';
+
+    it('keeps the account when someone signs up with its address, and only the emailed link sets the password', async () => {
+      const { agent: admin } = await signedIn(ctx, 'admin@ulbsibiu.ro', Role.ADMIN);
+      await admin.post(route).send({ email: INVITED, fullName: 'Invitat Nou' }).expect(201);
+      const inviteToken = linkToken('parola-noua');
+      const before = await ctx.prisma.user.findUniqueOrThrow({ where: { email: INVITED } });
+      mailer.sent.length = 0;
+
+      const fresh = await http().post('/api/auth/register').send({ email: 'altcineva@ulbsibiu.ro', password: OTHER });
+      const res = await http().post('/api/auth/register').send({ email: INVITED, password: OTHER });
+      expect([res.status, res.body]).toEqual([fresh.status, fresh.body]);
+
+      const after = await ctx.prisma.user.findUniqueOrThrow({ where: { email: INVITED } });
+      expect(after.passwordHash).toBe(before.passwordHash);
+      expect(after.role).toBe(role);
+      expect(after.emailVerifiedAt).toBeNull();
+      expect(await ctx.prisma.emailToken.count({ where: { userId: after.id, purpose: 'VERIFY' } })).toBe(0);
+      expect(mailer.sent.at(-1)?.to).toBe(INVITED);
+      expect(linkToken('parola-noua')).toBeDefined();
+      await http().post('/api/auth/login').send({ email: INVITED, password: OTHER }).expect(401);
+
+      // The first invitation link still works and sets the invited person's own password.
+      await http().post('/api/auth/reset-password').send({ token: inviteToken, password: PASSWORD }).expect(200);
+      const login = await http().post('/api/auth/login').send({ email: INVITED, password: PASSWORD }).expect(200);
+      expect(login.body.role).toBe(role);
+    });
+  });
+
   it('resends the confirmation with the same answer for any address', async () => {
     await http().post('/api/auth/register').send({ email: EMAIL, password: PASSWORD }).expect(202);
     const sentBefore = mailer.sent.length;
