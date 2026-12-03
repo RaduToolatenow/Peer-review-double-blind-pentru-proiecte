@@ -72,6 +72,14 @@ export class AccountService {
       await this.send(accountExistsEmail(email, `${appUrl()}/parola-noua/${token}`));
       return { message: SENT_CONFIRMATION };
     }
+    // D-034, D-035: an invited professor or admin sets the password only from the emailed link,
+    // so a sign-up with their address changes nothing and sends the invitation again.
+    if (existing && existing.role !== Role.STUDENT) {
+      const token = await this.newToken(existing.id, EmailTokenPurpose.RESET, INVITE_VALID_MS);
+      const label = existing.role === Role.ADMIN ? 'administrator' : 'profesor';
+      await this.send(inviteEmail(email, `${appUrl()}/parola-noua/${token}`, label));
+      return { message: SENT_CONFIRMATION };
+    }
 
     // A new address, or an unconfirmed one signing up again: the latest password wins and
     // older confirmation links stop working.
