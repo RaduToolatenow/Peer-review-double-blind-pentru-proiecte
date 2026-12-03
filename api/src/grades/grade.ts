@@ -295,3 +295,11 @@ export function finalGrade(projectGrade: number | null, reviewerGrade: number | 
   if (reviewerGrade === null || weight === 0) return projectGrade;
   return round(((100 - weight) * projectGrade + weight * reviewerGrade) / 100);
 }
+
+/**
+ * D-042: the grade that counts, the professor's latest override when it sets a grade, otherwise
+ * the computed grade (also after a cancellation).
+ */
+export function effectiveGrade(computed: number | null, latest: { grade: number | null } | undefined): number | null {
+  return latest && latest.grade !== null ? latest.grade : computed;
+}

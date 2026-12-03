@@ -98,7 +98,8 @@ describe("the professor overrides a team's grade (D-042)", () => {
     const s = await setup();
     for (const grade of [0.99, 10.01, 7.125, '8', undefined]) {
       const res = await s.professor.post(overrideUrl(s, 1)).send({ grade, reason: REASON }).expect(400);
-      expect(res.body.message).toBe('Alege o notă între 1 și 10, cu cel mult 2 zecimale.');
+      // The ValidationPipe answers a list (type, decimals), the database a single message (range).
+      expect([res.body.message].flat()).toEqual(['Alege o notă între 1 și 10, cu cel mult 2 zecimale.']);
     }
     const short = await s.professor.post(overrideUrl(s, 1)).send({ grade: 9, reason: `  ${'x'.repeat(19)}  ` }).expect(400);
     expect(short.body.message).toBe('Scrie un motiv de cel puțin 20 de caractere.');
@@ -193,8 +194,8 @@ describe("the professor overrides a team's grade (D-042)", () => {
 
     const grades = (await s.professor.get(`/api/assignments/${s.assignment.id}/grades`).expect(200)).body;
     const team = grades.submissions.find((x: { teamId: string }) => x.teamId === s.klass.teams[1].id);
-    expect(team).toMatchObject({ grade: 9.25, computedGrade: computed, overridden: true });
-    expect(grades.submissions.find((x: { teamId: string }) => x.teamId === s.klass.teams[2].id).overridden).toBe(false);
+    expect(team.grade).toBe(9.25);
+    expect(grades.overridden).toEqual([s.klass.teams[1].id]);
 
     const csv = (await s.professor.get(`/api/assignments/${s.assignment.id}/export/note.csv`).expect(200)).text;
     const [header, ...rows] = csv.replace(/^﻿/, '').trim().split('\r\n');

@@ -347,6 +347,18 @@ const messages = {
     ro: 'Scrie un motiv de cel puțin 20 de caractere.',
     en: 'Write a reason of at least 20 characters.',
   },
+  'results.overrideGrade': {
+    ro: 'Alege o notă între 1 și 10, cu cel mult 2 zecimale.',
+    en: 'Choose a grade from 1 to 10, with at most 2 decimals.',
+  },
+  'results.overrideWindow': {
+    ro: 'Nota se poate suprascrie după termenul de evaluare.',
+    en: 'The grade can be overridden after the review deadline.',
+  },
+  'results.nothingToCancel': {
+    ro: 'Nota nu este suprascrisă, deci nu e nimic de anulat.',
+    en: 'The grade is not overridden, so there is nothing to cancel.',
+  },
   'results.notExcludable': {
     ro: 'Doar o evaluare trimisă de un student se poate exclude, nu calibrarea ta.',
     en: 'Only a review sent by a student can be excluded, not your calibration.',

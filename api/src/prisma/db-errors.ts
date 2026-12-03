@@ -96,3 +96,23 @@ export function isExcludedDispute(error: unknown): boolean {
 export function isExcludedRating(error: unknown): boolean {
   return messageOf(error).includes('review rating on an excluded review');
 }
+
+/** D-042: the override's grade is from 1 to 10. */
+export function isOverrideGradeOutOfRange(error: unknown): boolean {
+  return messageOf(error).includes('grade_overrides_grade_range');
+}
+
+/** D-042: the override's reason has at least 20 characters. */
+export function isShortOverrideReason(error: unknown): boolean {
+  return messageOf(error).includes('grade_overrides_reason_length');
+}
+
+/** D-042: a grade is overridden only after the review deadline. */
+export function isEarlyOverride(error: unknown): boolean {
+  return messageOf(error).includes('grade override after the review deadline');
+}
+
+/** D-042: a cancellation needs an active override. */
+export function isNothingToCancel(error: unknown): boolean {
+  return messageOf(error).includes('no grade override to cancel');
+}

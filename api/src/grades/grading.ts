@@ -27,6 +27,11 @@ export async function loadGrading(prisma: PrismaService, where: { id: string; cr
           id: true,
           teamId: true,
           team: { select: { name: true } },
+          // D-042: the professor's overrides, oldest first; never who set them, always the professor.
+          overrides: {
+            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+            select: { grade: true, reason: true, createdAt: true },
+          },
           reviews: {
             where: { status: ReviewStatus.SUBMITTED },
             // PATTERN-005: the random review id gives an order that says nothing about the reviewer.
@@ -139,4 +144,18 @@ export function sentReview(
 
 export function round2(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+/**
+ * D-042: a submission's override history as numbers, oldest first, and the active override, the
+ * latest row when it sets a grade.
+ */
+export function overridesOf(submission: Grading['submissions'][number]) {
+  const history = submission.overrides.map((o) => ({
+    grade: o.grade === null ? null : Number(o.grade),
+    reason: o.reason,
+    at: o.createdAt,
+  }));
+  const latest = history.at(-1);
+  return { history, latest, active: latest && latest.grade !== null ? latest : null };
 }

@@ -68,6 +68,7 @@ model User {
   disputesDecided Dispute[]              @relation("DisputeDecider")
   reviewsRated    ReviewRating[]
   notifications   Notification[]
+  gradeOverrides  GradeOverride[]
 
   @@map("users")
 }
@@ -328,6 +329,7 @@ model Submission {
   assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   team       Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
   reviews    Review[]
+  overrides  GradeOverride[]
 
   @@unique([assignmentId, teamId])
   @@index([teamId])
@@ -443,4 +445,22 @@ model Notification {
   @@index([assignmentId])
   @@index([disputeId])
   @@map("notifications")
+}
+
+/// D-042: the professor's override of a team's grade, or its cancellation (grade null). Rows are
+/// only added, never changed; the latest one of a submission decides.
+model GradeOverride {
+  id           String   @id @default(uuid()) @db.Uuid
+  submissionId String   @map("submission_id") @db.Uuid
+  grade        Decimal? @db.Decimal(4, 2)
+  reason       String
+  setById      String   @map("set_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  setBy      User       @relation(fields: [setById], references: [id], onDelete: Restrict)
+
+  @@index([submissionId, createdAt])
+  @@index([setById])
+  @@map("grade_overrides")
 }

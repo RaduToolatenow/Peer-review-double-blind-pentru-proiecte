@@ -7,8 +7,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { checkScores, INVALID_REVIEW, ReviewDto } from '../reviews/review.dto';
 import { submissionView } from '../submissions/submissions.service';
 import { csvDecimal, toCsv } from './csv';
-import { aggregate, disagreement } from './grade';
-import { loadGrading, loadReviewerGrades, round2 } from './grading';
+import { aggregate, disagreement, effectiveGrade } from './grade';
+import { loadGrading, loadReviewerGrades, overridesOf, round2 } from './grading';
 
 const NOT_FOUND = msg('grades.submissionNotFound');
 const ALREADY_SENT = msg('reviews.alreadySent');
@@ -110,6 +110,11 @@ export class GradesService {
 
   /** The grade of every evaluated team's submission and each reviewer's reliability, by number. */
   async grades(userId: string, assignmentId: string) {
+    return (await this.gradesAndComputed(userId, assignmentId)).body;
+  }
+
+  /** The grades, and each team's computed grade before the professor's override (D-042). */
+  private async gradesAndComputed(userId: string, assignmentId: string) {
     const grading = await loadGrading(this.prisma, { id: assignmentId, createdById: userId });
     if (!grading) {
       throw new NotFoundException(msg('rubrics.activeNotFound'));
@@ -117,19 +122,20 @@ export class GradesService {
     const { assignment, criteria, submissions, reviews, reliability } = grading;
     const provisional = new Date() < assignment.reviewDeadline;
     if (assignment.allocatedAt === null) {
-      return { allocated: false, provisional, submissions: [], reviewers: [] };
+      return { body: { allocated: false, provisional, submissions: [], reviewers: [] }, computed: new Map<string, number | null>() };
     }
     const grades = aggregate(criteria, reviews, reliability, submissions.map((s) => s.id));
     // D-028: every reviewer allocated a peer review, including one who has sent nothing yet.
     const reviewerGrades = await loadReviewerGrades(this.prisma, grading);
 
-    return {
+    const body = {
       allocated: true,
       provisional,
+      // D-042: the grade that counts, the professor's override when active.
       submissions: submissions.map((s) => ({
         teamId: s.teamId,
         teamName: s.team.name,
-        grade: grades.get(s.id) ?? null,
+        grade: effectiveGrade(grades.get(s.id) ?? null, overridesOf(s).latest),
         reviewsCounted: s.reviews.filter((r) => !r.isCalibration).length,
         calibrated: s.reviews.some((r) => r.isCalibration),
         disputes: disputeCounts(s.reviews.flatMap((r) => r.disputes)),
@@ -138,6 +144,8 @@ export class GradesService {
       disagreements: submissions
         .filter((s) => disagreement(criteria, reviews.filter((r) => r.submissionId === s.id)))
         .map((s) => s.teamId),
+      // D-042: the teams whose grade the professor overrode, so the page marks them.
+      overridden: submissions.filter((s) => overridesOf(s).active !== null).map((s) => s.teamId),
       // D-014: numbered in the order of their random ids, which says nothing about who they are.
       reviewers: [...reviewerGrades.keys()]
         .sort()
@@ -153,11 +161,15 @@ export class GradesService {
           };
         }),
     };
+    return { body, computed: new Map(submissions.map((s) => [s.teamId, grades.get(s.id) ?? null])) };
   }
 
   /** D-029: note.csv, one row per evaluated team with a submission, as the grades show them. */
   async exportTeams(userId: string, assignmentId: string) {
-    const grades = await this.allocatedGrades(userId, assignmentId);
+    const { body: grades, computed } = await this.gradesAndComputed(userId, assignmentId);
+    if (!grades.allocated) {
+      throw new ConflictException(msg('grades.exportAfterAllocation'));
+    }
     const status = grades.provisional ? 'provizorie' : 'finală';
     // D-039: the excluded reviews, per team.
     const excluded = await this.prisma.review.findMany({
@@ -166,13 +178,14 @@ export class GradesService {
     });
     const excludedOf = (teamId: string) => excluded.filter((r) => r.submission.teamId === teamId).length;
     return toCsv(
-      ['Echipa', 'Evaluări primite', 'Excluse', 'Calibrată', 'Nota (1–10)', 'Contestații deschise', 'Contestații admise', 'Contestații respinse', 'Stare'],
+      ['Echipa', 'Evaluări primite', 'Excluse', 'Calibrată', 'Nota (1–10)', 'Nota calculată (1–10)', 'Contestații deschise', 'Contestații admise', 'Contestații respinse', 'Stare'],
       grades.submissions.map((s) => [
         s.teamName,
         s.reviewsCounted,
         excludedOf(s.teamId),
         s.calibrated,
         csvDecimal(s.grade),
+        csvDecimal(computed.get(s.teamId) ?? null),
         s.disputes.open,
         s.disputes.upheld,
         s.disputes.rejected,

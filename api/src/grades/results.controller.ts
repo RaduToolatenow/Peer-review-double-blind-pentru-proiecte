@@ -3,6 +3,7 @@ import { AuthenticatedRequest, Roles, SessionGuard } from '../auth/session.guard
 import { Role } from '../generated/prisma/enums';
 import { DisputeDto } from './dispute.dto';
 import { ExclusionDto } from './exclusion.dto';
+import { OverrideDto } from './override.dto';
 import { RatingDto } from './rating.dto';
 import { ResultsService } from './results.service';
 
@@ -67,5 +68,18 @@ export class ResultsController {
     @Body() dto: ExclusionDto,
   ) {
     return this.results.exclude(request.user.id, id, teamId, number, dto);
+  }
+
+  /** D-042: the professor overrides a team's grade, or cancels the override. */
+  @Post('assignments/:id/teams/:teamId/grade-overrides')
+  @HttpCode(200)
+  @Roles(Role.PROFESSOR, Role.ADMIN)
+  override(
+    @Req() request: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('teamId', ParseUUIDPipe) teamId: string,
+    @Body() dto: OverrideDto,
+  ) {
+    return this.results.override(request.user.id, id, teamId, dto);
   }
 }
