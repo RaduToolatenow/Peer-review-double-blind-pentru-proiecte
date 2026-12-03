@@ -75,3 +75,9 @@ Unealta: Claude Code (Claude Opus 5.5), cu regulile din `AGENTS.md`: orice deciz
 - **Ce a făcut AI-ul:** a găsit că aplicația promitea că numele dispare din fișiere, deși ștergea doar proprietățile; a propus variante și a construit ce am ales (D-038, D-039, D-040).
 - **Ce am decis eu:** avertisment, nu refuz, la nume găsit; excluderea unei evaluări cu nota 1 la evaluator; pragul de jumătate de scală; pagina separată „De evaluat”. Am oprit construcția la jumătate și am reluat-o după ce am cerut să se noteze stadiul în `TODO.md`.
 - **Verificare:** 297 de teste; capturi pentru ecranele schimbate; aplicația live după deploy.
+
+## 13. Nota finală și evaluarea exclusă (2 dec.)
+- **Ce am cerut:** nota de evaluator să conteze în nota studentului, cum a spus profesorul la interviu (10%, Q-003), și reguli clare pentru evaluarea exclusă.
+- **Ce a făcut AI-ul:** a desenat întâi ecranele schimbate, apoi testele, apoi codul: procentul ales de profesor pe pagina temei și nota finală ca funcție pură, calculată la citire și nesalvată (D-041); evaluarea exclusă numărată separat la „Evaluări primite” și în coloana „Excluse” din `note.csv`, fără contestații noi și fără notă pentru feedback, cu triggerele din baza de date care le refuză (D-039).
+- **Ce am decis eu:** procentul îl alege profesorul, între 0 și 50, implicit 0, modificabil oricând; nota finală o vede doar studentul, după termenul de contestații, nu profesorul și nici CSV-ul (D-014); am respins un 10% fix. Am aprobat coloana „Excluse” în `note.csv`.
+- **Verificare:** 304 teste; capturi pentru ecranele schimbate, light și dark.
