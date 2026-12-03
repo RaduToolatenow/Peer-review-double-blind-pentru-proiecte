@@ -11,7 +11,7 @@ const ARGUMENT = 'Testele există în folderul tests, evaluatorul nu le-a văzut
 const DECISION = 'Am verificat: testele există și acoperă formularul.';
 const BOM = '﻿';
 const TEAMS_HEADER =
-  'Echipa;Evaluări primite;Excluse;Calibrată;Nota (1–10);Contestații deschise;Contestații admise;Contestații respinse;Stare';
+  'Echipa;Evaluări primite;Excluse;Calibrată;Nota (1–10);Nota calculată (1–10);Contestații deschise;Contestații admise;Contestații respinse;Stare';
 const REVIEWERS_HEADER = 'Evaluator (nr.);Fiabilitate;Semnalat;Măsurată;Evaluări trimise;Nota de evaluator (1–10);Stare';
 
 interface GradesBody {
@@ -164,6 +164,7 @@ describe('CSV export of an assignment (D-029)', () => {
         x.reviewsCounted,
         0,
         yes(x.calibrated),
+        decimal(x.grade),
         decimal(x.grade),
         x.disputes.open,
         x.disputes.upheld,

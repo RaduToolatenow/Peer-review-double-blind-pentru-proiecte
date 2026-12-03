@@ -1,6 +1,7 @@
 import {
   aggregate,
   disagreement,
+  effectiveGrade,
   explain,
   finalGrade,
   GradeCriterion,
@@ -321,5 +322,18 @@ describe('finalGrade (D-041)', () => {
   it('is the project grade without a reviewer grade, and nothing without a project grade', () => {
     expect(finalGrade(8, null, 10)).toBe(8);
     expect(finalGrade(null, 6, 10)).toBeNull();
+  });
+});
+
+describe('effectiveGrade (D-042)', () => {
+  it("is the professor's latest override when there is one", () => {
+    expect(effectiveGrade(7.5, { grade: 9.25 })).toBe(9.25);
+    expect(effectiveGrade(null, { grade: 6 })).toBe(6);
+  });
+
+  it('is the computed grade without an override or after a cancellation', () => {
+    expect(effectiveGrade(7.5, undefined)).toBe(7.5);
+    expect(effectiveGrade(7.5, { grade: null })).toBe(7.5);
+    expect(effectiveGrade(null, { grade: null })).toBeNull();
   });
 });

@@ -45,12 +45,12 @@
 ## D-029 · CSV export of an assignment's results
 - **Status:** approved
 - **Date:** 2026-11-26
-- **Rule:** From allocation on, the professor who created an assignment downloads two files from the assignment's page, computed on read by the same functions as its grades (D-025, D-028) and never stored. `note.csv` has one row per evaluated team with a submission: reviews received, calibrated, grade, disputes open, upheld and rejected (D-027) and status. `evaluatori.csv` has one row per reviewer number (D-014): reliability, flagged, measured, reviews sent, reviewer grade and status. The status is "provizorie" before the review deadline and "finală" after. Format: `;` separator, decimal comma with 2 decimals, UTF-8 with BOM, CRLF line endings, RFC 4180 quoting, yes/no as "da"/"nu", an empty cell for no value; a cell starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading `'`. Before allocation the export answers 409. note.csv has an "Excluse" column with the excluded reviews (D-039).
+- **Rule:** From allocation on, the professor who created an assignment downloads two files from the assignment's page, computed on read by the same functions as its grades (D-025, D-028) and never stored. `note.csv` has one row per evaluated team with a submission: reviews received, calibrated, grade, disputes open, upheld and rejected (D-027) and status. `evaluatori.csv` has one row per reviewer number (D-014): reliability, flagged, measured, reviews sent, reviewer grade and status. The status is "provizorie" before the review deadline and "finală" after. Format: `;` separator, decimal comma with 2 decimals, UTF-8 with BOM, CRLF line endings, RFC 4180 quoting, yes/no as "da"/"nu", an empty cell for no value; a cell starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading `'`. Before allocation the export answers 409. note.csv has an "Excluse" column with the excluded reviews (D-039). Its "Nota (1–10)" is the grade that counts, the professor's override when there is one, and the column after it, "Nota calculată (1–10)", holds the computed grade (D-042).
 - **Why:** The brief requires "Export CSV al tuturor rezultatelor". The user chose two files matching the grades page, the format Excel set to Romanian opens directly, availability from allocation like the grades page, and one export per assignment. The user chose it on 2026-12-02.
 - **Rejected:** A third, detailed file per review and criterion; one detailed file; `,` with decimal points; availability only after the review or dispute deadline; one export across all the professor's assignments; a ZIP of both files.
 - **Evidence:** api/src/grades/csv.ts, api/src/grades/grades.service.ts (`exportTeams`, `exportReviewers`), api/src/grades/grades.controller.ts, web/src/pages/ActiveRubricDetailPage.tsx, api/test/csv.spec.ts, api/test/export-api.spec.ts. api/test/csv.spec.ts covers tab and CR.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-02
+- **Confirmed:** 2026-12-03
 
 ## D-039 · The professor excludes a review; disagreement shows where to calibrate
 - **Status:** approved
@@ -71,3 +71,13 @@
 - **Evidence:** api/prisma/migrations/20261203120000_reviewer_weight_and_excluded_rules/, api/src/grades/grade.ts (`finalGrade`), api/src/grades/results.service.ts (`finalGrade`), api/src/assignments/update-assignment.dto.ts, web/src/pages/ActiveRubricDetailPage.tsx, web/src/pages/ResultsPage.tsx, api/test/grade.spec.ts, api/test/assignments-api.spec.ts, api/test/reviewer-grades-api.spec.ts.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-02
+
+## D-042 · The professor overrides a team's grade
+- **Status:** approved
+- **Date:** 2026-12-03
+- **Rule:** After the review deadline, the professor who created an assignment sets, on a team's results page, a grade from 1 to 10 with at most 2 decimals and a reason of at least 20 characters after trimming; they may change it or cancel it, also with a reason, at any time. Every override and cancellation is a new row in `grade_overrides` that is never changed; the latest row decides. A database trigger allows a row only to that professor, only after the review deadline, and a cancellation only over an active override. The grade that counts is the override when one is active, otherwise the computed grade (D-025); it shows on the results page, in the Rezultate list, on the assignment page (marked), in note.csv (D-029) and in the student's final grade (D-041). The computed grade, reliability and reviewer grades do not change. Disputes go on and change only the computed grade. The team sees the professor's grade, the reason, the computed grade and the whole history, never who set it; no notification is sent.
+- **Why:** The brief requires that "profesorul vede dispersia și poate suprascrie"; SUBMISSION.md listed it as missing. The user chose the team's grade, a reason the team sees, after the review deadline and changeable with history, counted in the final grade and note.csv, disputes going on, and the history shown to the professor and the team.
+- **Rejected:** Overriding a criterion's level; a reason only the professor sees, or none; one final override; overriding before the review deadline; closing disputes after an override; overriding only after the dispute deadline; the history for the professor only; columns on `submissions` without history.
+- **Evidence:** to be filled in by the build.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-03
