@@ -95,6 +95,7 @@ The email limit counts the last 15 minutes (D-033). The admin adds professors, w
 their password from an emailed link, and deletes those without classes or sent rubrics (D-034).
 The admin also invites admins the same way, from the Administratori page (D-035).
 Every table in `public` has row level security on, so the Supabase Data API reads nothing (D-036).
+Every response carries security headers: a policy that loads only from this origin, no framing, and HSTS in production (D-043).
 The interface and the server's messages are in Romanian or English, from an RO / EN switch (D-037).
 After the professor's interview: the team is warned when a member's surname is in a submitted file (D-038), the professor
 excludes a review and sees where reviewers disagree (D-039), and reviews have their own page, De evaluat (D-040). A student sees a final grade that counts their reviewer grade
@@ -110,7 +111,7 @@ npm ci                        # install
 npm run db:migrate            # apply migrations
 npm run db:seed               # test accounts
 npm run typecheck             # type-check api and web
-npm test                      # 317 tests; needs PostgreSQL running
+npm test                      # 320 tests; needs PostgreSQL running
 npm run build                 # build web, then api
 npm start                     # http://localhost:3000
 npm run dev:api               # API in watch mode

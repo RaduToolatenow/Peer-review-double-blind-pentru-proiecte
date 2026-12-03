@@ -52,6 +52,7 @@
 - D-008 · NestJS stays on major version 11
 - D-009 · Deploy on Render and Supabase
 - D-036 · Row level security on every table in public
+- D-043 · Security headers on every response
 
 ### [Submissions and reviews](decisions/submissions-and-reviews.md)
 - D-014 · Nobody can see who reviewed

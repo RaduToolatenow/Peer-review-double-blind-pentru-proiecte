@@ -64,7 +64,7 @@ Login:
 
 ## Build, deploy, runtime
 `npm run build` builds React, then NestJS. `npm start` runs `api/dist/main.js`.
-CI is in `.github/workflows/ci.yml`. Every push to `main` deploys to Render, with the database on Supabase (D-009). Every table in `public` has row level security on with no policies, so the Supabase Data API reads nothing; the app connects as the tables' owner (D-036).
+CI is in `.github/workflows/ci.yml`. Every push to `main` deploys to Render, with the database on Supabase (D-009). Every table in `public` has row level security on with no policies, so the Supabase Data API reads nothing; the app connects as the tables' owner (D-036). Every response carries security headers set in `configureApp`: a Content-Security-Policy that allows only this origin and no framing, `nosniff`, `no-referrer`, and HSTS in production (D-043).
 
 ## Boundaries
 - Authentication and roles are enforced on the server by `SessionGuard` (D-005, D-010).

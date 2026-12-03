@@ -40,7 +40,7 @@
 - **Rejected:** A separately hosted React app, which needs CORS and two services.
 - **Evidence:** api/src/main.ts, web/vite.config.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-17
+- **Confirmed:** 2026-12-03
 
 ## D-008 · NestJS stays on major version 11
 - **Status:** approved
@@ -60,7 +60,7 @@
 - **Rejected:** Neon, because pg-boss polling would use up its free compute hours. Supabase direct connection (IPv6 only) and transaction pooler.
 - **Evidence:** the Render service settings; AGENTS.md section 5.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-17
+- **Confirmed:** 2026-12-03
 
 ## D-036 · Row level security on every table in public
 - **Status:** approved
@@ -71,3 +71,13 @@
 - **Evidence:** api/prisma/migrations/20261202120000_rls_and_search_path/migration.sql, api/test/schema.spec.ts.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-02
+
+## D-043 · Security headers on every response
+- **Status:** approved
+- **Date:** 2026-12-03
+- **Rule:** Every response, from the API and the React build, carries `Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`, and in production `Strict-Transport-Security: max-age=31536000`. Express does not send `X-Powered-By`. Our own middleware in `configureApp` sets them. A script, style, font or image from another domain needs a change to this decision.
+- **Why:** The security review of 2026-12-03 found none of these headers on the live site. The page loads only from its own origin (D-006), so a strict policy costs nothing; `no-referrer` keeps links such as `/parola-noua/<token>` from leaving the page.
+- **Rejected:** `helmet` (a new dependency for five fixed headers); a Cloudflare rule (`onrender.com` is not the user's domain); HSTS outside production (local runs over HTTP); `includeSubDomains` and `preload` (the domain is Render's).
+- **Evidence:** api/src/configure-app.ts (`securityHeaders`), api/test/security-headers-api.spec.ts; on 2026-12-03 the built app opened every main page for a student, a professor and an admin, light and dark, with no CSP violation in the console, and the CSV and file downloads worked.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-03
