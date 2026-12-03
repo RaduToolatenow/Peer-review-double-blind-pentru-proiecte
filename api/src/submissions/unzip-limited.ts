@@ -2,7 +2,8 @@ import { unzipSync, Unzipped, UnzipFileInfo } from 'fflate';
 import { msg } from '../i18n/messages';
 
 export const ZIP_TOO_LARGE = msg('submissions.zipTooLarge');
-export const MAX_UNPACKED_BYTES = 200 * 1024 * 1024;
+/** D-032: 100 MB, so cleaning one upload fits the free plan's memory with D-044. */
+export const MAX_UNPACKED_BYTES = 100 * 1024 * 1024;
 const MAX_ENTRIES = 20_000;
 
 export class ZipTooLargeError extends Error {

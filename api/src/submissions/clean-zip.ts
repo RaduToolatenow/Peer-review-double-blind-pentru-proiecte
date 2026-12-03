@@ -18,7 +18,7 @@ const NO_DATE = new Date(1980, 0, 1);
 
 /**
  * Cleans a ZIP of source code (D-032). Refused before unpacking when its directory, or that of a
- * document inside it, announces more than 200 MB or 20,000 entries in all. Names written inside the code stay: the student is warned.
+ * document inside it, announces more than 100 MB or 20,000 entries in all. Names written inside the code stay: the student is warned.
  */
 export async function cleanZip(file: Buffer): Promise<Buffer> {
   // The documents inside are unpacked from the same budget as the archive itself.

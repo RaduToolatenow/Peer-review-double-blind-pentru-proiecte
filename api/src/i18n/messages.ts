@@ -265,8 +265,16 @@ const messages = {
     en: 'The file must be a PDF, DOCX, PPTX, ODT, ODP or ZIP.',
   },
   'submissions.zipTooLarge': {
-    ro: 'Arhiva ZIP e prea mare după dezarhivare (cel mult 200 MB și 20.000 de fișiere).',
-    en: 'The ZIP archive is too large once unpacked (at most 200 MB and 20,000 files).',
+    ro: 'Arhiva ZIP e prea mare după dezarhivare (cel mult 100 MB și 20.000 de fișiere).',
+    en: 'The ZIP archive is too large once unpacked (at most 100 MB and 20,000 files).',
+  },
+  'submissions.uploadInProgress': {
+    ro: 'Ai deja un fișier în curs de încărcare. Așteaptă să se termine.',
+    en: 'You already have a file uploading. Wait for it to finish.',
+  },
+  'submissions.serverBusy': {
+    ro: 'Serverul primește alte fișiere acum. Încearcă din nou peste un minut.',
+    en: 'The server is receiving other files right now. Try again in a minute.',
   },
   'submissions.unreadable': {
     ro: 'Fișierul nu poate fi citit. Salvează-l din nou și reîncearcă.',

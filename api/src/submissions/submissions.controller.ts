@@ -25,6 +25,7 @@ import { msg, translate } from '../i18n/messages';
 import { MAX_ZIP_BYTES } from './file-type';
 import { SubmissionDto, UploadedFileData } from './submission.dto';
 import { SubmissionsService } from './submissions.service';
+import { UploadSlot } from './upload-queue';
 
 /** Multer's own message is generic; answer with ours, in the request's language (D-037). Multer stops at the ZIP limit (D-032). */
 @Catch(PayloadTooLargeException)
@@ -57,7 +58,8 @@ export class SubmissionsController {
   @Put('my/assignments/:id/submission')
   @Roles(Role.STUDENT)
   @UseFilters(FileTooLargeFilter)
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_ZIP_BYTES, files: 1 } }))
+  // D-044: UploadSlot first, so the file is read only when its turn comes.
+  @UseInterceptors(UploadSlot, FileInterceptor('file', { limits: { fileSize: MAX_ZIP_BYTES, files: 1 } }))
   submit(
     @Req() request: AuthenticatedRequest,
     @Param('id', ParseUUIDPipe) id: string,
