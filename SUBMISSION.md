@@ -14,7 +14,7 @@
 | Pilot real: minim 8 predări, fiecare cu minim 2 evaluări, pe live | `PILOT.md` | de completat (Q-002, Q-004) |
 | Feedback-ul colegilor: minim 3 modificări în `DECISIONS.md` | D-030, D-031, D-033 | făcut |
 | `AI_LOG.md` cu minim 10 intrări | [AI_LOG.md](AI_LOG.md) | 14 intrări |
-| Minim 8 decizii | [docs/agents/DECISIONS.md](docs/agents/DECISIONS.md) | 43 de decizii |
+| Minim 8 decizii | [docs/agents/DECISIONS.md](docs/agents/DECISIONS.md) | 44 de decizii |
 | Minim 25 de commit-uri pe minim 8 zile | istoria git | peste 200 de commit-uri, pe 11 zile |
 
 ## Variabilele personale
@@ -66,7 +66,7 @@
 
 ## Verificare
 
-- 320 teste automate (`npm test`), rulate în CI la fiecare push, împreună cu build-ul și lintul ledger-ului ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+- 327 teste automate (`npm test`), rulate în CI la fiecare push, împreună cu build-ul și lintul ledger-ului ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - Capturi de ecran light și dark pentru fiecare ecran, în [docs/design/screens/](docs/design/screens/).
 
 ## Ce nu e făcut sau e diferit de fișă

@@ -61,4 +61,5 @@
 - D-032 · Submissions: a link, a cleaned PDF, DOCX, PPTX, ODT, ODP or ZIP file, or both
 - D-038 · Names written in a submitted file are looked for, and the team is warned
 - D-040 · Reviews on their own page
+- D-044 · One upload at a time
 
