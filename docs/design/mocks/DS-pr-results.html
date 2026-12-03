@@ -25,11 +25,21 @@
         <p><a class="button-link secondary" href="#">← Rezultate</a></p>
         <h1>Proiect P0 — încălzire</h1>
         <p class="muted">Echipa 2 · Evaluare încheiată pe 8 dec., 23:59</p>
-        <p class="lead">Nota <strong>7,07</strong> din 10</p>
+        <p class="lead">Nota <strong>8,00</strong> din 10</p>
+        <!-- D-042: when the professor overrode the grade: their grade, the reason, the computed grade and the history. Never who set it. -->
+        <div class="notice" role="status">
+          <p><strong>Nota stabilită de profesor: 8,00</strong></p>
+          <p>Proiectul rezolvă și cerința opțională, pe care grila nu o punctează.</p>
+          <p class="muted">Nota calculată din evaluări: 7,07, explicată mai jos. Pe 12 dec., 10:15.</p>
+        </div>
+        <dl class="facts">
+          <dt>Istoric</dt><dd>9 dec., 18:02 · nota 7,50 · Evaluările nu țin cont de cerința opțională rezolvată.</dd>
+          <dt></dt><dd>12 dec., 10:15 · nota 8,00 · Proiectul rezolvă și cerința opțională, pe care grila nu o punctează.</dd>
+        </dl>
         <!-- D-041: after the dispute deadline, when the professor's weight is above 0; only the student sees it. -->
         <div class="notice" role="status">
-          <p><strong>Nota ta finală: 7,02</strong></p>
-          <p class="muted">= 90% × 7,07 (nota proiectului) + 10% × 6,61 (nota ta de evaluator, din De evaluat). Procentul îl alege profesorul.</p>
+          <p><strong>Nota ta finală: 7,86</strong></p>
+          <p class="muted">= 90% × 8,00 (nota proiectului) + 10% × 6,61 (nota ta de evaluator, din De evaluat). Procentul îl alege profesorul.</p>
         </div>
         <!-- D-027: between the review deadline and the dispute deadline. -->
         <p class="muted">Poți contesta nivelul dat de un evaluator la un criteriu, o singură dată, cu un argument, până pe 15 dec., 23:59. Profesorul hotărăște, iar nota se recalculează dacă admite.</p>
@@ -127,7 +137,34 @@
         <p><a class="button-link secondary" href="#">← Proiect P0 — încălzire</a></p>
         <h1>Proiect P0 — încălzire</h1>
         <p class="muted">Echipa 2 · Evaluare încheiată pe 8 dec., 23:59</p>
-        <p class="lead">Nota <strong>7,07</strong> din 10</p>
+        <p class="lead">Nota <strong>8,00</strong> din 10 <span class="badge">Nota profesorului</span></p>
+        <!-- D-042: after the review deadline. Set, change (a new row) or cancel, each with a reason the team sees. -->
+        <section class="section">
+          <h2>Nota profesorului</h2>
+          <p>Nota ta: <strong>8,00</strong> · nota calculată: 7,07</p>
+          <dl class="facts">
+            <dt>Istoric</dt><dd>9 dec., 18:02 · nota 7,50 · Evaluările nu țin cont de cerința opțională rezolvată.</dd>
+            <dt></dt><dd>12 dec., 10:15 · nota 8,00 · Proiectul rezolvă și cerința opțională, pe care grila nu o punctează.</dd>
+          </dl>
+          <form>
+            <div class="field">
+              <label for="og">Nota (1–10, cel mult 2 zecimale)</label>
+              <input id="og" type="number" min="1" max="10" step="0.01" value="8.00" style="max-width: 8rem" />
+            </div>
+            <div class="field">
+              <label for="or">Motivul (cel puțin 20 de caractere; echipa îl vede)</label>
+              <textarea id="or"></textarea>
+            </div>
+            <p class="muted">Nota ta înlocuiește nota calculată peste tot: pe pagina echipei, în note.csv și în nota finală a studenților. Fiabilitatea și notele de evaluator nu se schimbă, iar contestațiile continuă și schimbă doar nota calculată. Poți schimba sau anula nota oricând; echipa vede tot istoricul.</p>
+            <div class="actions">
+              <button class="primary inline" type="button">Suprascrie nota</button>
+              <!-- Only while an override is active; uses the same reason field. -->
+              <button class="secondary" type="button">Anulează suprascrierea</button>
+            </div>
+          </form>
+        </section>
+        <!-- Without an override: "Nota calculată: 7,07. Nu ai suprascris-o." and only the "Suprascrie nota" button.
+             Before the review deadline: "Poți suprascrie nota după termenul de evaluare, pe 8 dec., 23:59." and no form. -->
         <section class="section">
           <h2>Cum a ieșit nota</h2>
           <div class="table-wrap">
