@@ -50,7 +50,7 @@
 - **Rejected:** NestJS 12 with a switch of the whole API to ES modules.
 - **Evidence:** api/package.json, api/tsconfig.json, api/prisma/schema.prisma
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-17
+- **Confirmed:** 2026-12-03
 
 ## D-009 · Deploy on Render and Supabase
 - **Status:** approved

@@ -23,6 +23,7 @@
 - Q-012 · What password security check should be added, after colleagues' feedback? · _answered_
 - Q-013 · What protection against refresh spam should be added, after colleagues' feedback? · _answered_
 - Q-014 · How do we stop Prisma from replacing the composite foreign key on disputes? · _investigating_
+- Q-015 · How do we stop someone from setting the password of a student who has not confirmed the account yet?
 
 ---
 
@@ -132,3 +133,11 @@
 - **Blocks:** nothing now; any future migration generated with `prisma migrate dev` must be read for this drop until it is answered.
 - **Who answers:** the user
 - **Proposed answer:** declare the relation as composite in the schema, `newLevel CriterionLevel? @relation(fields: [newLevelId, criterionId], references: [id, criterionId], onDelete: Restrict)`, as `review_scores` already does for its level, so the schema matches the database and Prisma stops proposing the drop; check with `prisma migrate diff` that the diff is empty. Not tried yet: Prisma may refuse a relation that mixes the optional `newLevelId` with the required `criterionId`.
+
+## Q-015 · How do we stop someone from setting the password of a student who has not confirmed the account yet?
+- **Status:** open
+- **Raised:** 2026-12-03, by the security review the user asked for.
+- **Today:** a sign-up with the address of an unconfirmed student replaces the password and emails a new confirmation link (`register` in `api/src/auth/account.service.ts`). If the student opens that link, the account is confirmed with the password the other person chose. Invited professors and admins are no longer exposed (D-034, D-035).
+- **Why it stays:** signing up again is also how a student who forgot the password before confirming changes it, so any fix changes how D-020 works.
+- **Blocks:** nothing now.
+- **Who answers:** the user

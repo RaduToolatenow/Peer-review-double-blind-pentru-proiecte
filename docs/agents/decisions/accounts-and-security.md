@@ -50,7 +50,7 @@
 - **Rejected:** Resend (free plan sends only to the account owner without a verified domain); Gmail SMTP (sends from a personal account, which Google may throttle); a 6-digit code instead of a link; asking for a name.
 - **Evidence:** api/src/auth/account.service.ts, api/src/mail/, api/prisma/migrations/20261122120000_sign_up_and_email/, web/src/pages/AccountPages.tsx, api/test/register.spec.ts, api/test/password-reset.spec.ts.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-30
+- **Confirmed:** 2026-12-03
 
 ## D-030 · New passwords checked against common ones
 - **Status:** approved
