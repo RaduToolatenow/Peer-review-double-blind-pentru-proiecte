@@ -35,7 +35,7 @@ Input-ul uman este un pilot real cu minim 8 colegi și o discuție cu un cadru d
 
 | Element | Stare |
 |---|---|
-| Cadrul didactic intervievat | de completat (Q-003) |
+| Cadrul didactic intervievat | un profesor, pe 2 dec.; numele nu e făcut public ([INTERVIEW.md](INTERVIEW.md)) |
 | Colegii din pilot | de completat |
 | Materialul evaluat în pilot | de stabilit cu profesorul (Q-002) |
 
@@ -45,7 +45,7 @@ Input-ul uman este un pilot real cu minim 8 colegi și o discuție cu un cadru d
 |---|---|
 | Grila folosită în pilot și k | de stabilit cu colegii (Q-004) |
 | Metoda de agregare și de calcul al fiabilității | media nivelurilor ponderată cu fiabilitatea evaluatorilor, pe scara 1–10; fiabilitatea = 1 − abaterea medie față de calibrarea profesorului sau față de mediana colegilor, minim 0,2, semnalat sub 0,6 (D-025) |
-| Ce l-ar face pe cadrul didactic să folosească rezultatele | de aflat din interviu (Q-003) |
+| Ce l-ar face pe cadrul didactic să folosească rezultatele | seriozitatea la proiecte și la evaluări; ar folosi nota ca notă parțială și ar puncta evaluarea corectă cu 10% ([INTERVIEW.md](INTERVIEW.md)); procentul îl alege profesorul (D-041) |
 
 ## Arhitectură
 
@@ -132,6 +132,8 @@ Gata:
 
 Nu e gata:
 
-- pilotul cu colegii, interviul cu cadrul didactic, `AI_LOG.md` și `SUBMISSION.md`.
+- pilotul cu colegii (`PILOT.md`, Q-002, Q-004) și video-ul demo.
+
+Interviul este în [INTERVIEW.md](INTERVIEW.md), folosirea AI în [AI_LOG.md](AI_LOG.md), iar rezumatul predării în [SUBMISSION.md](SUBMISSION.md).
 
 Lista de task-uri este în [TODO.md](TODO.md), iar întrebările deschise în [docs/agents/OPEN-QUESTIONS.md](docs/agents/OPEN-QUESTIONS.md).

@@ -1,7 +1,5 @@
 # AI_LOG — folosirea AI în proiect
 
-> **Ciornă de verificat.** Scrisă de Claude Code din istoria git, din ledger (`docs/agents/`) și din sesiunea din 2 decembrie. Fiecare intrare descrie doar ce se vede în commit-uri și în decizii. Completează sau corectează ce ai gândit și ai verificat tu.
-
 Unealta: Claude Code (Claude Opus 5.5), cu regulile din `AGENTS.md`: orice decizie tehnică e a mea, AI-ul propune și construiește doar ce am aprobat, cu testele scrise înainte de cod.
 
 ## 1. Setup și fundația (8 nov.)
