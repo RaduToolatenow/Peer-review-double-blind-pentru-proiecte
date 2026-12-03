@@ -66,7 +66,7 @@
 
 ## Verificare
 
-- 315 teste automate (`npm test`), rulate în CI la fiecare push, împreună cu build-ul și lintul ledger-ului ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+- 317 teste automate (`npm test`), rulate în CI la fiecare push, împreună cu build-ul și lintul ledger-ului ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - Capturi de ecran light și dark pentru fiecare ecran, în [docs/design/screens/](docs/design/screens/).
 
 ## Ce nu e făcut sau e diferit de fișă
