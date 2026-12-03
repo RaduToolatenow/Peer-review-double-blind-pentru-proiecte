@@ -496,7 +496,9 @@ export const ro = {
       'Nota de evaluator: media notelor evaluărilor lui, fiecare 1 + 9 × (70% acuratețe + 30% calitatea feedback-ului notată de tine), sau doar din acuratețe dacă nu ai notat-o; o evaluare netrimisă după termenul de evaluare are nota 1. Fără nimic de măsurat, „—”. Studentul își vede nota după termenul de contestații.',
     disagree: 'Evaluatorii nu se înțeleg',
     disagreeNote:
-      '„Evaluatorii nu se înțeleg”: la cel puțin un criteriu, două evaluări sunt la cel puțin jumătate de scală distanță. Aceste proiecte apar primele; calibrarea ta arată care evaluare e mai aproape. Din rezultatele echipei poți exclude o evaluare.',
+      '„Evaluatorii nu se înțeleg”: la cel puțin un criteriu, două evaluări sunt la cel puțin jumătate de scală distanță. Aceste proiecte apar primele; calibrarea ta arată care evaluare e mai aproape. Din rezultatele echipei poți exclude o evaluare sau, după termenul de evaluare, poți suprascrie nota.',
+    professorBadge: 'Profesor',
+    computedUnder: (grade: string) => `calculată ${grade}`,
   },
   results: {
     title: 'Rezultate',
@@ -558,6 +560,25 @@ export const ro = {
     excludeButton: 'Exclude evaluarea',
     excludeLabel: (n: number) => `Exclude evaluarea Evaluatorului ${n}`,
     excludeTitle: (n: number) => `Exclude evaluarea Evaluatorului ${n} din notă`,
+    professorGrade: 'Nota profesorului',
+    teamOverride: (grade: string) => `Nota stabilită de profesor: ${grade}`,
+    teamComputed: (grade: string | null, date: string) =>
+      grade === null
+        ? `Proiectul nu are o notă calculată din evaluări. Pe ${date}.`
+        : `Nota calculată din evaluări: ${grade}, explicată mai jos. Pe ${date}.`,
+    history: 'Istoric',
+    historyEntry: (date: string, grade: string | null, reason: string) =>
+      `${date} · ${grade === null ? 'suprascriere anulată' : `nota ${grade}`} · ${reason}`,
+    yourGrade: 'Nota ta: ',
+    computedAfter: (grade: string | null) => ` · nota calculată: ${grade ?? 'fără notă'}`,
+    notOverridden: (grade: string | null) => `Nota calculată: ${grade ?? 'fără notă'}. Nu ai suprascris-o.`,
+    overrideAfter: (date: string) => `Poți suprascrie nota după termenul de evaluare, pe ${date}.`,
+    overrideGradeLabel: 'Nota (1–10, cel mult 2 zecimale)',
+    overrideReasonLabel: 'Motivul (cel puțin 20 de caractere; echipa îl vede)',
+    overrideNote:
+      'Nota ta înlocuiește nota calculată peste tot: pe pagina echipei, în note.csv și în nota finală a studenților. Fiabilitatea și notele de evaluator nu se schimbă, iar contestațiile continuă și schimbă doar nota calculată. Poți schimba sau anula nota oricând; echipa vede tot istoricul.',
+    overrideButton: 'Suprascrie nota',
+    cancelOverride: 'Anulează suprascrierea',
     reasonLabel: 'Motivul (cel puțin 20 de caractere; echipa îl vede)',
     excludeConsequences:
       'Evaluarea nu mai intră în notă și în fiabilitate, iar în nota de evaluator a studentului primește 1. Echipa vede doar numărul evaluatorului. Excluderea nu se poate anula.',

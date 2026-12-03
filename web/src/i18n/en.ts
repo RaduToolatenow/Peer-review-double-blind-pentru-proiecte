@@ -485,7 +485,9 @@ export const en: Messages = {
       "Reviewer grade: the mean of the grades of their reviews, each 1 + 9 × (70% accuracy + 30% feedback quality as you rated it), or from accuracy alone if you haven't rated it; a review not sent by the review deadline has grade 1. With nothing to measure, “—”. The student sees the grade after the dispute deadline.",
     disagree: 'Reviewers disagree',
     disagreeNote:
-      "“Reviewers disagree”: on at least one criterion, two reviews are at least half of the scale apart. These projects are listed first; your calibration shows which review is closer. From the team's results you can exclude a review.",
+      "“Reviewers disagree”: on at least one criterion, two reviews are at least half of the scale apart. These projects are listed first; your calibration shows which review is closer. From the team's results you can exclude a review or, after the review deadline, override the grade.",
+    professorBadge: 'Professor',
+    computedUnder: (grade) => `computed ${grade}`,
   },
   results: {
     title: 'Results',
@@ -545,6 +547,24 @@ export const en: Messages = {
     excludeButton: 'Exclude the review',
     excludeLabel: (n) => `Exclude Reviewer ${n}'s review`,
     excludeTitle: (n) => `Exclude Reviewer ${n}'s review from the grade`,
+    professorGrade: "The professor's grade",
+    teamOverride: (grade) => `Grade set by the professor: ${grade}`,
+    teamComputed: (grade, date) =>
+      grade === null
+        ? `The project has no grade computed from reviews. On ${date}.`
+        : `Grade computed from the reviews: ${grade}, explained below. On ${date}.`,
+    history: 'History',
+    historyEntry: (date, grade, reason) => `${date} · ${grade === null ? 'override cancelled' : `grade ${grade}`} · ${reason}`,
+    yourGrade: 'Your grade: ',
+    computedAfter: (grade) => ` · computed grade: ${grade ?? 'no grade'}`,
+    notOverridden: (grade) => `Computed grade: ${grade ?? 'no grade'}. You have not overridden it.`,
+    overrideAfter: (date) => `You can override the grade after the review deadline, on ${date}.`,
+    overrideGradeLabel: 'Grade (1–10, at most 2 decimals)',
+    overrideReasonLabel: 'Reason (at least 20 characters; the team sees it)',
+    overrideNote:
+      "Your grade replaces the computed grade everywhere: on the team's page, in note.csv and in the students' final grade. Reliability and reviewer grades do not change, and disputes go on and change only the computed grade. You can change or cancel the grade at any time; the team sees the whole history.",
+    overrideButton: 'Override the grade',
+    cancelOverride: 'Cancel the override',
     reasonLabel: 'Reason (at least 20 characters; the team sees it)',
     excludeConsequences:
       "The review no longer counts in the grade or in reliability, and it gets 1 in the student's reviewer grade. The team sees only the reviewer's number. An exclusion cannot be undone.",

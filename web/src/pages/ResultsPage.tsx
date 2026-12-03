@@ -1,6 +1,6 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, Fragment, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { api, DisputeHistory, DisputeStatus, Results, TeamResults } from '../api';
+import { api, DisputeHistory, DisputeStatus, GradeOverrideEntry, Results, TeamResults } from '../api';
 import { formatShort } from '../dates';
 import { useT } from '../i18n';
 import { ErrorText, Loaded } from '../Layout';
@@ -124,6 +124,13 @@ export function TeamResultsPage() {
     state.setData(await api.excludeReview(id, teamId, number, reason));
   }
 
+  /** D-042: overrides the team's grade, or cancels the override with null; a refusal is shown in the form. */
+  async function override(grade: number | string | null, reason: string) {
+    setNotice('');
+    setError('');
+    state.setData(await api.overrideGrade(id, teamId, grade, reason));
+  }
+
   return (
     <Loaded state={state}>
       {(results) => (
@@ -133,7 +140,7 @@ export function TeamResultsPage() {
               ← {results.title}
             </Link>
           </p>
-          <ResultsView results={results} rating={{ results, onRate: rate, onExclude: exclude, notice, error }} />
+          <ResultsView results={results} rating={{ results, onRate: rate, onExclude: exclude, onOverride: override, notice, error }} />
         </>
       )}
     </Loaded>
@@ -146,6 +153,8 @@ interface Rating {
   onRate: (number: number, rating: number) => Promise<void>;
   /** D-039: excludes a sent peer review from the grade, with the reason. */
   onExclude: (number: number, reason: string) => Promise<void>;
+  /** D-042: overrides the team's grade, or cancels the override with null. */
+  onOverride: (grade: number | string | null, reason: string) => Promise<void>;
   notice: string;
   error: string;
 }
@@ -237,7 +246,26 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
             {t.common.gradeBefore}
             <strong>{decimal(r.grade)}</strong>
             {t.common.gradeAfter}
+            {rating && r.override && (
+              <>
+                {' '}
+                <span className="badge">{t.results.professorGrade}</span>
+              </>
+            )}
           </p>
+          {/* D-042: the team sees the professor's grade, the reason, the computed grade and the history. */}
+          {!rating && r.override && (
+            <div className="notice" role="status">
+              <p>
+                <strong>{t.results.teamOverride(decimal(r.override.grade))}</strong>
+              </p>
+              <p>{r.override.reason}</p>
+              <p className="muted">
+                {t.results.teamComputed(r.computedGrade === null ? null : decimal(r.computedGrade), formatShort(r.override.at))}
+              </p>
+            </div>
+          )}
+          {!rating && <OverrideHistory overrides={r.overrides} />}
           {r.finalGrade && (
             <div className="notice" role="status">
               <p>
@@ -256,6 +284,7 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
             </div>
           )}
           {canDispute && <p className="muted">{t.results.canDispute(formatShort(r.disputeDeadline))}</p>}
+          {rating && <OverrideSection results={r} onOverride={rating.onOverride} />}
 
           <section className="section">
             <h2>{t.results.howTitle}</h2>
@@ -303,14 +332,17 @@ function ResultsView({ results: r, onDispute, rating }: { results: Results; onDi
                 </tbody>
               </table>
             </div>
-            <p className="muted">
-              {t.results.formula(
-                r.criteria.map((c) => `${c.weight} × ${percent(c.scaled ?? 0)}`).join(' + '),
-                totalWeight,
-                decimal(r.grade),
-              )}
-              {anyExcluded && t.results.excludedNote}
-            </p>
+            {/* D-042: the formula gives the computed grade, also when the professor overrode it. */}
+            {r.computedGrade !== null && (
+              <p className="muted">
+                {t.results.formula(
+                  r.criteria.map((c) => `${c.weight} × ${percent(c.scaled ?? 0)}`).join(' + '),
+                  totalWeight,
+                  decimal(r.computedGrade),
+                )}
+                {anyExcluded && t.results.excludedNote}
+              </p>
+            )}
             {rating && (
               <>
                 {rating.notice && <p role="status">{rating.notice}</p>}
@@ -563,5 +595,122 @@ function DisputeFacts({ reviewer, dispute }: { reviewer: number; dispute: Disput
         </>
       )}
     </>
+  );
+}
+
+/** D-042: every override and cancellation of the team's grade, oldest first; never who set it. */
+function OverrideHistory({ overrides }: { overrides: GradeOverrideEntry[] }) {
+  const t = useT();
+  if (overrides.length === 0) {
+    return null;
+  }
+  return (
+    <dl className="facts">
+      {overrides.map((o, index) => (
+        <Fragment key={o.at}>
+          <dt>{index === 0 ? t.results.history : ''}</dt>
+          <dd>{t.results.historyEntry(formatShort(o.at), o.grade === null ? null : decimal(o.grade), o.reason)}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * D-042: the professor's grade for the team, after the review deadline: set or change it, or cancel
+ * the override, each with a reason the team sees; the history under the current grade.
+ */
+function OverrideSection({
+  results: r,
+  onOverride,
+}: {
+  results: Results;
+  onOverride: (grade: number | string | null, reason: string) => Promise<void>;
+}) {
+  const t = useT();
+  const [grade, setGrade] = useState(r.override ? String(r.override.grade) : '');
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const computed = r.computedGrade === null ? null : decimal(r.computedGrade);
+
+  async function send(value: number | string | null) {
+    setError(null);
+    setSending(true);
+    try {
+      await onOverride(value, reason);
+      setReason('');
+    } catch (failure) {
+      setError((failure as Error).message);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const number = Number(grade.replace(',', '.'));
+    // An empty or unreadable field is sent as typed, so the server explains it; never as a cancellation.
+    void send(grade.trim() !== '' && Number.isFinite(number) ? number : grade);
+  }
+
+  return (
+    <section className="section">
+      <h2>{t.results.professorGrade}</h2>
+      {r.provisional ? (
+        <p className="muted">{t.results.overrideAfter(formatShort(r.reviewDeadline))}</p>
+      ) : (
+        <>
+          {r.override ? (
+            <p>
+              {t.results.yourGrade}
+              <strong>{decimal(r.override.grade)}</strong>
+              {t.results.computedAfter(computed)}
+            </p>
+          ) : (
+            <p>{t.results.notOverridden(computed)}</p>
+          )}
+          <OverrideHistory overrides={r.overrides} />
+          <form onSubmit={submit} noValidate>
+            <div className="field">
+              <label htmlFor="override-grade">{t.results.overrideGradeLabel}</label>
+              <input
+                id="override-grade"
+                type="number"
+                min="1"
+                max="10"
+                step="0.01"
+                inputMode="decimal"
+                value={grade}
+                onChange={(event) => setGrade(event.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="override-reason">{t.results.overrideReasonLabel}</label>
+              <textarea
+                id="override-reason"
+                value={reason}
+                aria-describedby="override-reason-count"
+                onChange={(event) => setReason(event.target.value)}
+              />
+            </div>
+            <p className="muted" id="override-reason-count">
+              {counter(reason)} · {t.results.overrideNote}
+            </p>
+            {error && <ErrorText message={error} />}
+            <div className="actions">
+              <button className="primary inline" type="submit" disabled={sending}>
+                {sending ? t.common.sending : t.results.overrideButton}
+              </button>
+              {r.override && (
+                <button className="secondary" type="button" disabled={sending} onClick={() => void send(null)}>
+                  {t.results.cancelOverride}
+                </button>
+              )}
+            </div>
+          </form>
+        </>
+      )}
+    </section>
   );
 }

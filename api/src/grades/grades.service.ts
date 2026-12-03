@@ -144,8 +144,10 @@ export class GradesService {
       disagreements: submissions
         .filter((s) => disagreement(criteria, reviews.filter((r) => r.submissionId === s.id)))
         .map((s) => s.teamId),
-      // D-042: the teams whose grade the professor overrode, so the page marks them.
-      overridden: submissions.filter((s) => overridesOf(s).active !== null).map((s) => s.teamId),
+      // D-042: the teams whose grade the professor overrode, with the computed grade the page shows under it.
+      overridden: submissions
+        .filter((s) => overridesOf(s).active !== null)
+        .map((s) => ({ teamId: s.teamId, computedGrade: grades.get(s.id) ?? null })),
       // D-014: numbered in the order of their random ids, which says nothing about who they are.
       reviewers: [...reviewerGrades.keys()]
         .sort()

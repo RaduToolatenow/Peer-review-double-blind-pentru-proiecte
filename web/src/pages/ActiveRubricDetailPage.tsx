@@ -47,6 +47,8 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
   const gradeOf = new Map(graded?.submissions.map((s) => [s.teamId, s]) ?? []);
   // D-039: teams whose reviewers disagree come first, otherwise in the usual order.
   const disagree = new Set(graded?.disagreements ?? []);
+  // D-042: the teams whose grade the professor overrode, with their computed grade.
+  const overridden = new Map((graded?.overridden ?? []).map((o) => [o.teamId, o.computedGrade]));
   const teams = [...a.teams.filter((team) => disagree.has(team.id)), ...a.teams.filter((team) => !disagree.has(team.id))];
   const passed = (key: keyof Deadlines) => new Date(a[key]).getTime() <= now;
   const archivable = new Date(a.archivableFrom).getTime() <= now;
@@ -253,9 +255,23 @@ function Detail({ assignment: a, onChange }: { assignment: AssignmentDetail; onC
                       <>
                         <td>
                           {grade ? (
-                            <Link to={`/grile-active/${a.id}/rezultate/${team.id}`}>
-                              {grade.grade !== null ? decimal(grade.grade) : t.activeDetail.noGrade}
-                            </Link>
+                            <>
+                              <Link to={`/grile-active/${a.id}/rezultate/${team.id}`}>
+                                {grade.grade !== null ? decimal(grade.grade) : t.activeDetail.noGrade}
+                              </Link>
+                              {overridden.has(team.id) && (
+                                <>
+                                  {' '}
+                                  <span className="badge">{t.activeDetail.professorBadge}</span>
+                                  <br />
+                                  <span className="muted">
+                                    {t.activeDetail.computedUnder(
+                                      overridden.get(team.id) == null ? t.activeDetail.noGrade : decimal(overridden.get(team.id)!),
+                                    )}
+                                  </span>
+                                </>
+                              )}
+                            </>
                           ) : (
                             '—'
                           )}

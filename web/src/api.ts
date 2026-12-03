@@ -209,6 +209,8 @@ export interface Grades {
   }[];
   /** D-039: the teams whose reviewers disagree; absent before allocation. */
   disagreements?: string[];
+  /** D-042: the teams whose grade the professor overrode, with the computed grade; absent before allocation. */
+  overridden?: { teamId: string; computedGrade: number | null }[];
 }
 
 /** D-026: one line of the student's results list. */
@@ -231,7 +233,11 @@ export interface Results {
   provisional: boolean;
   disputeDeadline: string;
   canDispute: boolean;
+  /** D-042: the grade that counts, the professor's override when active. */
   grade: number | null;
+  computedGrade: number | null;
+  override: GradeOverride | null;
+  overrides: GradeOverrideEntry[];
   /** D-041: only on the student's own results, after the dispute deadline, when the weight is above 0. */
   finalGrade?: { weight: number; projectGrade: number; reviewerGrade: number | null; grade: number } | null;
   reviewers: { number: number; weight: number; excluded: Exclusion | null }[];
@@ -251,6 +257,20 @@ export interface Results {
 export interface TeamResults extends Omit<Results, 'reviewers'> {
   canRate: boolean;
   reviewers: { number: number; weight: number; excluded: Exclusion | null; rating: number | null; rateable: boolean }[];
+}
+
+/** D-042: the professor's active override of a team's grade; never who set it, always the professor. */
+export interface GradeOverride {
+  grade: number;
+  reason: string;
+  at: string;
+}
+
+/** D-042: one row of the override history; a null grade is a cancellation. */
+export interface GradeOverrideEntry {
+  grade: number | null;
+  reason: string;
+  at: string;
 }
 
 /** D-039: the professor's exclusion of a review, as its team sees it; never who wrote the review. */
@@ -461,6 +481,9 @@ export const api = {
     request<TeamResults>('PUT', `/assignments/${id}/teams/${teamId}/reviews/${number}/rating`, { rating }),
   excludeReview: (id: string, teamId: string, number: number, reason: string) =>
     request<TeamResults>('POST', `/assignments/${id}/teams/${teamId}/reviews/${number}/exclusion`, { reason }),
+  /** D-042: `grade` null cancels the override; text the field could not read is sent as typed, for the server's message. */
+  overrideGrade: (id: string, teamId: string, grade: number | string | null, reason: string) =>
+    request<TeamResults>('POST', `/assignments/${id}/teams/${teamId}/grade-overrides`, { grade, reason }),
   myResults: () => request<ResultSummary[]>('GET', '/my/results'),
   myResult: (id: string) => request<Results>('GET', `/my/results/${id}`),
   fileDispute: (id: string, reviewer: number, criterion: number, argument: string) =>

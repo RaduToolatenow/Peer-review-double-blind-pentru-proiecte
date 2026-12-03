@@ -195,7 +195,7 @@ describe("the professor overrides a team's grade (D-042)", () => {
     const grades = (await s.professor.get(`/api/assignments/${s.assignment.id}/grades`).expect(200)).body;
     const team = grades.submissions.find((x: { teamId: string }) => x.teamId === s.klass.teams[1].id);
     expect(team.grade).toBe(9.25);
-    expect(grades.overridden).toEqual([s.klass.teams[1].id]);
+    expect(grades.overridden).toEqual([{ teamId: s.klass.teams[1].id, computedGrade: computed }]);
 
     const csv = (await s.professor.get(`/api/assignments/${s.assignment.id}/export/note.csv`).expect(200)).text;
     const [header, ...rows] = csv.replace(/^﻿/, '').trim().split('\r\n');
