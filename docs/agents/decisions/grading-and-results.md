@@ -50,6 +50,7 @@
 - **Rejected:** A third, detailed file per review and criterion; one detailed file; `,` with decimal points; availability only after the review or dispute deadline; one export across all the professor's assignments; a ZIP of both files.
 - **Evidence:** api/src/grades/csv.ts, api/src/grades/grades.service.ts (`exportTeams`, `exportReviewers`), api/src/grades/grades.controller.ts, web/src/pages/ActiveRubricDetailPage.tsx, api/test/csv.spec.ts, api/test/export-api.spec.ts. api/test/csv.spec.ts covers tab and CR.
 - **Source:** user · confidence high
+- **Confirmed:** 2026-12-03
 
 ## D-039 · The professor excludes a review; disagreement shows where to calibrate
 - **Status:** approved
