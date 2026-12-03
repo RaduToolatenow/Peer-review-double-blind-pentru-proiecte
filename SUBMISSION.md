@@ -14,7 +14,7 @@
 | Pilot real: minim 8 predări, fiecare cu minim 2 evaluări, pe live | `PILOT.md` | de completat (Q-002, Q-004) |
 | Feedback-ul colegilor: minim 3 modificări în `DECISIONS.md` | D-030, D-031, D-033 | făcut |
 | `AI_LOG.md` cu minim 10 intrări | [AI_LOG.md](AI_LOG.md) | 13 intrări |
-| Minim 8 decizii | [docs/agents/DECISIONS.md](docs/agents/DECISIONS.md) | 41 de decizii |
+| Minim 8 decizii | [docs/agents/DECISIONS.md](docs/agents/DECISIONS.md) | 42 de decizii |
 | Minim 25 de commit-uri pe minim 8 zile | istoria git | peste 200 de commit-uri, pe 11 zile |
 
 ## Variabilele personale
@@ -44,7 +44,7 @@
 | Predare cu link și/sau fișier; alocare automată după termen | D-032, D-022 |
 | Evaluare double-blind, feedback obligatoriu per criteriu | D-014, D-023, D-040 |
 | Calibrare; evaluatorii care deviază sunt semnalați și ponderați mai puțin | D-025 |
-| Agregare documentată; profesorul vede dispersia | D-025, D-026; profesorul exclude o evaluare cu motiv și vede unde evaluatorii nu se înțeleg (D-039) |
+| Agregare documentată; profesorul vede dispersia și poate suprascrie | D-025, D-026; profesorul exclude o evaluare cu motiv și vede unde evaluatorii nu se înțeleg (D-039); după termenul de evaluare suprascrie nota echipei, cu motiv și istoric pe care echipa le vede (D-042) |
 | Contestații cu argument, decise de profesor, cu istoric | D-027 |
 | Nota de evaluator | D-028; nota finală cu procentul ales de profesor (D-041) |
 | Export CSV; roluri student, profesor, admin | D-029, D-015, D-034, D-035 |
@@ -66,13 +66,12 @@
 
 ## Verificare
 
-- 304 teste automate (`npm test`), rulate în CI la fiecare push, împreună cu build-ul și lintul ledger-ului ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+- 315 teste automate (`npm test`), rulate în CI la fiecare push, împreună cu build-ul și lintul ledger-ului ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - Capturi de ecran light și dark pentru fiecare ecran, în [docs/design/screens/](docs/design/screens/).
 
 ## Ce nu e făcut sau e diferit de fișă
 
 - Pilotul real și `PILOT.md` (Q-002, Q-004).
 - Video demo.
-- Fișa cere ca profesorul să poată suprascrie nota. Aplicația nu are o suprascriere directă a notei: profesorul schimbă nota prin contestații admise (D-027) și prin excluderea unei evaluări (D-039).
 - Fișa cere ca agregarea să fie testată „inclusiv cu un evaluator toți 10”. Testele acoperă bucățile separat: fiabilitatea scade pentru cine se abate de la referință, media o ponderează, iar nota de evaluator e mică pentru cine dă tuturor nivelul maxim. Nu există un singur test care să urmărească un evaluator „toți 10” de la fiabilitate până la nota predării.
 - Fișa cere „excluderea outlier-ilor” în agregare. Aplicația nu îi exclude automat: îi ponderează mai puțin prin fiabilitate (D-025), iar profesorul îi exclude manual, cu motiv (D-039).

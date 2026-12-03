@@ -115,6 +115,7 @@ Gata:
 - limită de cereri împotriva refresh-ului repetat: peste 120 de cereri pe minut de la un cont (sau de la un IP, fără cont) API-ul răspunde „Prea multe cereri” până trece minutul (D-031, după feedback-ul colegilor);
 - teste automate și CI;
 - după interviul cu un profesor: avertisment când numele de familie al unui membru al echipei apare în textul fișierului predat (D-038), excluderea unei evaluări de către profesor și semnalarea proiectelor unde evaluatorii nu se înțeleg (D-039), pagina „De evaluat” separată de „Temele mele” (D-040); nota finală a studentului, cu nota de evaluator cântărită cu un procent ales de profesor (D-041);
+- suprascrierea notei de către profesor: după termenul de evaluare, profesorul pune pe pagina de rezultate a echipei o notă de la 1 la 10, cu motiv, o schimbă sau o anulează; echipa vede nota, motivul, nota calculată și istoricul, iar nota profesorului intră în `note.csv` și în nota finală (D-042);
 - interfața și mesajele serverului în română sau engleză, din comutatorul RO / EN din meniu și de pe paginile fără cont; alegerea rămâne în browser, iar emailurile și CSV-urile rămân în română (D-037);
 - deploy pe Render, cu baza de date pe Supabase; RLS activ pe fiecare tabel, ca API-ul de date din Supabase să nu citească nimic (D-036);
 - pentru profesor și admin: schițe de grile, trimiterea unei grile către o clasă, grile active cu termene, clase și echipe cu cod de intrare;

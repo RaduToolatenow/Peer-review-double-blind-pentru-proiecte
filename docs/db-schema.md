@@ -32,6 +32,8 @@ erDiagram
     reviews ||--o| review_ratings : "notată prin"
     users ||--o{ review_ratings : "notează"
     users ||--o{ reviews : "exclude"
+    submissions ||--o{ grade_overrides : "notă suprascrisă prin"
+    users ||--o{ grade_overrides : "suprascrie"
     assignments ||--o{ assignment_withdrawals : "are"
     users ||--o{ assignment_withdrawals : "se retrage prin"
 
@@ -150,6 +152,14 @@ erDiagram
         uuid rated_by_id FK
         timestamptz rated_at
     }
+    grade_overrides {
+        uuid id PK
+        uuid submission_id FK
+        decimal grade
+        text reason
+        uuid set_by_id FK
+        timestamptz created_at
+    }
     session {
         varchar sid PK
         json sess
@@ -208,6 +218,9 @@ Tabela `login_failures` ține autentificările eșuate din ultimele 15 minute, p
 | O căutare după o cheie străină citește doar rândurile potrivite | un index care începe cu coloanele fiecărei chei străine (`@@index` în schema Prisma); `review_scores (criterion_id, level_id)` și `disputes (criterion_id, new_level_id)` acoperă câte două chei |
 | Procentul notei de evaluator în nota finală e între 0 și 50 (D-041) | `CHECK assignments_reviewer_weight_range` |
 | O evaluare exclusă nu mai primește contestații noi sau notă pentru feedback (D-039) | triggerele `disputes_guard_excluded` și `review_ratings_guard_excluded` |
+| Nota suprascrisă e între 1 și 10, cu 2 zecimale, iar motivul are cel puțin 20 de caractere fără spațiile de la capete (D-042) | `DECIMAL(4,2)`, `CHECK grade_overrides_grade_range`, `CHECK grade_overrides_reason_length` |
+| Doar profesorul temei suprascrie, doar după termenul de evaluare, și anulează doar o notă suprascrisă activă; cererile pentru aceeași echipă trec una după alta (D-042) | trigger `grade_overrides_guard_insert`, care blochează rândul predării |
+| Un rând din `grade_overrides` nu se mai schimbă; ștergerea predării îi șterge rândurile (D-042) | trigger `grade_overrides_guard_update`, `ON DELETE CASCADE` |
 | `k` este cel puțin 1 | `CHECK` în migrare |
 | Termenele sunt în ordine: predare, evaluare, contestații | `CHECK` în migrare |
 | Ponderea unui criteriu este pozitivă | `CHECK` în migrare |
@@ -253,3 +266,7 @@ Același job pg-boss, după alocare, înregistrează notificările datorate și 
 | `SUBMISSION_REMINDER` | în ultimele 24 de ore dinaintea termenului de predare | membrilor echipelor evaluate fără predare |
 
 Doar conturile confirmate primesc notificări.
+
+## Nota suprascrisă de profesor (D-042)
+
+`grade_overrides` are un rând pentru fiecare notă pusă de profesor pe o predare (`grade`) și pentru fiecare anulare (`grade` `NULL`), cu motivul și data. Rândurile doar se adaugă; ultimul rând al predării decide: cu o notă, ea e nota care contează, altfel contează nota calculată (D-025). Toate rândurile sunt istoricul pe care îl văd profesorul și echipa; `set_by_id` nu ajunge la echipă.

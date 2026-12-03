@@ -49,6 +49,10 @@
 - [x] Evaluarea exclusă: numărată separat la „Evaluări primite”, fără contestații noi și fără notă pentru feedback (D-039)
 - [x] Nota finală a studentului cu procentul notei de evaluator ales de profesor (D-041)
 
+## Din fișă, după `SUBMISSION.md`
+
+- [x] Profesorul suprascrie nota unei echipe, cu motiv și istoric (D-042)
+
 ## Opțional
 
 - [ ] Relația din schema Prisma pentru cheia compusă din `disputes`, ca Prisma să nu propună înlocuirea ei (Q-014)
@@ -61,6 +65,6 @@
   - [x] Verificarea securității parolelor: parole des folosite, repetate sau cu numele din adresă refuzate (D-030, Q-012)
   - [x] Protecție anti-spam la refresh repetat: 120 de cereri pe minut per cont sau IP, apoi 429 (D-031, Q-013)
   - [x] Limita de emailuri pe 15 minute în loc de o oră (D-033)
-- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (41 de decizii; `AI_LOG.md` are 13 intrări, verificate; `SUBMISSION.md` scris; rămân pilotul și video-ul în el)
+- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (42 de decizii; `AI_LOG.md` are 13 intrări, verificate; `SUBMISSION.md` scris; rămân pilotul și video-ul în el)
 - [x] Minim 25 de commit-uri pe minim 8 zile diferite (pe 3 dec., pe `origin/main`: 204 commit-uri, pe 11 zile)
 - [ ] Video demo de 3–5 minute

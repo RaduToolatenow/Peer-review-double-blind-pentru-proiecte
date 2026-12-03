@@ -50,7 +50,6 @@
 - **Rejected:** A third, detailed file per review and criterion; one detailed file; `,` with decimal points; availability only after the review or dispute deadline; one export across all the professor's assignments; a ZIP of both files.
 - **Evidence:** api/src/grades/csv.ts, api/src/grades/grades.service.ts (`exportTeams`, `exportReviewers`), api/src/grades/grades.controller.ts, web/src/pages/ActiveRubricDetailPage.tsx, api/test/csv.spec.ts, api/test/export-api.spec.ts. api/test/csv.spec.ts covers tab and CR.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-03
 
 ## D-039 · The professor excludes a review; disagreement shows where to calibrate
 - **Status:** approved
@@ -78,6 +77,6 @@
 - **Rule:** After the review deadline, the professor who created an assignment sets, on a team's results page, a grade from 1 to 10 with at most 2 decimals and a reason of at least 20 characters after trimming; they may change it or cancel it, also with a reason, at any time. Every override and cancellation is a new row in `grade_overrides` that is never changed; the latest row decides. A database trigger allows a row only to that professor, only after the review deadline, and a cancellation only over an active override. The grade that counts is the override when one is active, otherwise the computed grade (D-025); it shows on the results page, in the Rezultate list, on the assignment page (marked), in note.csv (D-029) and in the student's final grade (D-041). The computed grade, reliability and reviewer grades do not change. Disputes go on and change only the computed grade. The team sees the professor's grade, the reason, the computed grade and the whole history, never who set it; no notification is sent.
 - **Why:** The brief requires that "profesorul vede dispersia și poate suprascrie"; SUBMISSION.md listed it as missing. The user chose the team's grade, a reason the team sees, after the review deadline and changeable with history, counted in the final grade and note.csv, disputes going on, and the history shown to the professor and the team.
 - **Rejected:** Overriding a criterion's level; a reason only the professor sees, or none; one final override; overriding before the review deadline; closing disputes after an override; overriding only after the dispute deadline; the history for the professor only; columns on `submissions` without history.
-- **Evidence:** to be filled in by the build.
+- **Evidence:** api/prisma/migrations/20261203140000_grade_overrides/, api/src/grades/grade.ts (`effectiveGrade`), api/src/grades/grading.ts (`overridesOf`), api/src/grades/override.dto.ts, api/src/grades/results.service.ts (`override`), api/src/grades/results.controller.ts, api/src/grades/grades.service.ts, web/src/pages/ResultsPage.tsx (`OverrideSection`, `OverrideHistory`), web/src/pages/ActiveRubricDetailPage.tsx, api/test/grade-override-api.spec.ts, api/test/grade.spec.ts, api/test/export-api.spec.ts.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-03
