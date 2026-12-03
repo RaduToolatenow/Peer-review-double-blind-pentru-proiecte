@@ -53,6 +53,15 @@
 
 - [x] Profesorul suprascrie nota unei echipe, cu motiv și istoric (D-042)
 
+## Din revizia de securitate (3 dec.)
+
+- [x] Un cont de profesor sau admin invitat nu mai poate fi preluat printr-o înscriere cu adresa lui (D-034, D-035)
+- [x] NestJS 11.2.12, cu multer 2.5.0 (vulnerabilitate gravă reparată), tot pe NestJS 11 (D-008)
+- [x] Headere de securitate pe fiecare răspuns: CSP, fără iframe, HSTS în producție, fără `X-Powered-By` (D-043)
+- [x] O singură încărcare procesată o dată pe server și limita dezarhivată de 100 MB, ca serverul să nu rămână fără memorie (D-044, D-032)
+- [ ] Studentul neconfirmat: cineva îi poate alege parola înainte de confirmare (Q-015)
+- [ ] nodemailer 10, pentru vulnerabilitățile cunoscute din nodemailer 8 (schimbare majoră)
+
 ## Opțional
 
 - [ ] Relația din schema Prisma pentru cheia compusă din `disputes`, ca Prisma să nu propună înlocuirea ei (Q-014)
@@ -65,6 +74,6 @@
   - [x] Verificarea securității parolelor: parole des folosite, repetate sau cu numele din adresă refuzate (D-030, Q-012)
   - [x] Protecție anti-spam la refresh repetat: 120 de cereri pe minut per cont sau IP, apoi 429 (D-031, Q-013)
   - [x] Limita de emailuri pe 15 minute în loc de o oră (D-033)
-- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (44 de decizii; `AI_LOG.md` are 14 intrări (a 14-a de verificat); `SUBMISSION.md` scris; rămân pilotul și video-ul în el)
-- [x] Minim 25 de commit-uri pe minim 8 zile diferite (pe 3 dec., pe `origin/main`: 216 commit-uri, pe 11 zile)
+- [ ] Minim 8 decizii, minim 10 intrări în `AI_LOG.md`, `SUBMISSION.md` (44 de decizii; `AI_LOG.md` are 15 intrări (a 15-a de verificat); `SUBMISSION.md` scris; rămân pilotul și video-ul în el)
+- [x] Minim 25 de commit-uri pe minim 8 zile diferite (pe 3 dec., pe `origin/main`: 224 de commit-uri, pe 11 zile)
 - [ ] Video demo de 3–5 minute
